@@ -1,6 +1,6 @@
 const express = require('express');
 const { validatesTokenFromUser } = require('../storage/gamer-users-mem.mjs');
-const { createUser, getUserById } = require('../routes/gamer-web-api.mjs');
+const { createUser, getUserById, removeUser, updateUser, modifyUser } = require('../routes/gamer-web-api.mjs');
 const app = express();
 
 app.use(loggerMiddleware)
@@ -51,8 +51,16 @@ function authenticationMiddleWare(req, res, next) {
 
 app.use(RESOURCES.LISTS, authenticationMiddleWare);
 
-app.post(RESOURCES.USERS, createUser);
+app.get(RESOURCES.BASE, (req, res) => {
+    res.send("Hello World");
+});
+
 app.get(RESOURCES.USER, getUserById);
+app.post(RESOURCES.USERS, createUser);
+app.put(RESOURCES.USER, modifyUser);
+app.patch(RESOURCES.USER, modifyUser);
+app.delete(RESOURCES.USER, removeUser);
+
 
 app.listen(port, (err) => {
     if (err) {

@@ -1,3 +1,6 @@
+@baseUrl = http://localhost:3000
+# After creating a user, set this to their ID from user.json.
+@userId = 4
 
 ### Base
 GET http://localhost:3000/
@@ -7,20 +10,34 @@ GET http://localhost:3000/
 GET http://localhost:3000/lists
 Authorization: Bearer f6b5
 
-### GET User
-GET http://localhost:3000/user/1
-Authorization: Bearer f6b5
-
 ### Create User
-POST http://localhost:3000/users
+# Expected: UserCreated: <generated token>. Check user.json for the new ID.
+POST {{baseUrl}}/users
 Content-Type: application/json
 
 {
-    "username": "temp"
+    "username": "manual-test-user"
 }
 
+### GET User
+# Expected: UserFetched: manual-test-user, <generated token>.
+GET {{baseUrl}}/user/{{userId}}
 
+### Update User (PUT route is not registered in gamer-server.js yet)
+# Currently returns 404. The update handler also needs to call the update service.
+PUT {{baseUrl}}/user/{{userId}}
+Content-Type: application/json
 
+{
+    "username": "Oreo"
+}
 
-### 
-Authorization: Bearer {token}
+### GET User after update
+# Once update is connected, check that the returned name changed.
+GET {{baseUrl}}/user/{{userId}}
+
+### Delete User (DELETE route is not registered in gamer-server.js yet)
+# Currently returns 404. Once connected, expected response: UserRemoved.
+# Use the ID of a user created for this manual test.
+DELETE {{baseUrl}}/user/{{userId}}
+

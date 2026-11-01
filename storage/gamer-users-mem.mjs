@@ -16,6 +16,31 @@ export async function addUserToMem(userObj) {
     })
 }
 
+export async function getUserById(userId) {
+    return readUsersFromFileSystem().
+        then(users => users.find(user => user.id == userId) ?? undefined)
+}
+
+/***
+  * Receives the username and token to store in memory
+  */
+export async function updateUserInMem(userId, userObj) {
+    return readUsersFromFileSystem().then(users => {
+        const updatedUsers = users.map(user => user.id == userId ? userObj : user);
+        return writeFile(storageFileName, JSON.stringify([...updatedUsers]))
+    })
+}
+
+/***
+  * Receives the username and token to store in memory
+  */
+export async function deleteUserInMem(userId) {
+    return readUsersFromFileSystem().then(users => {
+        const updatedUsers = users.filter(user => user.id != userId);
+        return writeFile(storageFileName, JSON.stringify([...updatedUsers]))
+    })
+}
+
 /***
  * Fetches all Users info from the filesystem
  */
