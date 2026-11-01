@@ -3,7 +3,7 @@ import { assert } from 'chai';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { deleteUser, fetchUser, readUsers, saveUser, updateUser } from '../services/gamer-services.mjs';
+import { deleteUser, fetchUser, readUsers, saveUser, updateUser } from '../services/gamer-users-services.mjs';
 
 describe('User management', { concurrency: false }, () => {
     let originalDirectory;

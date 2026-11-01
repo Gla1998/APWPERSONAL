@@ -1,4 +1,5 @@
-import { deleteUser, fetchUser, saveUser, updateUser } from "../services/gamer-services.mjs";
+import { deleteUser, fetchUser, saveUser, updateUser } from "../services/gamer-users-services.mjs";
+import { validateFields } from "../utils/utils.mjs";
 
 const userPossibleFields = ["id", "username", "token"];
 
@@ -15,6 +16,9 @@ export function createUser(req, res) {
         res.send(`UserCreated: ${token}`);
     })
 }
+
+
+
 
 export function modifyUser(req, res) {
 
@@ -64,12 +68,3 @@ export function getUserById(req, res) {
     })
 }
 
-
-function validateFields(objectFields, possibleFieldsArray) {
-    for (const key in objectFields) {
-        if (!Object.hasOwn(objectFields, key)) continue;
-
-        if (!possibleFieldsArray.includes(key)) return key
-    }
-    return ""
-}

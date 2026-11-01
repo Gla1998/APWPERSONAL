@@ -1,6 +1,9 @@
 const express = require('express');
 const { validatesTokenFromUser } = require('../storage/gamer-users-mem.mjs');
-const { createUser, getUserById, removeUser, updateUser, modifyUser } = require('../routes/gamer-web-api.mjs');
+const { createUser, getUserById, removeUser, updateUser, modifyUser } = require('../routes/gamer-user-web-api.mjs');
+const { fetchUserIdByToken } = require('../services/gamer-users-services.mjs');
+const { HTTP_CODES } = require('../utils/utils.mjs');
+const { createList } = require('../routes/gamer-lists-web-api.mjs');
 const app = express();
 
 app.use(loggerMiddleware)
@@ -22,7 +25,6 @@ const RESOURCES = {
  */
 function loggerMiddleware(req, res, next) {
     console.log(req.headers);
-    //console.log(req.body);
     next();
 }
 
@@ -30,23 +32,27 @@ function loggerMiddleware(req, res, next) {
  * Needs to check if the header has the Authenticatio property and a valid token
  */
 function authenticationMiddleWare(req, res, next) {
-    const auth = req.get("Authorization");
-    const parts = auth.split(" ");
+    const auth = req.headers.authorization
 
-    const type = parts[0];
-    const token = parts[1];
+    const [type, token] = auth.split(" ");
 
     if (type !== "Bearer") {
         console.log("Not a bearer");
+        return res.status(HTTP_CODES.UNATHORIZED)
     }
 
-    if (validatesTokenFromUser(token) != undefined) {
-        console.log("Authenticated");
-    } else {
+    if (!validatesTokenFromUser(token) != undefined) {
         console.log("Not Authenticated");
+        return res.status(HTTP_CODES.FORBIDDEN)
     }
+    console.log("Authenticated");
+
+    const userId = fetchUserIdByToken(token);
+
+    req.user = { id: userId };
 
     next();
+
 }
 
 app.use(RESOURCES.LISTS, authenticationMiddleWare);
@@ -61,6 +67,8 @@ app.put(RESOURCES.USER, modifyUser);
 app.patch(RESOURCES.USER, modifyUser);
 app.delete(RESOURCES.USER, removeUser);
 
+
+app.post(RESOURCES.LIST, createList)
 
 app.listen(port, (err) => {
     if (err) {

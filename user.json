@@ -1,1 +1,12 @@
-[{"id":1,"userName":"temp","token":"09ed8b69-e8aa-46d5-b12a-d068c8020fd3"},{"id":2,"userName":"temp","token":"cacdbb8d-f819-4104-9e23-277745116174"},{"id":3,"userName":"manual-test-user","token":"95fcb18e-9f9c-4e2b-b8df-ef44bc362939"},{"id":5,"userName":"Jakim","token":"49ffcffe-3048-411d-8d8f-a9a53fa48923"},{"id":6,"userName":"Jakim","token":"fe487785-a59d-4c8f-88b3-49e506133b6f"}]
+[
+    {
+        "id": 1,
+        "userName": "manual-test-user",
+        "token": "fa54b1b1-31a1-4fa6-91f9-45d63df4c81a"
+    },
+    {
+        "id": 2,
+        "userName": "manual-test-user",
+        "token": "e900528a-a569-4fb0-9e14-c87d12893d91"
+    }
+]

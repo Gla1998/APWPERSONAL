@@ -17,6 +17,14 @@ export async function fetchUser(userId) {
 /***
  * Receives the username and token to store in memory
  */
+export async function fetchUserIdByToken(token) {
+    return getUserIdByToken(token)
+}
+
+
+/***
+ * Receives the username and token to store in memory
+ */
 export async function saveUser(userName, token) {
     return addUserToMem({ userName, token })
 }
