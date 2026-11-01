@@ -1,6 +1,6 @@
 const express = require('express');
-const { createUser } = require('../services/gamer-services.mjs');
 const { validatesTokenFromUser } = require('../storage/gamer-users-mem.mjs');
+const { createUser, getUserById } = require('../routes/gamer-web-api.mjs');
 const app = express();
 
 app.use(loggerMiddleware)
@@ -13,6 +13,7 @@ const RESOURCES = {
     LISTS: '/lists',
     LIST: '/lists/:id',
     USERS: '/users',
+    USER: '/user/:id',
 }
 
 
@@ -51,30 +52,7 @@ function authenticationMiddleWare(req, res, next) {
 app.use(RESOURCES.LISTS, authenticationMiddleWare);
 
 app.post(RESOURCES.USERS, createUser);
-
-
-app.get(RESOURCES.BASE, (req, res) => {
-    res.send('Hello World!');
-});
-
-app.get(RESOURCES.LISTS, (req, res) => {
-    res.send('lists!');
-});
-app.post(RESOURCES.LISTS, (req, res) => {
-
-    if (!req.body) {
-        res.send('Error inserted');
-    }
-    const { name, description } = req.body
-    console.log(name, description);
-    res.send(`List inserted: ${name}, ${description}`);
-});
-
-
-app.get(RESOURCES.LIST_ITEM, (req, res) => {
-    console.log(req.params);
-    res.send(`Item! id: ${req.params.listId}`);
-});
+app.get(RESOURCES.USER, getUserById);
 
 app.listen(port, (err) => {
     if (err) {

@@ -1,28 +1,27 @@
-import { readFile, writeFile, appendFile } from 'node:fs/promises';
-
+import { readFile, writeFile } from 'node:fs/promises';
 
 const storageFileName = "user.json";
 
 /***
- * Receives the username and token to store in memory
- */
-export function addUserToMem(userObj) {
+  * Receives the username and token to store in memory
+  */
+export async function addUserToMem(userObj) {
     return readUsersFromFileSystem().then(users => {
 
-        if (!users) {
-            return writeFile(storageFileName, JSON.stringify([userObj]))
+        if (users.length == 0) {
+            return writeFile(storageFileName, JSON.stringify([{ id: users.length + 1, ...userObj }]))
         }
 
-        return appendFile(storageFileName, JSON.stringify(userObj))
+        return writeFile(storageFileName, JSON.stringify([...users, { id: users.length + 1, ...userObj }]))
     })
 }
 
 /***
  * Fetches all Users info from the filesystem
  */
-export function readUsersFromFileSystem() {
+export async function readUsersFromFileSystem() {
     return readFile(storageFileName).then(data =>
-        JSON.parse(data)
+        data.length > 0 ? JSON.parse(data) : []
     )
 }
 
@@ -35,7 +34,3 @@ export function validatesTokenFromUser(token) {
         return userFound
     })
 }
-
-
-
-
