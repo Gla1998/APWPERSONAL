@@ -1,0 +1,22 @@
+
+### Base
+GET http://localhost:3000/
+
+
+### Lists
+GET http://localhost:3000/lists
+Authorization: Bearer f6b5
+
+### Create User
+POST http://localhost:3000/users
+Content-Type: application/json
+
+{
+    "username": "temp"
+}
+
+
+
+
+### 
+Authorization: Bearer {token}
