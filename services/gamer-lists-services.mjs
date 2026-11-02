@@ -1,4 +1,4 @@
-import { addListToMem, deleteListInMem, fetchListFromMem } from "../storage/gamer-lists-mem.mjs";
+import { addListToMem, deleteListInMem, fetchListFromMem, updateListInMem } from "../storage/gamer-lists-mem.mjs";
 
 
 /***
@@ -12,7 +12,7 @@ export async function newUserList(userId, listName, listDescription) {
  * Fetches all Users info from the filesystem
  */
 export async function updateUserListById(userId, listId, listName, listDescription) {
-    return addListToMem(userId, { name: listName, description: listDescription });
+    return updateListInMem(userId, listId, { name: listName, description: listDescription });
 }
 
 /***

@@ -1,4 +1,5 @@
 import { getUserListById, newUserList, removeUserListById, updateUserListById } from "../services/gamer-lists-services.mjs";
+import { validateFields } from "../utils/utils.mjs";
 
 const listPossibleFields = ["id", "name", "description"];
 
@@ -21,9 +22,9 @@ export function createList(req, res) {
     if (!req.body) {
         res.send('No body inserted');
     }
-    const { id, name, description } = req.body
-    console.log(req.body);
-    newUserList(id, name, description).then(() => {
+    const { name, description } = req.body
+    const userId = req.user.id;
+    newUserList(userId, name, description).then(() => {
         res.send(`ListCreated: ${name}`);
     })
 }
@@ -40,10 +41,10 @@ export function modifyList(req, res) {
 
     const { id } = req.params
     const { name, description } = req.body
-    const userId = req.body.id;
+    const userId = req.user.id;
 
-    updateUserListById(userId, id, { name, description }).then(() => {
-        res.send(`ListModified: ${id}->${username}`);
+    updateUserListById(userId, id, name, description).then(() => {
+        res.send(`ListModified: ${id}->${name}`);
     })
 }
 

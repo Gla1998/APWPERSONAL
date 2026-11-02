@@ -28,12 +28,10 @@ export async function authenticationMiddleWare(req, res, next) {
         return res.status(HTTP_CODES.FORBIDDEN)
     }
     console.log("Authenticated");
-    console.log(vadiationResult);
 
     const userId = vadiationResult.id;
 
     req.user = { id: userId };
-    console.log(userId);
 
     next();
 

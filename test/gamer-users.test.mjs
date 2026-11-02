@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { deleteUser, fetchUser, readUsers, saveUser, updateUser } from '../services/gamer-users-services.mjs';
 
-describe('User management', { concurrency: false }, () => {
+describe('User management', () => {
     let originalDirectory;
     let temporaryDirectory;
 

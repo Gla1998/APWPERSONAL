@@ -7,7 +7,6 @@ const listsStorageFileName = "lists.json";
   */
 export async function addListToMem(userId, listObj) {
     return readListsFromFileSystem().then(lists => {
-        console.log(userId);
         let listsClone = [...lists, { id: lists.length + 1, userId, games: [], ...listObj }]
         return writeJSONInFile(listsStorageFileName, listsClone)
     })
@@ -18,15 +17,18 @@ export async function addListToMem(userId, listObj) {
   */
 export async function updateListInMem(userId, listId, listObj) {
     return readListsFromFileSystem().then(lists => {
-        const updatedLists = lists.map(list => list.id == listId && list.userId == userId ? listObj : list);
+        const updatedLists = lists.map(list =>
+            (list.id == listId && list.userId == userId) ?
+                { ...list, ...listObj } : list
+        );
         return writeJSONInFile(listsStorageFileName, [...updatedLists])
     })
 }
 
 export async function deleteListInMem(userId, listId) {
-    return readUsersFromFileSystem().then(lists => {
-        const updatedUsers = lists.filter(list => list.userId != userId && list.id != listId);
-        return writeJSONInFile(listsStorageFileName, [...updatedUsers])
+    return readListsFromFileSystem().then(lists => {
+        const updatedLists = lists.filter(list => !(list.userId == userId && list.id == listId));
+        return writeJSONInFile(listsStorageFileName, [...updatedLists])
     })
 }
 

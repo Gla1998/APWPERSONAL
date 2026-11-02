@@ -1,7 +1,7 @@
 const express = require('express');
 
 const { createUser, getUserById, removeUser, modifyUser } = require('../routes/gamer-user-web-api.mjs');
-const { createList, fetchUserListById } = require('../routes/gamer-lists-web-api.mjs');
+const { createList, fetchUserListById, deleteList, modifyList } = require('../routes/gamer-lists-web-api.mjs');
 const { authenticationMiddleWare, loggerMiddleware } = require('../middleware/middlewares.mjs');
 
 const app = express();
@@ -22,6 +22,7 @@ const RESOURCES = {
 
 
 app.use(RESOURCES.LISTS, authenticationMiddleWare);
+app.use(RESOURCES.LIST, authenticationMiddleWare);
 
 app.get(RESOURCES.BASE, (req, res) => {
     res.send("Hello World");
@@ -36,6 +37,9 @@ app.delete(RESOURCES.USER, removeUser);
 
 app.get(RESOURCES.LIST, fetchUserListById)
 app.post(RESOURCES.LIST, createList)
+app.put(RESOURCES.LIST, modifyList)
+app.patch(RESOURCES.LIST, modifyList)
+app.delete(RESOURCES.LIST, deleteList)
 
 app.listen(port, (err) => {
     if (err) {

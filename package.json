@@ -20,7 +20,7 @@
   "scripts": {
     "node-old": "node --env-file=.env ./app/gamer-server.js",
     "node": "nodemon -L --env-file=.env ./app/gamer-server.js",
-    "test": "test"
+    "test": "mocha"
   },
   "dependencies": {
     "express": "^5.3.0",
