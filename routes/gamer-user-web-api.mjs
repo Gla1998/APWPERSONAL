@@ -1,9 +1,16 @@
 import { deleteUser, fetchUser, saveUser, updateUser } from "../services/gamer-users-services.mjs";
-import { validateFields } from "../utils/utils.mjs";
+import { HTTP_CODES, validateFields } from "../utils/utils.mjs";
 
 const userPossibleFields = ["id", "username", "token"];
 
 
+/**
+ * Creates a user and sends the generated token after persistence.
+ *
+ * @param {Request} req - Request containing body.username.
+ * @param {Response} res - Express response used to send the result.
+ * @returns {void} Does not return a value or a promise.
+ */
 export function createUser(req, res) {
 
     if (!req.body) {
@@ -20,6 +27,13 @@ export function createUser(req, res) {
 
 
 
+/**
+ * Replaces a user using the route ID and submitted username.
+ *
+ * @param {Request} req - Request containing params.id and body.username.
+ * @param {Response} res - Express response used to send the result.
+ * @returns {void} Does not return a value or a promise.
+ */
 export function modifyUser(req, res) {
 
     if (!req.body) {
@@ -39,6 +53,13 @@ export function modifyUser(req, res) {
     })
 }
 
+/**
+ * Deletes the requested user and sends a confirmation with status 201.
+ *
+ * @param {Request} req - Request containing params.id.
+ * @param {Response} res - Express response used to send the result.
+ * @returns {void} Does not return a value or a promise.
+ */
 export function removeUser(req, res) {
 
     if (!req.params && !req.params["id"]) {
@@ -48,10 +69,17 @@ export function removeUser(req, res) {
 
     deleteUser(id)
         .then(_ => {
-            res.status(201);
+            res.status(HTTP_CODES.OK_NO_CONTENT);
             res.send(`UserRemoved`);
         })
 }
+/**
+ * Looks up a user and sends their details or a missing-user response.
+ *
+ * @param {Request} req - Request containing params.id.
+ * @param {Response} res - Express response used to send the result.
+ * @returns {void} Does not return a value or a promise.
+ */
 export function getUserById(req, res) {
 
     if (!req.query) {
@@ -63,7 +91,7 @@ export function getUserById(req, res) {
         if (user) {
             res.send(`UserFetched: ${user.id} -> ${user.username}, ${user.token}`);
         }
-        res.status(404)
+        res.status(HTTP_CODES.NOT_FOUND)
         res.send(`User does not exist.`);
     })
 }

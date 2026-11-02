@@ -46,3 +46,9 @@ Content-Type: application/json
 {
     "id": {{userId}}
 }
+
+
+
+### GET List after update
+GET {{baseUrl}}/lists/
+Authorization: Bearer fa54b1b1-31a1-4fa6-91f9-45d63df4c81a

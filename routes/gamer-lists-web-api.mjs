@@ -1,12 +1,24 @@
-import { getUserListById, newUserList, removeUserListById, updateUserListById } from "../services/gamer-lists-services.mjs";
+import { getUserListById, getUsersList, newUserList, removeUserListById, updateUserListById } from "../services/gamer-lists-services.mjs";
 import { validateFields } from "../utils/utils.mjs";
 
-const listPossibleFields = ["id", "name", "description"];
+const listPossibleFields = ["id", "userId", "name", "description"];
 
-export function getUserList(req, res) {
+export function fetchUserLists(req, res) {
+    const { id } = req.user
 
+    getUsersList(id)
+        .then((lists) => {
+            res.send(`Lists Fetched:\n${lists.map(l => `${l.id}: ${l.name}-${l.description}`).join("\n")}`);
+        })
 }
 
+/**
+ * Looks up a list and sends its details and games.
+ *
+ * @param {Request} req - Request containing params.id.
+ * @param {Response} res - Express response used to send the result.
+ * @returns {void} Does not return a value or a promise.
+ */
 export function fetchUserListById(req, res) {
     if (!req.params) {
         res.send('No body inserted');
@@ -18,6 +30,13 @@ export function fetchUserListById(req, res) {
     })
 }
 
+/**
+ * Creates a list for the authenticated user and sends a confirmation.
+ *
+ * @param {Request} req - Request containing user.id, body.name and body.description.
+ * @param {Response} res - Express response used to send the result.
+ * @returns {void} Does not return a value or a promise.
+ */
 export function createList(req, res) {
     if (!req.body) {
         res.send('No body inserted');
@@ -29,6 +48,13 @@ export function createList(req, res) {
     })
 }
 
+/**
+ * Updates a list for the authenticated user and sends a confirmation.
+ *
+ * @param {Request} req - Request containing params.id, user.id, body.name and body.description.
+ * @param {Response} res - Express response used to send the result.
+ * @returns {void} Does not return a value or a promise.
+ */
 export function modifyList(req, res) {
     if (!req.body) {
         res.send('No body inserted');
@@ -48,6 +74,13 @@ export function modifyList(req, res) {
     })
 }
 
+/**
+ * Deletes a list for the supplied owner and sends a confirmation.
+ *
+ * @param {Request} req - Request containing params.id and body.id as the owner ID.
+ * @param {Response} res - Express response used to send the result.
+ * @returns {void} Does not return a value or a promise.
+ */
 export function deleteList(req, res) {
     if (!req.body) {
         res.send('No body inserted');
