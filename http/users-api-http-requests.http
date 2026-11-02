@@ -2,13 +2,6 @@
 # After creating a user, set this to their ID from user.json.
 @userId = 4
 
-### Base
-GET http://localhost:3000/
-
-
-### Lists
-GET http://localhost:3000/lists
-Authorization: Bearer f6b5
 
 ### Create User
 # Expected: UserCreated: <generated token>. Check user.json for the new ID.

@@ -2,6 +2,7 @@ import {
     addUserToMem,
     deleteUserInMem,
     getUserById,
+    getUserIdByToken,
     readUsersFromFileSystem,
     updateUserInMem,
     validatesTokenFromUser

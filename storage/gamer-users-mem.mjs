@@ -1,6 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 
-const storageFileName = "user.json";
+const usersStorageFileName = "user.json";
 
 /***
   * Receives the username and token to store in memory
@@ -8,7 +8,7 @@ const storageFileName = "user.json";
 export async function addUserToMem(userObj) {
     return readUsersFromFileSystem().then(users => {
         let usersClone = [...users, { id: users.length + 1, ...userObj }]
-        return writeJSONInFile(storageFileName, usersClone)
+        return writeJSONInFile(usersStorageFileName, usersClone)
     })
 }
 
@@ -19,7 +19,7 @@ export async function getUserById(userId) {
 
 export async function getUserIdByToken(token) {
     return readUsersFromFileSystem().
-        then(users => users.find(user => user.token === token) ?? undefined)
+        then(users => users.find(user => user.token == token) ?? undefined)
 }
 
 /***
@@ -28,7 +28,7 @@ export async function getUserIdByToken(token) {
 export async function updateUserInMem(userId, userObj) {
     return readUsersFromFileSystem().then(users => {
         const updatedUsers = users.map(user => user.id == userId ? userObj : user);
-        return writeJSONInFile(storageFileName, [...updatedUsers])
+        return writeJSONInFile(usersStorageFileName, [...updatedUsers])
     })
 }
 
@@ -38,7 +38,7 @@ export async function updateUserInMem(userId, userObj) {
 export async function deleteUserInMem(userId) {
     return readUsersFromFileSystem().then(users => {
         const updatedUsers = users.filter(user => user.id != userId);
-        return writeJSONInFile(storageFileName, [...updatedUsers])
+        return writeJSONInFile(usersStorageFileName, [...updatedUsers])
     })
 }
 
@@ -46,17 +46,15 @@ export async function deleteUserInMem(userId) {
  * Fetches all Users info from the filesystem
  */
 export async function readUsersFromFileSystem() {
-    return readJSONFromFile(storageFileName)
+    return readJSONFromFile(usersStorageFileName)
 }
 
 /***
- * Fetches all Users info from the filesystem
+ * 
  */
-export function validatesTokenFromUser(token) {
-    return readUsersFromFileSystem().then(users => {
-        const userFound = users.find(user => user.token == token)
-        return userFound
-    })
+export async function validatesTokenFromUser(token) {
+    return readUsersFromFileSystem()
+        .then(users => users.find(user => user.token == token))
 }
 
 export async function writeJSONInFile(filename, data) {

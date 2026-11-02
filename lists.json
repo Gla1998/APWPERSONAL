@@ -1,0 +1,49 @@
+[
+    {
+        "id": 1,
+        "name": "list-name",
+        "description": "list-description"
+    },
+    {
+        "id": 2,
+        "games": [],
+        "name": "list-name",
+        "description": "list-description"
+    },
+    {
+        "id": 3,
+        "games": [],
+        "name": "list-name",
+        "description": "list-description"
+    },
+    {
+        "id": 4,
+        "games": [],
+        "name": "list-name",
+        "description": "list-description"
+    },
+    {
+        "id": 5,
+        "games": [],
+        "name": "list-name",
+        "description": "list-description"
+    },
+    {
+        "id": 6,
+        "games": [],
+        "name": "list-name",
+        "description": "list-description"
+    },
+    {
+        "id": 7,
+        "games": [],
+        "name": "list-name",
+        "description": "list-description"
+    },
+    {
+        "id": 8,
+        "games": [],
+        "name": "list-name",
+        "description": "list-description"
+    }
+]

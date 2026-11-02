@@ -1,0 +1,21 @@
+@baseUrl = http://localhost:3000
+# After creating a user, set this to their ID from user.json.
+@userId = 4
+
+### Lists
+GET {{baseUrl}}/lists
+Authorization: Bearer fa54b1b1-31a1-4fa6-91f9-45d63df4c81a
+
+### GET User
+GET {{baseUrl}}/list/{{userId}}
+Authorization: Bearer fa54b1b1-31a1-4fa6-91f9-45d63df4c81a
+
+### POST list with userId
+POST {{baseUrl}}/list/{{userId}}
+Authorization: Bearer fa54b1b1-31a1-4fa6-91f9-45d63df4c81a
+Content-Type: application/json
+
+{
+    "name": "list-name",
+    "description": "list-description"
+}
