@@ -23,6 +23,7 @@ export async function newUserList(userId, listName, listDescription) {
  * @returns {Promise<void>} Resolves when the lists file has been written.
  */
 export async function updateUserListById(userId, listId, listName, listDescription) {
+    
     return updateListInMem(userId, listId, { name: listName, description: listDescription });
 }
 

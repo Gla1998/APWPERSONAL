@@ -8,22 +8,22 @@ GET {{baseUrl}}/lists
 Authorization: Bearer fa54b1b1-31a1-4fa6-91f9-45d63df4c81a
 
 ### GET List
-GET {{baseUrl}}/list/{{listId}}
+GET {{baseUrl}}/lists/{{listId}}
 Authorization: Bearer fa54b1b1-31a1-4fa6-91f9-45d63df4c81a
 
 ### POST list with userId
-POST {{baseUrl}}/list/{{userId}}
+POST {{baseUrl}}/lists/
 Authorization: Bearer fa54b1b1-31a1-4fa6-91f9-45d63df4c81a
 Content-Type: application/json
 
 {
-    "name": "list-name",
     "description": "list-description"
+
 }
 
 ### Update List
 # PUT /list/:id is not registered in gamer-server.js yet (currently returns 404).
-PUT {{baseUrl}}/list/{{listId}}
+PUT {{baseUrl}}/lists/{{listId}}
 Authorization: Bearer fa54b1b1-31a1-4fa6-91f9-45d63df4c81a
 Content-Type: application/json
 
@@ -33,13 +33,13 @@ Content-Type: application/json
 }
 
 ### GET List after update
-GET {{baseUrl}}/list/{{listId}}
+GET {{baseUrl}}/lists/{{listId}}
 Authorization: Bearer fa54b1b1-31a1-4fa6-91f9-45d63df4c81a
 
 ### Delete List
 # DELETE /list/:id is not registered in gamer-server.js yet (currently returns 404).
 # Set listId to a list created for manual testing before sending this request.
-DELETE {{baseUrl}}/list/{{listId}}
+DELETE {{baseUrl}}/lists/{{listId}}
 Authorization: Bearer fa54b1b1-31a1-4fa6-91f9-45d63df4c81a
 Content-Type: application/json
 
@@ -51,4 +51,10 @@ Content-Type: application/json
 
 ### GET List after update
 GET {{baseUrl}}/lists/
+Authorization: Bearer fa54b1b1-31a1-4fa6-91f9-45d63df4c81a
+
+
+
+### LIST Games to List
+GET {{baseUrl}}/games/
 Authorization: Bearer fa54b1b1-31a1-4fa6-91f9-45d63df4c81a

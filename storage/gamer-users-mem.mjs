@@ -102,7 +102,7 @@ export async function writeJSONInFile(filename, data) {
  * @returns {Promise<Object[]>} Parsed JSON value, or an empty array for an empty file; rejects on read or parse errors.
  */
 export async function readJSONFromFile(filename) {
-    return readFile(filename).then(data =>
+    return readFile(filename, "utf-8").then(data =>
         data.length > 0 ? JSON.parse(data) : []
     )
 }   

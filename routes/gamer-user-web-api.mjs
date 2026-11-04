@@ -1,7 +1,7 @@
 import { deleteUser, fetchUser, saveUser, updateUser } from "../services/gamer-users-services.mjs";
-import { HTTP_CODES, validateFields } from "../utils/utils.mjs";
+import { HTTP_CODES, validateIfObjectFieldsAreValid } from "../utils/utils.mjs";
 
-const userPossibleFields = ["id", "username", "token"];
+const userPossibleFields = ["id", "username", "token", "address"];
 
 
 /**
@@ -42,7 +42,7 @@ export function modifyUser(req, res) {
     if (!req.params) {
         res.send('No Param found');
     }
-    const invalidField = validateFields(req.body, userPossibleFields)
+    const invalidField = validateIfObjectFieldsAreValid(req.body, userPossibleFields)
     if (invalidField) res.send(`Missing field in the body: ${invalidField}`);
 
     const { id } = req.params

@@ -1,15 +1,41 @@
 import { getUserListById, getUsersList, newUserList, removeUserListById, updateUserListById } from "../services/gamer-lists-services.mjs";
-import { validateFields } from "../utils/utils.mjs";
+import { searchGamesAPI } from "../services/rawg-games-data.mjs";
+import { createErrorObject, createResponseObject, HTTP_CODES, validateHeaderMethodParams } from "../utils/utils.mjs";
 
-const listPossibleFields = ["id", "userId", "name", "description"];
+const listObjectMethodInfo = {
+    GET: {
+        params: ["id"],
+        body: []
+    },
+    POST: {
+        params: [],
+        body: ["name", "description"]
+    },
+    PUT: {
+        params: ["id"],
+        body: ["name", "description"]
+    },
+    PATCH: {
+        params: ["id"],
+        body: ["name", "description"]
+    },
+    DELETE: {
+        params: ["id"],
+        body: []
+    }
+}
 
-export function fetchUserLists(req, res) {
+const HEADER = {
+    PARAM: "params",
+    BODY: "body"
+}
+
+const listAllFields = ["id", "userId", "name", "description"];
+
+export async function fetchUserLists(req, res) {
     const { id } = req.user
-
-    getUsersList(id)
-        .then((lists) => {
-            res.send(`Lists Fetched:\n${lists.map(l => `${l.id}: ${l.name}-${l.description}`).join("\n")}`);
-        })
+    const lists = await getUsersList(id)
+    return createResponseObject(res, lists, 200);
 }
 
 /**
@@ -19,15 +45,18 @@ export function fetchUserLists(req, res) {
  * @param {Response} res - Express response used to send the result.
  * @returns {void} Does not return a value or a promise.
  */
-export function fetchUserListById(req, res) {
-    if (!req.params) {
-        res.send('No body inserted');
-    }
+export async function fetchUserListById(req, res) {
+    const { status, prop } = validateHeaderMethodParams(listObjectMethodInfo, req, HEADER.PARAM);
+    if (!status) return createErrorObject(res, HTTP_CODES.BAD_REQUEST, `Missing query field: ${prop}`);
+
     const { id } = req.params
 
-    getUserListById(id).then((list) => {
-        res.send(`List Fetched: ${list.id} ${list.name} ${list.description}. Games: ${list.games?.join('\n')}`);
-    })
+    const list = await getUserListById(id)
+    if (!list) {
+        console.log("Error", err);
+        return createErrorObject(res, HTTP_CODES.NOT_FOUND, `Missing query field:`);
+    }
+    return createResponseObject(res, list, HTTP_CODES.OK);
 }
 
 /**
@@ -38,14 +67,14 @@ export function fetchUserListById(req, res) {
  * @returns {void} Does not return a value or a promise.
  */
 export function createList(req, res) {
-    if (!req.body) {
-        res.send('No body inserted');
-    }
+    const { status, prop } = validateHeaderMethodParams(listObjectMethodInfo, req, HEADER.BODY);
+    if (!status) return createErrorObject(res, HTTP_CODES.BAD_REQUEST, `Missing body field: ${prop}`);
+
     const { name, description } = req.body
     const userId = req.user.id;
-    newUserList(userId, name, description).then(() => {
-        res.send(`ListCreated: ${name}`);
-    })
+
+    const newList = newUserList(userId, name, description)
+    return createResponseObject(res, newList, HTTP_CODES.OK);
 }
 
 /**
@@ -55,23 +84,19 @@ export function createList(req, res) {
  * @param {Response} res - Express response used to send the result.
  * @returns {void} Does not return a value or a promise.
  */
-export function modifyList(req, res) {
-    if (!req.body) {
-        res.send('No body inserted');
-    }
-    if (!req.params) {
-        res.send('No Param found');
-    }
-    const invalidField = validateFields(req.body, listPossibleFields)
-    if (invalidField) res.send(`Missing field in the body: ${invalidField}`);
+export async function modifyList(req, res) {
+    const { status, prop } = validateHeaderMethodParams(listObjectMethodInfo, req, HEADER.PARAM);
+    if (!status) return createErrorObject(res, HTTP_CODES.BAD_REQUEST, `Missing query field: ${prop}`);
+
+    const { status: statusBody, props: bodyMissingProp } = validateHeaderMethodParams(listObjectMethodInfo, req, HEADER.BODY);
+    if (!statusBody) return createErrorObject(res, HTTP_CODES.BAD_REQUEST, `Missing body field: ${bodyMissingProp}`);
 
     const { id } = req.params
     const { name, description } = req.body
     const userId = req.user.id;
 
-    updateUserListById(userId, id, name, description).then(() => {
-        res.send(`ListModified: ${id}->${name}`);
-    })
+    const updatedObj = await updateUserListById(userId, id, name, description)
+    return createResponseObject(res, updatedObj, HTTP_CODES.OK);
 }
 
 /**
@@ -81,22 +106,20 @@ export function modifyList(req, res) {
  * @param {Response} res - Express response used to send the result.
  * @returns {void} Does not return a value or a promise.
  */
-export function deleteList(req, res) {
-    if (!req.body) {
-        res.send('No body inserted');
-    }
-    if (!req.params) {
-        res.send('No Param found');
-    }
+export async function deleteList(req, res) {
+    const { status, prop } = validateHeaderMethodParams(listObjectMethodInfo, req, HEADER.PARAM);
+    if (!status) return createErrorObject(res, HTTP_CODES.BAD_REQUEST, `Missing query field: ${prop}`);
 
     const { id } = req.params
-    const userId = req.body.id;
+    const userId = req.user.id;
 
-    removeUserListById(userId, id).then(() => {
-        res.send(`ListRemoved: ${id} from User: ${userId}`);
-    })
-
+    await removeUserListById(userId, id)
+    return createResponseObject(res, {}, 201);
 }
+
+
+
+
 
 export function addGameToList(req, res) {
 
@@ -106,7 +129,17 @@ export function removeGameFromList(req, res) {
 
 }
 
-export function listApiGames(req, res) {
+export async function listApiGames(req, res) {
+    console.log("request started")
+    if (!req.params) createErrorObject(res, HTTP_CODES.BAD_REQUEST, `Missing query params`);
 
 
+    const games = await searchGamesAPI(
+        req.params.search ?? "",
+        req.params.genres ?? "",
+        req.params.platforms ?? ""
+    )
+    console.log("request ended")
+    console.log(games);
+    return createResponseObject(res, true, games, 200);
 }
