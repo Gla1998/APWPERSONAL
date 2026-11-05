@@ -1,3 +1,4 @@
+import Errors from "../errors/data-errors.mjs";
 import { addListToMem, deleteListInMem, fetchListFromMem, fetchUserListsFromMem, updateListInMem } from "../storage/gamer-lists-mem.mjs";
 
 
@@ -23,7 +24,6 @@ export async function newUserList(userId, listName, listDescription) {
  * @returns {Promise<void>} Resolves when the lists file has been written.
  */
 export async function updateUserListById(userId, listId, listName, listDescription) {
-    
     return updateListInMem(userId, listId, { name: listName, description: listDescription });
 }
 
@@ -45,7 +45,10 @@ export async function removeUserListById(userId, listId) {
  * @returns {Promise<Object|undefined>} Matching list, or undefined if absent.
  */
 export async function getUserListById(listId) {
-    return fetchListFromMem(listId);
+    return fetchListFromMem(listId).then(list => {
+        if (list == undefined) throw Errors.ITEM_NOT_FOUND_CODE("Not Found", "Lista")
+        return list
+    })
 }
 
 /**

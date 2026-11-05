@@ -1,6 +1,7 @@
 import { readJSONFromFile, writeJSONInFile } from './gamer-users-mem.mjs';
 
 const listsStorageFileName = "lists.json";
+let lists = [];
 
 /**
  * Appends a list with a generated ID, owner and initially empty games array.
@@ -10,13 +11,9 @@ const listsStorageFileName = "lists.json";
  * @returns {Promise<void>} Resolves when lists.json has been written.
  */
 export async function addListToMem(userId, listObj) {
-    return readListsFromFileSystem().then(lists => {
-        const newListObj = { id: lists.length + 1, userId, games: [], ...listObj };
-        let listsClone = [...lists, newListObj]
-
-        return writeJSONInFile(listsStorageFileName, listsClone).then(() => newListObj)
-
-    })
+    const newListObj = { id: lists.length + 1, userId, games: [], ...listObj };
+    lists = [...lists, newListObj]
+    return Promise.resolve(newListObj);
 }
 
 /**
@@ -28,14 +25,12 @@ export async function addListToMem(userId, listObj) {
  * @returns {Promise<void>} Resolves after writing the lists, even if no list matched.
  */
 export async function updateListInMem(userId, listId, listObj) {
-    return readListsFromFileSystem().then(lists => {
-        const updatedObj = { ...list, ...listObj }
-        const updatedLists = lists.map(list =>
-            (list.id == listId && list.userId == userId) ?
-                updatedObj : list
-        );
-        return writeJSONInFile(listsStorageFileName, [...updatedLists]).then(() => updatedObj)
-    })
+    const updatedLists = lists.map(list =>
+        (list.id == listId && list.userId == userId) ?
+            { ...list, ...listObj } : list
+    );
+    lists = [...updatedLists]
+    return Promise.resolve(lists.find(list => list.listId));
 }
 
 /**
@@ -46,10 +41,9 @@ export async function updateListInMem(userId, listId, listObj) {
  * @returns {Promise<void>} Resolves after writing the lists, even if no list matched.
  */
 export async function deleteListInMem(userId, listId) {
-    return readListsFromFileSystem().then(lists => {
-        const updatedLists = lists.filter(list => !(list.userId == userId && list.id == listId));
-        return writeJSONInFile(listsStorageFileName, [...updatedLists])
-    })
+    const updatedLists = lists.filter(list => !(list.userId == userId && list.id == listId));
+    lists = [...updatedLists]
+    return Promise.resolve();
 }
 
 
@@ -60,10 +54,8 @@ export async function deleteListInMem(userId, listId) {
  * @returns {Promise<Object|undefined>} Matching list, or undefined if absent.
  */
 export async function fetchListFromMem(listId) {
-    return readListsFromFileSystem()
-        .then(lists => {
-            return lists.find(list => list.id == listId);
-        })
+    const foundList = lists.find(list => list.id == listId);
+    return Promise.resolve(foundList);
 }
 
 /**
@@ -73,17 +65,22 @@ export async function fetchListFromMem(listId) {
  * @returns {Promise<Object|undefined>} Matching list, or undefined if absent.
  */
 export async function fetchUserListsFromMem(userId) {
-    return readListsFromFileSystem()
-        .then(lists => {
-            return lists.filter(list => list.userId == userId);
-        })
+    const foundUserLists = lists.filter(list => list.userId == userId);
+    return Promise.resolve(foundUserLists);
 }
+
 
 /**
  * Reads all lists from lists.json.
  *
  * @returns {Promise<Object[]>} Stored lists, or an empty array for an empty file.
  */
-export async function readListsFromFileSystem() {
-    return readJSONFromFile(listsStorageFileName)
+export async function loadListsFromFileSystem() {
+    const loadedLists = await readJSONFromFile(listsStorageFileName) ?? []
+    lists = loadedLists
+    return Promise.resolve(lists)
+}
+
+export async function saveListsToFileSystem() {
+    await writeJSONInFile(listsStorageFileName, lists)
 }

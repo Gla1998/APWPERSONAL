@@ -1,5 +1,5 @@
 import { getUserListById, getUsersList, newUserList, removeUserListById, updateUserListById } from "../services/gamer-lists-services.mjs";
-import { searchGamesAPI } from "../services/rawg-games-data.mjs";
+import { searchGamesAPI } from "./gamer-rawg-data.mjs";
 import { createErrorObject, createResponseObject, HTTP_CODES, validateHeaderMethodParams } from "../utils/utils.mjs";
 
 const listObjectMethodInfo = {
@@ -34,8 +34,13 @@ const listAllFields = ["id", "userId", "name", "description"];
 
 export async function fetchUserLists(req, res) {
     const { id } = req.user
-    const lists = await getUsersList(id)
-    return createResponseObject(res, lists, 200);
+
+    return getUsersList(id)
+        .then(list => createResponseObject(res, list, HTTP_CODES.OK))
+        .catch(err => {
+            console.log("Error", err);
+            createErrorObject(res, HTTP_CODES.NOT_FOUND, err);
+        })
 }
 
 /**
@@ -51,12 +56,12 @@ export async function fetchUserListById(req, res) {
 
     const { id } = req.params
 
-    const list = await getUserListById(id)
-    if (!list) {
-        console.log("Error", err);
-        return createErrorObject(res, HTTP_CODES.NOT_FOUND, `Missing query field:`);
-    }
-    return createResponseObject(res, list, HTTP_CODES.OK);
+    return getUserListById(id)
+        .then(list => createResponseObject(res, list, HTTP_CODES.OK))
+        .catch(err => {
+            console.log("Error", err);
+            createErrorObject(res, HTTP_CODES.NOT_FOUND, `Missing query field:`);
+        })
 }
 
 /**

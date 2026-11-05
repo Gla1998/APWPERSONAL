@@ -24,18 +24,27 @@ export function loggerMiddleware(req, res, next) {
  */
 export async function authenticationMiddleWare(req, res, next) {
     const auth = req.headers.authorization
-
+    
     const [type, token] = auth.split(" ");
 
     if (type !== "Bearer") return res.status(HTTP_CODES.UNATHORIZED)
-    const vadiationResult = await validatesTokenFromUser(token);
-    if (vadiationResult == undefined) return res.status(HTTP_CODES.FORBIDDEN)
+    const validationResult = await validatesTokenFromUser(token);
+    if (validationResult == undefined) return res.status(HTTP_CODES.FORBIDDEN)
     console.log("Authenticated");
 
-    const userId = vadiationResult.id;
+    const userId = validationResult.id;
 
     req.user = { id: userId };
 
     next();
 
 }
+
+
+// export async function errorMiddleware(err, req, res, next){
+    
+//     if(err){
+        
+//     }
+//     next();
+// }

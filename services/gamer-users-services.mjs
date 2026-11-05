@@ -3,7 +3,6 @@ import {
     deleteUserInMem,
     getUserById,
     getUserIdByToken,
-    readUsersFromFileSystem,
     updateUserInMem,
     validatesTokenFromUser
 } from "../storage/gamer-users-mem.mjs";

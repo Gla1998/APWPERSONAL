@@ -14,6 +14,7 @@ export function validateIfObjectFieldsAreValid(objectFields, possibleFieldsArray
     return { status: true, undefined };
 }
 
+
 export function validateHeaderMethodParams(object, req, field) {
     for (const prop of object[req.method][field]) {
         if (!(prop in req[field])) {

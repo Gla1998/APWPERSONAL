@@ -1,8 +1,10 @@
 const express = require('express');
 
-const { createUser, getUserById, removeUser, modifyUser } = require('../routes/gamer-user-web-api.mjs');
-const { createList, fetchUserListById, deleteList, modifyList, fetchUserLists, listApiGames } = require('../routes/gamer-lists-web-api.mjs');
+const { createUser, getUserById, removeUser, modifyUser } = require('../api/gamer-user-web-api.mjs');
+const { createList, fetchUserListById, deleteList, modifyList, fetchUserLists, listApiGames } = require('../api/gamer-lists-web-api.mjs');
 const { authenticationMiddleWare, loggerMiddleware } = require('../middleware/middlewares.mjs');
+const { loadListsFromFileSystem } = require('../storage/gamer-lists-mem.mjs');
+const { loadUsersFromFileSystem } = require('../storage/gamer-users-mem.mjs');
 
 const app = express();
 
@@ -45,11 +47,12 @@ app.put(RESOURCES.LIST, modifyList)
 app.patch(RESOURCES.LIST, modifyList)
 app.delete(RESOURCES.LIST, deleteList)
 
-app.listen(port, (err) => {
+app.listen(port, async (err) => {
     if (err) {
         console.log("Error starting server", err)
         return
     }
-    console.log(`Example`);
+    await loadUsersFromFileSystem()
+    await loadListsFromFileSystem()
     console.log(`Example app listening on port ${port}`);
 });

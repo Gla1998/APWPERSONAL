@@ -2,6 +2,8 @@ import { readFile, writeFile } from 'node:fs/promises';
 
 const usersStorageFileName = "user.json";
 
+let users = [];
+
 /**
  * Appends a user to user.json with a generated ID.
  *
@@ -9,10 +11,10 @@ const usersStorageFileName = "user.json";
  * @returns {Promise<void>} Resolves when the users file has been written.
  */
 export async function addUserToMem(userObj) {
-    return readUsersFromFileSystem().then(users => {
-        let usersClone = [...users, { id: users.length + 1, ...userObj }]
-        return writeJSONInFile(usersStorageFileName, usersClone)
-    })
+    const newUser = { id: users.length + 1, ...userObj }
+    const usersClone = [...users, newUser]
+    users = [...usersClone]
+    return Promise.resolve(newUser)
 }
 
 /**
@@ -22,8 +24,8 @@ export async function addUserToMem(userObj) {
  * @returns {Promise<Object|undefined>} Matching user, or undefined if absent.
  */
 export async function getUserById(userId) {
-    return readUsersFromFileSystem().
-        then(users => users.find(user => user.id == userId) ?? undefined)
+    const userFound = users.find(user => user.id == userId)
+    return Promise.resolve(userFound)
 }
 
 /**
@@ -31,10 +33,10 @@ export async function getUserById(userId) {
  *
  * @param {string} token - Token to look up.
  * @returns {Promise<Object|undefined>} Matching user, or undefined if absent.
- */
+*/
 export async function getUserIdByToken(token) {
-    return readUsersFromFileSystem().
-        then(users => users.find(user => user.token == token) ?? undefined)
+    const userFound = users.find(user => user.token == token)
+    return Promise.resolve(userFound)
 }
 
 /**
@@ -45,10 +47,9 @@ export async function getUserIdByToken(token) {
  * @returns {Promise<void>} Resolves when the users file has been written.
  */
 export async function updateUserInMem(userId, userObj) {
-    return readUsersFromFileSystem().then(users => {
-        const updatedUsers = users.map(user => user.id == userId ? userObj : user);
-        return writeJSONInFile(usersStorageFileName, [...updatedUsers])
-    })
+    const updatedUsers = users.map(user => user.id == userId ? { ...user, ...userObj } : user);
+    users = [...updatedUsers]
+    return Promise.resolve(users.find(user => user.id == userId))
 }
 
 /**
@@ -58,20 +59,11 @@ export async function updateUserInMem(userId, userObj) {
  * @returns {Promise<void>} Resolves when the users file has been written.
  */
 export async function deleteUserInMem(userId) {
-    return readUsersFromFileSystem().then(users => {
-        const updatedUsers = users.filter(user => user.id != userId);
-        return writeJSONInFile(usersStorageFileName, [...updatedUsers])
-    })
+    const updatedUsers = users.filter(user => user.id != userId);
+    users = [...updatedUsers]
+    return Promise.resolve()
 }
 
-/**
- * Reads all users from user.json.
- *
- * @returns {Promise<Object[]>} Stored users, or an empty array for an empty file.
- */
-export async function readUsersFromFileSystem() {
-    return readJSONFromFile(usersStorageFileName)
-}
 
 /**
  * Finds the user associated with a token.
@@ -80,8 +72,11 @@ export async function readUsersFromFileSystem() {
  * @returns {Promise<Object|undefined>} Matching user, or undefined if the token is unknown.
  */
 export async function validatesTokenFromUser(token) {
-    return readUsersFromFileSystem()
-        .then(users => users.find(user => user.token == token))
+    return getUserIdByToken(token)
+}
+
+export async function validatesUserID(userId) {
+    return getUserById(userId)
 }
 
 /**
@@ -105,4 +100,20 @@ export async function readJSONFromFile(filename) {
     return readFile(filename, "utf-8").then(data =>
         data.length > 0 ? JSON.parse(data) : []
     )
-}   
+}
+
+
+/**
+ * Reads all lists from lists.json.
+ *
+ * @returns {Promise<Object[]>} Stored lists, or an empty array for an empty file.
+ */
+export async function loadUsersFromFileSystem() {
+    const loadedUsers = await readJSONFromFile(usersStorageFileName) ?? []
+    users = loadedUsers
+    return Promise.resolve(users)
+}
+
+export async function saveUsersToFileSystem() {
+    await writeJSONInFile(usersStorageFileName, users)
+}
