@@ -18,8 +18,8 @@
     "test": "tests"
   },
   "scripts": {
-    "node-old": "node --env-file=.env ./app/gamer-server.js",
-    "node": "nodemon -L --env-file=.env ./app/gamer-server.js",
+    "node-old": "node --env-file=.env ./app/gamer-server.mjs",
+    "node": "nodemon -L --env-file=.env ./app/gamer-server.mjs",
     "test": "mocha"
   },
   "dependencies": {

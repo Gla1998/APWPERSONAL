@@ -24,7 +24,7 @@ export function loggerMiddleware(req, res, next) {
  */
 export async function authenticationMiddleWare(req, res, next) {
     const auth = req.headers.authorization
-    
+
     const [type, token] = auth.split(" ");
 
     if (type !== "Bearer") return res.status(HTTP_CODES.UNATHORIZED)
@@ -41,10 +41,11 @@ export async function authenticationMiddleWare(req, res, next) {
 }
 
 
-// export async function errorMiddleware(err, req, res, next){
-    
-//     if(err){
-        
-//     }
-//     next();
-// }
+export async function errorMiddleware(err, req, res, next) {
+
+    if (err) {
+        console.log("Error", err);
+        createErrorObject(res, HTTP_CODES.NOT_FOUND, err);
+    }
+    next();
+}

@@ -75,3 +75,18 @@ function filterGameProperties(gamesResult) {
         rating: gamesResult.rating,
     }
 }
+
+export async function listApiGames(req, res) {
+    console.log("request started")
+    if (!req.params) createErrorObject(res, HTTP_CODES.BAD_REQUEST, `Missing query params`);
+
+
+    const games = await listServices.searchGamesAPI(
+        req.params.search ?? "",
+        req.params.genres ?? "",
+        req.params.platforms ?? ""
+    )
+    console.log("request ended")
+    console.log(games);
+    return createResponseObject(res, true, games, 200);
+}

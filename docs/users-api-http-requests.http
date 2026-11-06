@@ -1,6 +1,6 @@
 @baseUrl = http://localhost:3000
 # After creating a user, set this to their ID from user.json.
-@userId = 4
+@userId = 1
 
 
 ### Create User
@@ -14,11 +14,11 @@ Content-Type: application/json
 
 ### GET User
 # Expected: UserFetched: manual-test-user, <generated token>.
-GET {{baseUrl}}/user/{{userId}}
+GET {{baseUrl}}/users/{{userId}}
 
 ### Update User (PUT route is not registered in gamer-server.js yet)
 # Currently returns 404. The update handler also needs to call the update service.
-PUT {{baseUrl}}/user/{{userId}}
+PUT {{baseUrl}}/users/{{userId}}
 Content-Type: application/json
 
 {
@@ -27,10 +27,10 @@ Content-Type: application/json
 
 ### GET User after update
 # Once update is connected, check that the returned name changed.
-GET {{baseUrl}}/user/{{userId}}
+GET {{baseUrl}}/users/{{userId}}
 
 ### Delete User (DELETE route is not registered in gamer-server.js yet)
 # Currently returns 404. Once connected, expected response: UserRemoved.
 # Use the ID of a user created for this manual test.
-DELETE {{baseUrl}}/user/{{userId}}
+DELETE {{baseUrl}}/users/{{userId}}
 

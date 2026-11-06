@@ -1,3 +1,5 @@
+import dataErrors from "../errors/errors.mjs";
+
 /**
  * Finds the first own enumerable field that is not allowed.
  *
@@ -18,11 +20,9 @@ export function validateIfObjectFieldsAreValid(objectFields, possibleFieldsArray
 export function validateHeaderMethodParams(object, req, field) {
     for (const prop of object[req.method][field]) {
         if (!(prop in req[field])) {
-            return { status: false, prop };
+            throw dataErrors.INVALID_PARAMETER(prop, "Parametro em falta")
         }
     }
-
-    return { status: true, undefined };
 }
 
 export function validateIfAllFieldsArePresent(objectFields, possibleFieldsArray) {
