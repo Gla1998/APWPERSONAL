@@ -1,6 +1,6 @@
 import express from 'express';
 
-import { authenticationMiddleWare, loggerMiddleware } from '../middleware/middlewares.mjs';
+import { authenticationMiddleWare, errorMiddleware, loggerMiddleware } from '../middleware/middlewares.mjs';
 import * as usersData from '../storage/gamer-users-mem.mjs';
 import * as listsData from '../storage/gamer-lists-mem.mjs';
 import usersService from '../services/gamer-users-services.mjs'
@@ -42,6 +42,7 @@ const listServices = listsService(listsData);
 
 app.use(listsApiRoutes(listServices, usersServices))
 app.use(usersApiRoutes(usersServices))
+app.use(errorMiddleware);
 
 
 app.listen(port, async (err) => {

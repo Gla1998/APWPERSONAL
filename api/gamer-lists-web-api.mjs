@@ -1,7 +1,7 @@
 import express from 'express';
 import { RESOURCES } from "../app/gamer-server.mjs";
 import { authenticationMiddleWare } from "../middleware/middlewares.mjs";
-import { createErrorObject, createResponseObject, HTTP_CODES, validateHeaderMethodParams } from "../utils/utils.mjs";
+import { createResponseObject, HTTP_CODES, validateHeaderMethodParams } from "../utils/utils.mjs";
 
 const listObjectMethodInfo = {
     GET: {
@@ -31,7 +31,6 @@ const HEADER = {
     BODY: "body"
 }
 
-const listAllFields = ["id", "userId", "name", "description"];
 
 export default function (listServices, usersServices) {
     const router = express.Router();
@@ -114,8 +113,7 @@ export default function (listServices, usersServices) {
      * @returns {void} Does not return a value or a promise.
      */
     async function deleteList(req, res) {
-        const { status, prop } = validateHeaderMethodParams(listObjectMethodInfo, req, HEADER.PARAM);
-        if (!status) return createErrorObject(res, HTTP_CODES.BAD_REQUEST, `Missing query field: ${prop}`);
+        validateHeaderMethodParams(listObjectMethodInfo, req, HEADER.PARAM);
 
         const { id } = req.params
         const userId = req.user.id;

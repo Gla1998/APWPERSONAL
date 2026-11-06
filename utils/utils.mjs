@@ -5,13 +5,13 @@ import dataErrors from "../errors/errors.mjs";
  *
  * @param {Object} objectFields - Object whose field names are checked.
  * @param {string[]} possibleFieldsArray - Allowed field names.
- * @returns {string} First disallowed field name, or an empty string if all fields are allowed.
+ * @returns {Object} Success result; throws an application error for a disallowed field.
  */
 export function validateIfObjectFieldsAreValid(objectFields, possibleFieldsArray) {
     for (const key in objectFields) {
         if (!Object.hasOwn(objectFields, key)) continue;
 
-        if (!possibleFieldsArray.includes(key)) return { status: false, key }
+        if (!possibleFieldsArray.includes(key)) throw dataErrors.INVALID_PARAMETER(key, `Field '${key}' is not allowed.`);
     }
     return { status: true, undefined };
 }
@@ -19,15 +19,17 @@ export function validateIfObjectFieldsAreValid(objectFields, possibleFieldsArray
 
 export function validateHeaderMethodParams(object, req, field) {
     for (const prop of object[req.method][field]) {
-        if (!(prop in req[field])) {
-            throw dataErrors.INVALID_PARAMETER(prop, "Parametro em falta")
+        if (!req[field] || typeof req[field] !== "object" || !Object.hasOwn(req[field], prop)) {
+            throw dataErrors.INVALID_PARAMETER(prop, `Required ${field} field '${prop}' is missing.`)
         }
     }
 }
 
 export function validateIfAllFieldsArePresent(objectFields, possibleFieldsArray) {
     for (const field of possibleFieldsArray) {
-        if (!(field in objectFields)) return { status: false, field }
+        if (!objectFields || typeof objectFields !== "object" || !Object.hasOwn(objectFields, field)) {
+            throw dataErrors.INVALID_PARAMETER(field, `Required field '${field}' is missing.`);
+        }
     }
     return { status: true, undefined };
 }
@@ -55,8 +57,10 @@ export function createResponseObject(res, data = {}, status = HTTP_CODES.OK) {
 
 export function createErrorObject(res, status, title) {
     const response = {
-        error: status,
+        type: "about:blank",
         title,
+        status: status,
+        detail: err.description || err.message,
         instance: res.originalUrl,
     };
 

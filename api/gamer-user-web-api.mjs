@@ -1,8 +1,21 @@
 import express from "express"
 import { RESOURCES } from "../app/gamer-server.mjs";
-import { HTTP_CODES, validateIfObjectFieldsAreValid } from "../utils/utils.mjs";
+import { createResponseObject, HTTP_CODES, validateHeaderMethodParams, validateIfObjectFieldsAreValid } from "../utils/utils.mjs";
 
 const userPossibleFields = ["id", "username", "token", "address"];
+
+const userObjectMethodInfo = {
+    GET: { params: ["id"], body: [] },
+    POST: { params: [], body: ["username"] },
+    PUT: { params: ["id"], body: ["username"] },
+    PATCH: { params: ["id"], body: ["username"] },
+    DELETE: { params: ["id"], body: [] }
+};
+
+const HEADER = {
+    PARAM: "params",
+    BODY: "body"
+};
 
 
 export default function (usersServices) {
@@ -14,58 +27,43 @@ export default function (usersServices) {
     router.patch(RESOURCES.USER, modifyUser);
     router.delete(RESOURCES.USER, removeUser);
 
-
-
     return router;
 
-
     /**
-     * Creates a user and sends the generated token after persistence.
+     * Creates a user and sends the created user in the standard response format.
      *
      * @param {Request} req - Request containing body.username.
      * @param {Response} res - Express response used to send the result.
-     * @returns {void} Does not return a value or a promise.
+     * @returns {Promise<void>} Resolves after sending the response.
      */
-    function createUser(req, res) {
-
-        if (!req.body) {
-            res.send('No body inserted');
-        }
+    async function createUser(req, res) {
+        validateHeaderMethodParams(userObjectMethodInfo, req, HEADER.BODY);
         const { username } = req.body
         const token = crypto.randomUUID()
 
-        usersServices.saveUser(username, token).then(() => {
-            res.send(`UserCreated: ${token}`);
-        })
+        const user = await usersServices.saveUser(username, token);
+        return createResponseObject(res, user, HTTP_CODES.OK);
     }
-
-
-
 
     /**
      * Replaces a user using the route ID and submitted username.
      *
      * @param {Request} req - Request containing params.id and body.username.
      * @param {Response} res - Express response used to send the result.
-     * @returns {void} Does not return a value or a promise.
+     * @returns {Promise<void>} Resolves after sending the response.
      */
-    function modifyUser(req, res) {
+    async function modifyUser(req, res) {
 
-        if (!req.body) {
-            res.send('No body inserted');
-        }
-        if (!req.params) {
-            res.send('No Param found');
-        }
-        const invalidField = validateIfObjectFieldsAreValid(req.body, userPossibleFields)
-        if (invalidField) res.send(`Missing field in the body: ${invalidField}`);
+        validateHeaderMethodParams(userObjectMethodInfo, req, HEADER.PARAM);
+        validateHeaderMethodParams(userObjectMethodInfo, req, HEADER.BODY);
+
+        validateIfObjectFieldsAreValid(req.body, userPossibleFields);
 
         const { id } = req.params
         const { username } = req.body
 
-        usersServices.updateUser(id, { id: parseInt(id), username }).then(() => {
-            res.send(`UserModified: ${id}->${username}`);
-        })
+        const user = await usersServices.updateUser(id, { id: parseInt(id), username });
+        return createResponseObject(res, user, HTTP_CODES.OK);
     }
 
     /**
@@ -73,45 +71,29 @@ export default function (usersServices) {
      *
      * @param {Request} req - Request containing params.id.
      * @param {Response} res - Express response used to send the result.
-     * @returns {void} Does not return a value or a promise.
+     * @returns {Promise<void>} Resolves after sending the response.
      */
-    function removeUser(req, res) {
-
-        if (!req.params && !req.params["id"]) {
-            res.send('Error: Id not found');
-        }
+    async function removeUser(req, res) {
+        validateHeaderMethodParams(userObjectMethodInfo, req, HEADER.PARAM);
         const { id } = req.params
 
-        usersServices.deleteUser(id)
-            .then(_ => {
-                res.status(HTTP_CODES.OK_NO_CONTENT);
-                res.send(`UserRemoved`);
-            })
+        await usersServices.deleteUser(id);
+        return createResponseObject(res, {}, HTTP_CODES.OK_NO_CONTENT);
     }
     /**
      * Looks up a user and sends their details or a missing-user response.
      *
      * @param {Request} req - Request containing params.id.
      * @param {Response} res - Express response used to send the result.
-     * @returns {void} Does not return a value or a promise.
+     * @returns {Promise<void>} Resolves after sending the response.
      */
-    function getUserById(req, res) {
-        if (!req.query) {
-            res.send('Error inserted');
-        }
+    async function getUserById(req, res) {
+        validateHeaderMethodParams(userObjectMethodInfo, req, HEADER.PARAM);
         const { id } = req.params
 
-        usersServices.fetchUser(id)
-        .then((user) => {
-            if (user) {
-                res.send(`UserFetched: ${user.id} -> ${user.username}, ${user.token}`);
-            }
-            res.status(HTTP_CODES.NOT_FOUND)
-            res.send(`User does not exist.`);
-        })
+        const user = await usersServices.fetchUser(id);
+        return createResponseObject(res, user, HTTP_CODES.OK);
     }
-
-
 }
 
 
