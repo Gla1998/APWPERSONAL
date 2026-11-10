@@ -13,7 +13,6 @@ export function validateIfObjectFieldsAreValid(objectFields, possibleFieldsArray
 
         if (!possibleFieldsArray.includes(key)) throw dataErrors.INVALID_PARAMETER(key, `Field '${key}' is not allowed.`);
     }
-    return { status: true, undefined };
 }
 
 
@@ -31,7 +30,19 @@ export function validateIfAllFieldsArePresent(objectFields, possibleFieldsArray)
             throw dataErrors.INVALID_PARAMETER(field, `Required field '${field}' is missing.`);
         }
     }
-    return { status: true, undefined };
+}
+
+/** Validates an ID without coercing booleans, whitespace or fractional values. */
+export function validateNumber(value, name) {
+    if (typeof value !== "number" || !Number.isSafeInteger(Number(value)) || Number(value) <= 0) {
+        throw dataErrors.INVALID_PARAMETER(name, `${name} must be a positive integer.`);
+    }
+}
+/** Requires a nonblank string while preserving the caller's original value. */
+export function validateText(value, name) {
+    if (typeof value !== "string" || value.trim().length === 0) {
+        throw dataErrors.INVALID_PARAMETER(name, `${name} must be a non-empty string.`);
+    }
 }
 
 export const HEADER_FIELDS = {

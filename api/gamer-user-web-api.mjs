@@ -1,7 +1,7 @@
 import express from "express"
-import { createResponseObject, HEADER_FIELDS, HTTP_CODES, validateHeaderMethodParams, validateIfObjectFieldsAreValid } from "../utils/utils.mjs";
+import { createResponseObject, HEADER_FIELDS, HTTP_CODES, validateHeaderMethodParams, validateIfAllFieldsArePresent, validateIfObjectFieldsAreValid } from "../utils/utils.mjs";
 
-const userPossibleFields = ["id", "username", "token", "address"];
+const userPossibleFields = ["id", "username", "token"];
 
 const userObjectMethodInfo = {
     GET: { params: ["id"], body: [] },
@@ -17,7 +17,7 @@ export default function (usersServices) {
     router.get("/", getUserById);
     router.post("/", createUser);
     router.put("/:id", modifyUser);
-    router.patch("/:id", modifyUser);
+    router.patch("/:id", patchUser);
     router.delete("/:id", removeUser);
 
     return router;
@@ -51,11 +51,26 @@ export default function (usersServices) {
         validateHeaderMethodParams(userObjectMethodInfo, req, HEADER_FIELDS.BODY);
 
         validateIfObjectFieldsAreValid(req.body, userPossibleFields);
+        validateIfAllFieldsArePresent(req.body, userPossibleFields);
 
         const { id } = req.params
-        const { username } = req.body
+        const { username, token } = req.body
 
-        const user = await usersServices.updateUser(id, { id: parseInt(id), username });
+        const user = await usersServices.updateUser(id, username, token);
+        return createResponseObject(res, user);
+    }
+
+    async function patchUser(req, res) {
+
+        validateHeaderMethodParams(userObjectMethodInfo, req, HEADER_FIELDS.PARAM);
+        validateHeaderMethodParams(userObjectMethodInfo, req, HEADER_FIELDS.BODY);
+
+        validateIfObjectFieldsAreValid(req.body, userPossibleFields);
+
+        const { id } = req.params
+        const { username, token } = req.body
+
+        const user = await usersServices.partialUpdateUser(id, username, token);
         return createResponseObject(res, user);
     }
 

@@ -25,11 +25,11 @@ const RESOURCES = {
 }
 
 const usersServices = usersService(usersData);
-const listServices = listsService(listsData);
+const listServices = listsService(listsData, usersData);
 
 app.use(RESOURCES.LISTS, listsApiRoutes(listServices, usersServices))
 app.use(RESOURCES.USERS, usersApiRoutes(usersServices))
-app.use(RESOURCES.GAMES, rawgApiRoutes(usersServices))
+app.use(RESOURCES.GAMES, rawgApiRoutes())
 
 
 app.listen(port, async (err) => {

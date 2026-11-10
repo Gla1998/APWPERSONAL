@@ -1,6 +1,7 @@
 import { beforeEach, describe, it, mock } from 'node:test';
 import { assert } from 'chai';
 import createUsersServices from '../services/gamer-users-services.mjs';
+import { ERROR_CODES } from '../errors/errors.mjs';
 
 const fictionalUsers = [
     { id: 1, userName: 'alice', token: 'alice-token' },
@@ -72,16 +73,99 @@ describe('User services', { concurrency: false }, () => {
 
     describe('Updates', () => {
         it('passes the ID and changes to the data function and returns its result', async () => {
-            const changes = { userName: 'alice-updated' };
-            const user = await services.updateUser(1, changes);
+            const changes = { username: 'alice-updated' };
+            const user = await services.updateUser(1, changes.username);
             assert.deepEqual(data.updateUserInMem.mock.calls[0].arguments, [1, changes]);
             assert.deepEqual(user, { ...fictionalUsers[0], ...changes });
             assert.deepEqual(users[1], fictionalUsers[1]);
         });
 
         it('returns undefined when the data function cannot find the user', async () => {
-            assert.isUndefined(await services.updateUser(99, { userName: 'missing' }));
+            assert.isUndefined(await services.updateUser(99, 'missing'));
             assert.deepEqual(users, fictionalUsers);
+        });
+    });
+
+    describe('Partial updates', () => {
+        it('updates only the username when the token is omitted', async () => {
+            const user = await services.partialUpdateUser(1, 'Updated');
+            assert.deepEqual(data.updateUserInMem.mock.calls[0].arguments, [1, { username: 'Updated' }]);
+            assert.equal(user.token, 'alice-token');
+        });
+
+        it('updates only the token when the username is omitted', async () => {
+            const user = await services.partialUpdateUser(1, undefined, 'new-token');
+            assert.deepEqual(data.updateUserInMem.mock.calls[0].arguments, [1, { token: 'new-token' }]);
+            assert.equal(user.userName, 'alice');
+            assert.equal(user.token, 'new-token');
+        });
+
+        it('updates both supplied fields', async () => {
+            await services.partialUpdateUser(1, 'Updated', 'new-token');
+            assert.deepEqual(data.updateUserInMem.mock.calls[0].arguments, [1, { username: 'Updated', token: 'new-token' }]);
+        });
+    });
+
+    describe('Validation', () => {
+        async function expectInvalid(action, field) {
+            await action().then(
+                () => assert.fail('Expected an application validation error'),
+                error => {
+                    assert.equal(error.code, ERROR_CODES.INVALID_PARAMETER_CODE);
+                    assert.include(error.message, field);
+                }
+            );
+            for (const method of Object.values(data)) assert.equal(method.mock.callCount(), 0);
+            assert.deepEqual(users, fictionalUsers);
+        }
+
+        for (const action of ['save', 'update', 'partial update']) {
+            it(`rejects blank and non-string usernames on ${action}`, async () => {
+                for (const username of [null, '', '   ', '\t\n', 123, false, {}, []]) {
+                    await expectInvalid(
+                        () => action === 'save' ? services.saveUser(username)
+                            : action === 'update' ? services.updateUser(1, username)
+                            : services.partialUpdateUser(1, username),
+                        'username'
+                    );
+                }
+            });
+
+            it(`rejects invalid supplied tokens on ${action}`, async () => {
+                for (const token of [null, '', '   ', '\t\n', 123, false, {}, []]) {
+                    await expectInvalid(
+                        () => action === 'save' ? services.saveUser('Valid', token)
+                            : action === 'update' ? services.updateUser(1, 'Valid', token)
+                            : services.partialUpdateUser(1, 'Valid', token),
+                        'token'
+                    );
+                }
+            });
+        }
+
+        it('requires a username on create and full update', async () => {
+            await expectInvalid(() => services.saveUser(undefined, 'token'), 'username');
+            await expectInvalid(() => services.updateUser(1, undefined, 'token'), 'username');
+        });
+
+        for (const method of ['fetchUserIdByToken', 'validatesToken']) {
+            it(`requires nonblank token text for ${method}`, async () => {
+                for (const token of [undefined, null, '', '  ', 123, false, {}, []]) {
+                    await expectInvalid(() => services[method](token), 'token');
+                }
+            });
+        }
+
+        it('allows an omitted token when creating a user', async () => {
+            const user = await services.saveUser('carol');
+            assert.deepEqual(data.addUserToMem.mock.calls[0].arguments, [{ userName: 'carol' }]);
+            assert.notProperty(user, 'token');
+        });
+
+        it('validates and forwards a supplied token on full update', async () => {
+            const user = await services.updateUser(1, 'Updated', 'new-token');
+            assert.deepEqual(data.updateUserInMem.mock.calls[0].arguments, [1, { username: 'Updated', token: 'new-token' }]);
+            assert.equal(user.token, 'new-token');
         });
     });
 

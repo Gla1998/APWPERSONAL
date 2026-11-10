@@ -1,3 +1,8 @@
 .env
 
 /node_modules
+
+# Local JSON data
+/user.json
+/lists.json
+/games.json

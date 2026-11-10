@@ -13,6 +13,7 @@ describe('List services', { concurrency: false }, () => {
     let lists;
     let data;
     let services;
+    let userData;
 
     beforeEach(() => {
         lists = structuredClone(fictionalLists);
@@ -33,17 +34,21 @@ describe('List services', { concurrency: false }, () => {
                 lists = lists.filter(list => !(list.id === id && list.userId === userId));
             })
         };
-        services = createListsServices(data);
+        const users = [{ id: 4 }, { id: 5 }, { id: 6 }];
+        userData = {
+            validatesUserID: mock.fn(async id => users.find(user => user.id == id))
+        };
+        services = createListsServices(data, userData);
     });
 
     describe('Retrievals', () => {
         it('passes the list ID to the data function and returns the matching list', async () => {
-            assert.deepEqual(await services.getUserListById(2), fictionalLists[1]);
+            assert.deepEqual(await services.getUserListById(4, 2), fictionalLists[1]);
             assert.deepEqual(data.fetchListFromMem.mock.calls[0].arguments, [2]);
         });
 
         it('throws the application not-found error when a list does not exist', async () => {
-            await services.getUserListById(99).then(
+            await services.getUserListById(4, 99).then(
                 () => assert.fail('Expected a not-found error'),
                 error => {
                     assert.equal(error.code, ERROR_CODES.ITEM_NOT_FOUND_CODE);
@@ -58,13 +63,13 @@ describe('List services', { concurrency: false }, () => {
         });
 
         it('returns an empty array for a user without lists', async () => {
-            assert.deepEqual(await services.getUsersList(99), []);
+            assert.deepEqual(await services.getUsersList(6), []);
         });
     });
 
     describe('Inserts', () => {
         it('builds the list fields and returns the created list', async () => {
-            const list = await services.newUserList(4, 'New', 'New games');
+            const list = await services.createUserList(4, 'New', 'New games');
             assert.deepEqual(data.addListToMem.mock.calls[0].arguments, [4, { name: 'New', description: 'New games' }]);
             assert.deepEqual(list, { id: 4, userId: 4, games: [], name: 'New', description: 'New games' });
             assert.deepEqual(lists, [...fictionalLists, list]);
@@ -103,10 +108,103 @@ describe('List services', { concurrency: false }, () => {
         });
     });
 
+    describe('Validation', () => {
+        const userActions = [
+            ['create', (service, id) => service.createUserList(id, 'New', 'Description')],
+            ['update', (service, id) => service.updateUserListById(id, 1, 'New', 'Description')],
+            ['delete', (service, id) => service.removeUserListById(id, 1)],
+            ['retrieve user lists', (service, id) => service.getUsersList(id)],
+            ['retrieve a list', (service, id) => service.getUserListById(id, 1)]
+        ];
+
+        function assertNoListDataCalls() {
+            for (const method of Object.values(data)) assert.equal(method.mock.callCount(), 0);
+        }
+
+        async function expectError(action, code, parameter) {
+            await action().then(
+                () => assert.fail('Expected validation to reject the request'),
+                error => {
+                    assert.equal(error.code, code);
+                    if (parameter) assert.include(error.message, parameter);
+                }
+            );
+        }
+
+        for (const [name, action] of userActions) {
+            it(`checks the user exists before ${name}`, async () => {
+                await action(services, 4);
+                assert.deepEqual(userData.validatesUserID.mock.calls[0].arguments, [4]);
+                assert.equal(userData.validatesUserID.mock.callCount(), 1);
+            });
+
+            it(`rejects an unknown user before ${name}`, async () => {
+                await expectError(() => action(services, 99), ERROR_CODES.ITEM_NOT_FOUND_CODE, 'User');
+                assertNoListDataCalls();
+            });
+
+            it(`rejects invalid user IDs before ${name}`, async () => {
+                for (const id of [undefined, null, '', ' ', 0, -1, 1.5, true, {}, '4abc', '4.5', Infinity, Number.MAX_SAFE_INTEGER + 1]) {
+                    await expectError(() => action(services, id), ERROR_CODES.INVALID_PARAMETER_CODE, 'userId');
+                }
+                assert.equal(userData.validatesUserID.mock.callCount(), 0);
+                assertNoListDataCalls();
+            });
+        }
+
+        const listActions = [
+            ['retrieve', id => services.getUserListById(4, id)],
+            ['update', id => services.updateUserListById(4, id, 'New', 'Description')],
+            ['delete', id => services.removeUserListById(4, id)]
+        ];
+        for (const [name, action] of listActions) {
+            it(`rejects invalid list IDs before ${name}`, async () => {
+                for (const id of [undefined, null, '', ' ', 0, -1, 1.5, false, [], '1abc', '1.5']) {
+                    await expectError(() => action(id), ERROR_CODES.INVALID_PARAMETER_CODE, 'listId');
+                }
+                assertNoListDataCalls();
+            });
+        }
+
+        for (const operation of ['create', 'update']) {
+            for (const field of ['name', 'description']) {
+                it(`rejects missing, blank and non-string ${field} on ${operation}`, async () => {
+                    for (const value of [undefined, null, '', '   ', 123, false, {}, []]) {
+                        const name = field === 'name' ? value : 'Valid name';
+                        const description = field === 'description' ? value : 'Valid description';
+                        await expectError(
+                            () => operation === 'create'
+                                ? services.createUserList(4, name, description)
+                                : services.updateUserListById(4, 1, name, description),
+                            ERROR_CODES.INVALID_PARAMETER_CODE, field
+                        );
+                    }
+                    assertNoListDataCalls();
+                });
+            }
+        }
+
+        it('requires numeric IDs at the service boundary', async () => {
+            await expectError(() => services.getUserListById(4, '1'), ERROR_CODES.INVALID_PARAMETER_CODE, 'listId');
+            await expectError(() => services.createUserList('4', 'New', 'Description'), ERROR_CODES.INVALID_PARAMETER_CODE, 'userId');
+            assertNoListDataCalls();
+        });
+
+        it('propagates user data errors without touching list data', async () => {
+            const error = new Error('User lookup failed');
+            userData.validatesUserID.mock.mockImplementation(async () => { throw error; });
+            await services.createUserList(4, 'New', 'Description').then(
+                () => assert.fail('Expected the lookup error'),
+                actual => assert.strictEqual(actual, error)
+            );
+            assertNoListDataCalls();
+        });
+    });
+
     it('propagates data errors unchanged', async () => {
         const error = new Error('Data failure');
         data.fetchListFromMem.mock.mockImplementation(async () => { throw error; });
-        await services.getUserListById(1).then(
+        await services.getUserListById(4, 1).then(
             () => assert.fail('Expected the data error to propagate'),
             actual => assert.strictEqual(actual, error)
         );

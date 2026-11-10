@@ -53,8 +53,8 @@ async function deleteListInMem(userId, listId) {
  * @param {number} listId - ID of the list to find.
  * @returns {Promise<Object|undefined>} Matching list, or undefined if absent.
  */
-async function fetchListFromMem(listId) {
-    const foundList = lists.find(list => list.id == listId);
+async function fetchListFromMem(userId, listId) {
+    const foundList = lists.find(list => list.userId == userId && list.id == listId);
     return Promise.resolve(foundList);
 }
 

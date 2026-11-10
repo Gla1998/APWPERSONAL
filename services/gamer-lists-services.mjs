@@ -1,12 +1,14 @@
 import Errors from "../errors/errors.mjs";
+import { validateNumber, validateText } from "../utils/utils.mjs";
 
-export default function (listData) {
+export default function (listData, userData) {
     return {
-        createUserList,
-        updateUserListById,
-        removeUserListById,
-        getUserListById,
-        getUsersList,
+        createUserList: withValidUser(createUserList),
+        updateUserList: withValidUser(updateUserList),
+        patchUserList: withValidUser(partialUpdateUserList),
+        removeUserList: withValidUser(removeUserListById),
+        getUserListById: withValidUser(getUserListById),
+        getUsersList: withValidUser(getUsersList),
     }
 
     /**
@@ -18,6 +20,9 @@ export default function (listData) {
      * @returns {Promise<void>} Resolves when the list has been persisted.
      */
     async function createUserList(userId, listName, listDescription) {
+        validateText(listName, "name");
+        validateText(listDescription, "description");
+
         return listData.addListToMem(userId, { name: listName, description: listDescription });
     }
 
@@ -30,8 +35,28 @@ export default function (listData) {
      * @param {string} listDescription - Replacement list description.
      * @returns {Promise<void>} Resolves when the lists file has been written.
      */
-    async function updateUserListById(userId, listId, listName, listDescription) {
+    async function updateUserList(userId, listId, listName, listDescription) {
+        validateNumber(listId, "listId");
+        validateText(listName, "name");
+        validateText(listDescription, "description");
+
         return listData.updateListInMem(userId, listId, { name: listName, description: listDescription });
+    }
+
+    async function partialUpdateUserList(userId, listId, listName, listDescription) {
+        validateNumber(listId, "listId");
+
+        let listValuesObj = {}
+        if (listName) {
+            validateText(listName, "name");
+            listValuesObj.name = listValuesObj;
+        }
+        if (listDescription) {
+            validateText(listDescription, "description");
+            listValuesObj.description = listDescription;
+        }
+
+        return listData.updateListInMem(userId, listId, listValuesObj);
     }
 
     /**
@@ -42,17 +67,21 @@ export default function (listData) {
      * @returns {Promise<void>} Resolves when the lists file has been written.
      */
     async function removeUserListById(userId, listId) {
+        validateNumber(listId, "listId");
+
         return listData.deleteListInMem(userId, listId);
     }
 
     /**
      * Retrieves a list by ID.
      *
+     * @param {number} userId - ID of the user validated by the service wrapper.
      * @param {number} listId - ID of the list to retrieve.
      * @returns {Promise<Object|undefined>} Matching list, or undefined if absent.
      */
-    async function getUserListById(listId) {
-        return listData.fetchListFromMem(listId).then(list => {
+    async function getUserListById(userId, listId) {
+        validateNumber(listId, "listId");
+        return listData.fetchListFromMem(userId, listId).then(list => {
             if (list == undefined) throw Errors.ITEM_NOT_FOUND_CODE("Not Found", "Lista")
             return list
         })
@@ -68,4 +97,22 @@ export default function (listData) {
         return listData.fetchUserListsFromMem(userId);
     }
 
+    /** Validates the first argument before executing a list service action. */
+    function withValidUser(actionFunction) {
+        return async function (userId, ...otherParams) {
+            await validateUser(userId);
+            return actionFunction(userId, ...otherParams);
+        };
+    }
+
+
+
+    /** Checks both the format and existence of the supplied user ID. */
+    async function validateUser(userId) {
+        validateNumber(userId, "userId");
+        const user = await userData.validatesUserID(userId);
+        if (!user) {
+            throw Errors.ITEM_NOT_FOUND_CODE(`User '${userId}' does not exist.`, "User");
+        }
+    }
 }

@@ -1,9 +1,12 @@
+import { validateText } from "../utils/utils.mjs"
+
 export default function (userData) {
     return {
         fetchUser,
         fetchUserIdByToken,
         saveUser,
         updateUser,
+        partialUpdateUser,
         deleteUser,
         readUsers,
         validatesToken
@@ -26,6 +29,7 @@ export default function (userData) {
      * @returns {Promise<Object|undefined>} Matching user, or undefined if absent.
      */
     async function fetchUserIdByToken(token) {
+        validateText(token, "token");
         return userData.getUserIdByToken(token)
     }
 
@@ -34,22 +38,50 @@ export default function (userData) {
      * Stores a new user with a generated ID.
      *
      * @param {string} userName - Name of the new user.
-     * @param {string} token - Authentication token to store.
+     * @param {string} [token] - Nonblank authentication token, when supplied.
      * @returns {Promise<void>} Resolves when the user has been persisted.
      */
     async function saveUser(userName, token) {
-        return userData.addUserToMem({ userName, token })
+        validateText(userName, "username");
+        validateText(token, "token");
+
+        const userObj = { userName, token };
+        return userData.addUserToMem(userObj)
     }
 
     /**
      * Replaces a user with the supplied object.
      *
      * @param {number} userId - ID of the user to replace.
-     * @param {Object} userObj - Complete replacement user object.
+     * @param {string} username - Nonblank username.
+     * @param {string} [token] - Nonblank authentication token, when supplied.
      * @returns {Promise<void>} Resolves when the users file has been written.
      */
-    async function updateUser(userId, userObj) {
+    async function updateUser(userId, username, token) {
+        validateText(username, "username");
+        validateText(token, "token");
+        const userObj = { username, token };
         return userData.updateUserInMem(userId, userObj)
+    }
+
+    /**
+     * Updates only supplied username and token fields after validating them.
+     * @param {number} userId - ID of the user to update.
+     * @param {string} [username] - Nonblank replacement username.
+     * @param {string} [token] - Nonblank replacement token.
+     * @returns {Promise<Object|undefined>} Updated user, or undefined if absent.
+     */
+    async function partialUpdateUser(userId, username, token) {
+        let userValuesObj = {}
+        if (username !== undefined) {
+            validateText(username, "username");
+            userValuesObj.username = username;
+        }
+        if (token !== undefined) {
+            validateText(token, "token");
+            userValuesObj.token = token;
+        }
+        return userData.updateUserInMem(userId, userValuesObj)
     }
 
     /**
@@ -78,6 +110,7 @@ export default function (userData) {
      * @returns {Promise<Object|undefined>} Matching user, or undefined for an unknown token.
      */
     async function validatesToken(token) {
+        validateText(token, "token");
         return userData.validatesTokenFromUser(token);
     }
 

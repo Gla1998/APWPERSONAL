@@ -1,6 +1,6 @@
 import express from 'express';
-import { authenticationMiddleWare, createAuthenticationMiddleWareFunc } from "../middleware/middlewares.mjs";
-import { createResponseObject, HEADER_FIELDS, HTTP_CODES, validateHeaderMethodParams } from "../utils/utils.mjs";
+import { createAuthenticationMiddleWareFunc } from "../middleware/middlewares.mjs";
+import { createResponseObject, HEADER_FIELDS, HTTP_CODES, validateHeaderMethodParams, validateIfAllFieldsArePresent, validateIfObjectFieldsAreValid } from "../utils/utils.mjs";
 
 const listObjectMethodInfo = {
     GET: { params: ["id"], body: [] },
@@ -16,12 +16,11 @@ export default function (listServices, usersServices) {
     const router = express.Router();
     router.use(express.json());
     router.use(createAuthenticationMiddleWareFunc(usersServices));
-    router.use("/", authenticationMiddleWare);
     router.get("/", fetchUserLists)
     router.post("/", createList)
     router.get("/:id", fetchUserListById)
     router.put("/:id", modifyList)
-    router.patch("/:id", modifyList)
+    router.patch("/:id", patchList)
     router.delete("/:id", deleteList)
 
     return router;
@@ -45,7 +44,7 @@ export default function (listServices, usersServices) {
 
         const { id } = req.params
 
-        const list = await listServices.getUserListById(id)
+        const list = await listServices.getUserListById(req.user.id, Number(id))
         return createResponseObject(res, list)
     }
 
@@ -62,7 +61,7 @@ export default function (listServices, usersServices) {
         const { name, description } = req.body
         const userId = req.user.id;
 
-        const newList = await listServices.newUserList(userId, name, description)
+        const newList = await listServices.createUserList(userId, name, description)
         return createResponseObject(res, newList);
     }
 
@@ -77,6 +76,21 @@ export default function (listServices, usersServices) {
         validateHeaderMethodParams(listObjectMethodInfo, req, HEADER_FIELDS.PARAM);
         validateHeaderMethodParams(listObjectMethodInfo, req, HEADER_FIELDS.BODY);
 
+        validateIfObjectFieldsAreValid(req.body, listPossibleFields);
+        validateIfAllFieldsArePresent(req.body, listPossibleFields);
+
+        const { id } = req.params
+        const { name, description } = req.body
+        const userId = req.user.id;
+
+        const updatedObj = await listServices.updateUserListById(userId, id, name, description)
+        return createResponseObject(res, updatedObj);
+    }
+
+    async function patchList(req, res) {
+        validateHeaderMethodParams(listObjectMethodInfo, req, HEADER_FIELDS.PARAM);
+        validateHeaderMethodParams(listObjectMethodInfo, req, HEADER_FIELDS.BODY);
+
 
         validateIfObjectFieldsAreValid(req.body, listPossibleFields);
 
@@ -84,7 +98,7 @@ export default function (listServices, usersServices) {
         const { name, description } = req.body
         const userId = req.user.id;
 
-        const updatedObj = await listServices.updateUserListById(userId, id, name, description)
+        const updatedObj = await listServices.patchUserList(userId, id, name, description)
         return createResponseObject(res, updatedObj);
     }
 

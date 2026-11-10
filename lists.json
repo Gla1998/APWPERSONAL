@@ -117,5 +117,19 @@
         "games": [],
         "name": "new list",
         "description": "new list of games"
+    },
+    {
+        "id": 19,
+        "userId": 1,
+        "games": [],
+        "name": "new List",
+        "description": "list-description"
+    },
+    {
+        "id": 20,
+        "userId": 1,
+        "games": [],
+        "name": "meh",
+        "description": "bah"
     }
 ]
