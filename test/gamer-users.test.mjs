@@ -1,116 +1,109 @@
-import { afterEach, beforeEach, describe, it } from 'node:test';
+import { beforeEach, describe, it, mock } from 'node:test';
 import { assert } from 'chai';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { deleteUser, fetchUser, readUsers, saveUser, updateUser } from '../services/gamer-users-services.mjs';
+import createUsersServices from '../services/gamer-users-services.mjs';
 
-describe('User management', () => {
-    let originalDirectory;
-    let temporaryDirectory;
+const fictionalUsers = [
+    { id: 1, userName: 'alice', token: 'alice-token' },
+    { id: 2, userName: 'bob', token: 'bob-token' }
+];
 
-    beforeEach(async () => {
-        originalDirectory = process.cwd();
-        temporaryDirectory = await mkdtemp(join(tmpdir(), 'gamer-users-test-'));
-        await writeFile(join(temporaryDirectory, 'user.json'), '[]');
-        process.chdir(temporaryDirectory);
-    });
+describe('User services', { concurrency: false }, () => {
+    let users;
+    let data;
+    let services;
 
-    afterEach(async () => {
-        process.chdir(originalDirectory);
-        await rm(temporaryDirectory, { recursive: true, force: true });
+    beforeEach(() => {
+        users = structuredClone(fictionalUsers);
+        data = {
+            getUserById: mock.fn(async id => users.find(user => user.id === id)),
+            getUserIdByToken: mock.fn(async token => users.find(user => user.token === token)),
+            validatesTokenFromUser: mock.fn(async token => users.find(user => user.token === token)),
+            readUsersFromFileSystem: mock.fn(async () => users),
+            addUserToMem: mock.fn(async fields => {
+                const user = { id: users.length + 1, ...fields };
+                users.push(user);
+                return user;
+            }),
+            updateUserInMem: mock.fn(async (id, fields) => {
+                const user = users.find(user => user.id === id);
+                if (user) Object.assign(user, fields);
+                return user;
+            }),
+            deleteUserInMem: mock.fn(async id => { users = users.filter(user => user.id !== id); })
+        };
+        services = createUsersServices(data);
     });
 
     describe('Retrievals', () => {
-        it('reads users already stored in the file', async () => {
-            const users = [{ id: 7, userName: 'alice', token: 'alice-token' }];
-            await writeFile('user.json', JSON.stringify(users));
-
-            assert.deepEqual(await readUsers(), users);
+        it('passes the requested ID to the data function and returns its user', async () => {
+            assert.deepEqual(await services.fetchUser(2), fictionalUsers[1]);
+            assert.deepEqual(data.getUserById.mock.calls[0].arguments, [2]);
         });
 
-        it('gets the requested user by ID from the file', async () => {
-            const alice = { id: 1, userName: 'alice', token: 'alice-token' };
-            const bob = { id: 2, userName: 'bob', token: 'bob-token' };
-            await writeFile('user.json', JSON.stringify([alice, bob]));
-
-            assert.deepEqual(await fetchUser(2), bob);
+        it('returns undefined for a missing user', async () => {
+            assert.isUndefined(await services.fetchUser(99));
         });
 
-        it('returns undefined when the requested user does not exist', async () => {
-            await saveUser('alice', 'alice-token');
-
-            assert.isUndefined(await fetchUser(99));
+        it('looks up a user by token', async () => {
+            assert.deepEqual(await services.fetchUserIdByToken('alice-token'), fictionalUsers[0]);
+            assert.deepEqual(data.getUserIdByToken.mock.calls[0].arguments, ['alice-token']);
         });
 
-        it('returns an empty list when the users file is empty', async () => {
-            await writeFile('user.json', '');
+        it('reads users from the injected array without filesystem access', async () => {
+            assert.deepEqual(await services.readUsers(), fictionalUsers);
+            assert.equal(data.readUsersFromFileSystem.mock.callCount(), 1);
+        });
 
-            assert.deepEqual(await readUsers(), []);
+        it('validates known and unknown tokens through the data function', async () => {
+            assert.deepEqual(await services.validatesToken('bob-token'), fictionalUsers[1]);
+            assert.isUndefined(await services.validatesToken('unknown-token'));
+            assert.deepEqual(data.validatesTokenFromUser.mock.calls[0].arguments, ['bob-token']);
         });
     });
 
     describe('Inserts', () => {
-        it('creates a user and stores their name, token and generated ID in the file', async () => {
-            await saveUser('alice', 'alice-token');
-
-            const users = JSON.parse(await readFile('user.json', 'utf8'));
-            assert.deepEqual(users, [{ id: 1, userName: 'alice', token: 'alice-token' }]);
-        });
-
-        it('creates another user without overwriting the existing user', async () => {
-            await saveUser('alice', 'alice-token');
-            await saveUser('bob', 'bob-token');
-
-            assert.deepEqual(await readUsers(), [
-                { id: 1, userName: 'alice', token: 'alice-token' },
-                { id: 2, userName: 'bob', token: 'bob-token' }
-            ]);
+        it('builds the user object and returns the created user', async () => {
+            const user = await services.saveUser('carol', 'carol-token');
+            assert.deepEqual(data.addUserToMem.mock.calls[0].arguments, [{ userName: 'carol', token: 'carol-token' }]);
+            assert.deepEqual(user, { id: 3, userName: 'carol', token: 'carol-token' });
+            assert.deepEqual(users, [...fictionalUsers, user]);
         });
     });
 
     describe('Updates', () => {
-        it('updates the requested user in the file and preserves the other users', async () => {
-            const alice = { id: 1, userName: 'alice', token: 'alice-token' };
-            const bob = { id: 2, userName: 'bob', token: 'bob-token' };
-            const updatedAlice = { id: 1, userName: 'alice-updated', token: 'new-alice-token' };
-            await writeFile('user.json', JSON.stringify([alice, bob]));
+        it('passes the ID and changes to the data function and returns its result', async () => {
+            const changes = { userName: 'alice-updated' };
+            const user = await services.updateUser(1, changes);
+            assert.deepEqual(data.updateUserInMem.mock.calls[0].arguments, [1, changes]);
+            assert.deepEqual(user, { ...fictionalUsers[0], ...changes });
+            assert.deepEqual(users[1], fictionalUsers[1]);
+        });
 
-            await updateUser(1, updatedAlice);
-
-            const users = JSON.parse(await readFile('user.json', 'utf8'));
-            assert.deepEqual(users, [updatedAlice, bob]);
-            assert.lengthOf(users, 2);
+        it('returns undefined when the data function cannot find the user', async () => {
+            assert.isUndefined(await services.updateUser(99, { userName: 'missing' }));
+            assert.deepEqual(users, fictionalUsers);
         });
     });
 
     describe('Deletes', () => {
-        it('deletes the requested user from the file and preserves the other users', async () => {
-            const alice = { id: 1, userName: 'alice', token: 'alice-token' };
-            const bob = { id: 2, userName: 'bob', token: 'bob-token' };
-            await writeFile('user.json', JSON.stringify([alice, bob]));
-
-            await deleteUser(1);
-
-            const users = JSON.parse(await readFile('user.json', 'utf8'));
-            assert.deepEqual(users, [bob]);
+        it('passes the user ID to the data function', async () => {
+            await services.deleteUser(1);
+            assert.deepEqual(data.deleteUserInMem.mock.calls[0].arguments, [1]);
+            assert.deepEqual(users, [fictionalUsers[1]]);
         });
 
-        it('stores an empty list after deleting the last user', async () => {
-            await saveUser('alice', 'alice-token');
-
-            await deleteUser(1);
-
-            assert.deepEqual(await readUsers(), []);
+        it('preserves users when deleting an unknown ID', async () => {
+            await services.deleteUser(99);
+            assert.deepEqual(users, fictionalUsers);
         });
+    });
 
-        it('preserves existing users when deleting an ID that does not exist', async () => {
-            const alice = { id: 1, userName: 'alice', token: 'alice-token' };
-            await writeFile('user.json', JSON.stringify([alice]));
-
-            await deleteUser(99);
-
-            assert.deepEqual(await readUsers(), [alice]);
-        });
+    it('propagates data errors unchanged', async () => {
+        const error = new Error('Data failure');
+        data.getUserById.mock.mockImplementation(async () => { throw error; });
+        await services.fetchUser(1).then(
+            () => assert.fail('Expected the data error to propagate'),
+            actual => assert.strictEqual(actual, error)
+        );
     });
 });

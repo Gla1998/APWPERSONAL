@@ -17,7 +17,8 @@ Authorization: Bearer fa54b1b1-31a1-4fa6-91f9-45d63df4c81a
 Content-Type: application/json
 
 {
-    "description": "list-description"
+    "name": "meh",
+    "description": "bah"
 
 }
 
@@ -29,7 +30,7 @@ Content-Type: application/json
 
 {
     "name": "list2",
-    "description": "list-description-updated"
+    "description": "list-description-updated",
 }
 
 ### GET List after update

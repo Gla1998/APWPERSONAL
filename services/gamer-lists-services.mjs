@@ -2,7 +2,7 @@ import Errors from "../errors/errors.mjs";
 
 export default function (listData) {
     return {
-        newUserList,
+        createUserList,
         updateUserListById,
         removeUserListById,
         getUserListById,
@@ -17,7 +17,7 @@ export default function (listData) {
      * @param {string} listDescription - Description of the new list.
      * @returns {Promise<void>} Resolves when the list has been persisted.
      */
-    async function newUserList(userId, listName, listDescription) {
+    async function createUserList(userId, listName, listDescription) {
         return listData.addListToMem(userId, { name: listName, description: listDescription });
     }
 

@@ -1,6 +1,5 @@
 import express from "express"
-import { RESOURCES } from "../app/gamer-server.mjs";
-import { createResponseObject, HTTP_CODES, validateHeaderMethodParams, validateIfObjectFieldsAreValid } from "../utils/utils.mjs";
+import { createResponseObject, HEADER_FIELDS, HTTP_CODES, validateHeaderMethodParams, validateIfObjectFieldsAreValid } from "../utils/utils.mjs";
 
 const userPossibleFields = ["id", "username", "token", "address"];
 
@@ -12,20 +11,14 @@ const userObjectMethodInfo = {
     DELETE: { params: ["id"], body: [] }
 };
 
-const HEADER = {
-    PARAM: "params",
-    BODY: "body"
-};
-
-
 export default function (usersServices) {
     const router = express.Router();
     router.use(express.json());
-    router.get(RESOURCES.USER, getUserById);
-    router.post(RESOURCES.USERS, createUser);
-    router.put(RESOURCES.USER, modifyUser);
-    router.patch(RESOURCES.USER, modifyUser);
-    router.delete(RESOURCES.USER, removeUser);
+    router.get("/", getUserById);
+    router.post("/", createUser);
+    router.put("/:id", modifyUser);
+    router.patch("/:id", modifyUser);
+    router.delete("/:id", removeUser);
 
     return router;
 
@@ -37,12 +30,12 @@ export default function (usersServices) {
      * @returns {Promise<void>} Resolves after sending the response.
      */
     async function createUser(req, res) {
-        validateHeaderMethodParams(userObjectMethodInfo, req, HEADER.BODY);
+        validateHeaderMethodParams(userObjectMethodInfo, req, HEADER_FIELDS.BODY);
         const { username } = req.body
         const token = crypto.randomUUID()
 
         const user = await usersServices.saveUser(username, token);
-        return createResponseObject(res, user, HTTP_CODES.OK);
+        return createResponseObject(res, user);
     }
 
     /**
@@ -54,8 +47,8 @@ export default function (usersServices) {
      */
     async function modifyUser(req, res) {
 
-        validateHeaderMethodParams(userObjectMethodInfo, req, HEADER.PARAM);
-        validateHeaderMethodParams(userObjectMethodInfo, req, HEADER.BODY);
+        validateHeaderMethodParams(userObjectMethodInfo, req, HEADER_FIELDS.PARAM);
+        validateHeaderMethodParams(userObjectMethodInfo, req, HEADER_FIELDS.BODY);
 
         validateIfObjectFieldsAreValid(req.body, userPossibleFields);
 
@@ -63,7 +56,7 @@ export default function (usersServices) {
         const { username } = req.body
 
         const user = await usersServices.updateUser(id, { id: parseInt(id), username });
-        return createResponseObject(res, user, HTTP_CODES.OK);
+        return createResponseObject(res, user);
     }
 
     /**
@@ -74,7 +67,7 @@ export default function (usersServices) {
      * @returns {Promise<void>} Resolves after sending the response.
      */
     async function removeUser(req, res) {
-        validateHeaderMethodParams(userObjectMethodInfo, req, HEADER.PARAM);
+        validateHeaderMethodParams(userObjectMethodInfo, req, HEADER_FIELDS.PARAM);
         const { id } = req.params
 
         await usersServices.deleteUser(id);
@@ -88,13 +81,10 @@ export default function (usersServices) {
      * @returns {Promise<void>} Resolves after sending the response.
      */
     async function getUserById(req, res) {
-        validateHeaderMethodParams(userObjectMethodInfo, req, HEADER.PARAM);
+        validateHeaderMethodParams(userObjectMethodInfo, req, HEADER_FIELDS.PARAM);
         const { id } = req.params
 
         const user = await usersServices.fetchUser(id);
-        return createResponseObject(res, user, HTTP_CODES.OK);
+        return createResponseObject(res, user);
     }
 }
-
-
-

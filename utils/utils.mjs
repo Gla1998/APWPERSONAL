@@ -34,6 +34,11 @@ export function validateIfAllFieldsArePresent(objectFields, possibleFieldsArray)
     return { status: true, undefined };
 }
 
+export const HEADER_FIELDS = {
+    PARAM: "params",
+    BODY: "body"
+}
+
 export const HTTP_CODES = {
     OK: 200,
     OK_NO_CONTENT: 201,
@@ -57,7 +62,6 @@ export function createResponseObject(res, data = {}, status = HTTP_CODES.OK) {
 
 export function createErrorObject(res, status, title) {
     const response = {
-        type: "about:blank",
         title,
         status: status,
         detail: err.description || err.message,

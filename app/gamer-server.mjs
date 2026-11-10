@@ -1,48 +1,35 @@
 import express from 'express';
 
-import { authenticationMiddleWare, errorMiddleware, loggerMiddleware } from '../middleware/middlewares.mjs';
+import { errorMiddleware, loggerMiddleware } from '../middleware/middlewares.mjs';
 import * as usersData from '../storage/gamer-users-mem.mjs';
 import * as listsData from '../storage/gamer-lists-mem.mjs';
 import usersService from '../services/gamer-users-services.mjs'
 import listsService from '../services/gamer-lists-services.mjs'
 import listsApiRoutes from '../api/gamer-lists-web-api.mjs'
 import usersApiRoutes from '../api/gamer-user-web-api.mjs'
+import rawgApiRoutes from '../api/gamer-rawg-api.mjs'
 
 const app = express();
 
+const SAVE_INTERVAL_MILIS = 5 * 60 * 1000;
+
 app.use(loggerMiddleware)
-app.use(express.json())
+app.use(errorMiddleware);
 
 const port = 3000;
 
-export const RESOURCES = {
-    BASE: '/',
+const RESOURCES = {
     GAMES: '/games',
     LISTS: '/lists',
-    LIST: '/lists/:id',
     USERS: '/users',
-    USER: '/users/:id',
 }
-
-
-
-app.use(RESOURCES.GAMES, authenticationMiddleWare);
-
-app.get(RESOURCES.BASE, (req, res) => {
-    res.send("Hello World");
-});
-
-
-
-//app.get(RESOURCES.GAMES, listApiGames);
-
 
 const usersServices = usersService(usersData);
 const listServices = listsService(listsData);
 
-app.use(listsApiRoutes(listServices, usersServices))
-app.use(usersApiRoutes(usersServices))
-app.use(errorMiddleware);
+app.use(RESOURCES.LISTS, listsApiRoutes(listServices, usersServices))
+app.use(RESOURCES.USERS, usersApiRoutes(usersServices))
+app.use(RESOURCES.GAMES, rawgApiRoutes(usersServices))
 
 
 app.listen(port, async (err) => {
@@ -52,5 +39,18 @@ app.listen(port, async (err) => {
     }
     await usersData.loadUsersFromFileSystem()
     await listsData.loadListsFromFileSystem()
+
+    setInterval(async () => {
+        try {
+            await Promise.all([
+                usersData.saveUsersToFileSystem(),
+                listsData.saveListsToFileSystem()
+            ]);
+            console.log("Lists and users have been stored in the filesystem");
+        } catch (error) {
+            console.error("Failed to save data:", error);
+        }
+    }, SAVE_INTERVAL_MILIS);
+
     console.log(`Example app listening on port ${port}`);
 });

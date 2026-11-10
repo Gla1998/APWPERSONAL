@@ -1,56 +1,36 @@
 import express from 'express';
-import { RESOURCES } from "../app/gamer-server.mjs";
-import { authenticationMiddleWare } from "../middleware/middlewares.mjs";
-import { createResponseObject, HTTP_CODES, validateHeaderMethodParams } from "../utils/utils.mjs";
+import { authenticationMiddleWare, createAuthenticationMiddleWareFunc } from "../middleware/middlewares.mjs";
+import { createResponseObject, HEADER_FIELDS, HTTP_CODES, validateHeaderMethodParams } from "../utils/utils.mjs";
 
 const listObjectMethodInfo = {
-    GET: {
-        params: ["id"],
-        body: []
-    },
-    POST: {
-        params: [],
-        body: ["name", "description"]
-    },
-    PUT: {
-        params: ["id"],
-        body: ["name", "description"]
-    },
-    PATCH: {
-        params: ["id"],
-        body: ["name", "description"]
-    },
-    DELETE: {
-        params: ["id"],
-        body: []
-    }
+    GET: { params: ["id"], body: [] },
+    POST: { params: [], body: ["name", "description"] },
+    PUT: { params: ["id"], body: ["name", "description"] },
+    PATCH: { params: ["id"], body: ["name", "description"] },
+    DELETE: { params: ["id"], body: [] }
 }
 
-const HEADER = {
-    PARAM: "params",
-    BODY: "body"
-}
-
+const listPossibleFields = ["name", "description"];
 
 export default function (listServices, usersServices) {
     const router = express.Router();
     router.use(express.json());
-    //router.use(createBearerAuthApiMiddleware(usersServices));
-    router.use(RESOURCES.LISTS, authenticationMiddleWare);
-    router.get(RESOURCES.LISTS, fetchUserLists)
-    router.post(RESOURCES.LISTS, createList)
-    router.get(RESOURCES.LIST, fetchUserListById)
-    router.put(RESOURCES.LIST, modifyList)
-    router.patch(RESOURCES.LIST, modifyList)
-    router.delete(RESOURCES.LIST, deleteList)
-    
+    router.use(createAuthenticationMiddleWareFunc(usersServices));
+    router.use("/", authenticationMiddleWare);
+    router.get("/", fetchUserLists)
+    router.post("/", createList)
+    router.get("/:id", fetchUserListById)
+    router.put("/:id", modifyList)
+    router.patch("/:id", modifyList)
+    router.delete("/:id", deleteList)
+
     return router;
 
 
     async function fetchUserLists(req, res) {
         const { id } = req.user
         const list = await listServices.getUsersList(id)
-        return createResponseObject(res, list, HTTP_CODES.OK)
+        return createResponseObject(res, list)
     }
 
     /**
@@ -61,12 +41,12 @@ export default function (listServices, usersServices) {
      * @returns {void} Does not return a value or a promise.
      */
     async function fetchUserListById(req, res) {
-        validateHeaderMethodParams(listObjectMethodInfo, req, HEADER.PARAM);
+        validateHeaderMethodParams(listObjectMethodInfo, req, HEADER_FIELDS.PARAM);
 
         const { id } = req.params
 
         const list = await listServices.getUserListById(id)
-        return createResponseObject(res, list, HTTP_CODES.OK)
+        return createResponseObject(res, list)
     }
 
     /**
@@ -77,13 +57,13 @@ export default function (listServices, usersServices) {
      * @returns {void} Does not return a value or a promise.
      */
     async function createList(req, res) {
-        validateHeaderMethodParams(listObjectMethodInfo, req, HEADER.BODY);
+        validateHeaderMethodParams(listObjectMethodInfo, req, HEADER_FIELDS.BODY);
 
         const { name, description } = req.body
         const userId = req.user.id;
 
         const newList = await listServices.newUserList(userId, name, description)
-        return createResponseObject(res, newList, HTTP_CODES.OK);
+        return createResponseObject(res, newList);
     }
 
     /**
@@ -94,15 +74,18 @@ export default function (listServices, usersServices) {
      * @returns {void} Does not return a value or a promise.
      */
     async function modifyList(req, res) {
-        validateHeaderMethodParams(listObjectMethodInfo, req, HEADER.PARAM);
-        validateHeaderMethodParams(listObjectMethodInfo, req, HEADER.BODY);
+        validateHeaderMethodParams(listObjectMethodInfo, req, HEADER_FIELDS.PARAM);
+        validateHeaderMethodParams(listObjectMethodInfo, req, HEADER_FIELDS.BODY);
+
+
+        validateIfObjectFieldsAreValid(req.body, listPossibleFields);
 
         const { id } = req.params
         const { name, description } = req.body
         const userId = req.user.id;
 
         const updatedObj = await listServices.updateUserListById(userId, id, name, description)
-        return createResponseObject(res, updatedObj, HTTP_CODES.OK);
+        return createResponseObject(res, updatedObj);
     }
 
     /**
@@ -113,13 +96,13 @@ export default function (listServices, usersServices) {
      * @returns {void} Does not return a value or a promise.
      */
     async function deleteList(req, res) {
-        validateHeaderMethodParams(listObjectMethodInfo, req, HEADER.PARAM);
+        validateHeaderMethodParams(listObjectMethodInfo, req, HEADER_FIELDS.PARAM);
 
         const { id } = req.params
         const userId = req.user.id;
 
         await listServices.removeUserListById(userId, id)
-        return createResponseObject(res, {}, 201);
+        return createResponseObject(res, "Lista removida com sucesso", HTTP_CODES.OK_NO_CONTENT);
     }
 
     function addGameToList(req, res) {
