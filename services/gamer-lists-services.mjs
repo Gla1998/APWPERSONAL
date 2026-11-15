@@ -1,7 +1,7 @@
 import Errors from "../errors/errors.mjs";
 import { validateNumber, validateText } from "../utils/utils.mjs";
 
-export default function (listData, userData) {
+export default function (listData, userData, rawgGamesData) {
     return {
         createUserList: withValidUser(createUserList),
         updateUserList: withValidUser(updateUserList),
@@ -9,6 +9,8 @@ export default function (listData, userData) {
         removeUserList: withValidUser(removeUserListById),
         getUserListById: withValidUser(getUserListById),
         getUsersList: withValidUser(getUsersList),
+        addGameToUserList: withValidUser(addGameToUserList),
+        removeGameFromUserList: withValidUser(removeGameFromUserList),
     }
 
     /**
@@ -99,12 +101,30 @@ export default function (listData, userData) {
 
     /** Validates the first argument before executing a list service action. */
     function withValidUser(actionFunction) {
+
         return async function (userId, ...otherParams) {
             await validateUser(userId);
             return actionFunction(userId, ...otherParams);
         };
     }
 
+
+    async function addGameToUserList(userId, listId, gameId) {
+        validateNumber(userId, "userId");
+        validateNumber(listId, "listId");
+        validateNumber(gameId, "gameId");
+
+        const gameData = await rawgGamesData.getGameById(gameId);
+        return listData.addNewGameToUserList(userId, listId, gameData);
+    }
+
+    async function removeGameFromUserList(userId, listId, gameId) {
+        validateNumber(userId, "userId");
+        validateNumber(listId, "listId");
+        validateNumber(gameId, "gameId");
+
+        return listData.removeGameFromList(userId, listId, gameId);
+    }
 
 
     /** Checks both the format and existence of the supplied user ID. */

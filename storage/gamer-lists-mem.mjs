@@ -1,3 +1,4 @@
+import errors from "../errors/errors.mjs";
 import { readJSONFromFile, writeJSONInFile } from "./storage-utils-funcs.mjs";
 
 const listsStorageFileName = "lists.json";
@@ -53,7 +54,7 @@ async function deleteListInMem(userId, listId) {
  * @param {number} listId - ID of the list to find.
  * @returns {Promise<Object|undefined>} Matching list, or undefined if absent.
  */
-async function fetchListFromMem(userId, listId) {
+async function fetchListByIdFromMem(userId, listId) {
     const foundList = lists.find(list => list.userId == userId && list.id == listId);
     return Promise.resolve(foundList);
 }
@@ -66,9 +67,18 @@ async function fetchListFromMem(userId, listId) {
  */
 async function fetchUserListsFromMem(userId) {
     const foundUserLists = lists.filter(list => list.userId == userId);
+    if (foundUserLists.length == 0) throw errors.FORBIDDEN("User does not have a valid list")
+
     return Promise.resolve(foundUserLists);
 }
 
+
+async function addNewGameToUserList(userId, listId, gameData) {
+    const userList = await fetchListByIdFromMem(userId, listId)
+    userList.games.push(gameData);
+    
+    return Promise.resolve(userList);
+}
 
 /**
  * Reads all lists from lists.json.
@@ -91,8 +101,9 @@ export {
     addListToMem,
     updateListInMem,
     deleteListInMem,
-    fetchListFromMem,
+    fetchListByIdFromMem,
     fetchUserListsFromMem,
+    addNewGameToUserList,
     loadListsFromFileSystem,
     saveListsToFileSystem
 };

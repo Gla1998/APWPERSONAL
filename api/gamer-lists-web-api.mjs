@@ -10,6 +10,11 @@ const listObjectMethodInfo = {
     DELETE: { params: ["id"], body: [] }
 }
 
+const listGameObjectMethodInfo = {
+    PUT: { params: ["id", "game_id"], body: [] },
+    DELETE: { params: ["id", "game_id"], body: [] }
+}
+
 const listPossibleFields = ["name", "description"];
 
 export default function (listServices, usersServices) {
@@ -22,6 +27,8 @@ export default function (listServices, usersServices) {
     router.put("/:id", modifyList)
     router.patch("/:id", patchList)
     router.delete("/:id", deleteList)
+    router.put("/:id/game/:game_id", addGameToList)
+    router.delete("/:id/game/:game_id", removeGameFromList)
 
     return router;
 
@@ -119,11 +126,24 @@ export default function (listServices, usersServices) {
         return createResponseObject(res, "Lista removida com sucesso", HTTP_CODES.OK_NO_CONTENT);
     }
 
-    function addGameToList(req, res) {
+    async function addGameToList(req, res) {
+        validateHeaderMethodParams(listGameObjectMethodInfo, req, HEADER_FIELDS.PARAM);
 
+        const { id, game_id } = req.params
+        const userId = req.user.id;
+
+        const newListWithGame = await listServices.addGameToUserList(Number(userId), Number(id), Number(game_id))
+        return createResponseObject(res, newListWithGame);
     }
 
-    function removeGameFromList(req, res) {
+    async function removeGameFromList(req, res) {
+        validateHeaderMethodParams(listGameObjectMethodInfo, req, HEADER_FIELDS.PARAM);
+
+        const { id, game_id } = req.params
+        const userId = req.user.id;
+
+        await listServices.removeGameFromUserList(userId, id, game_id)
+        return createResponseObject(res, "Jogo removido com sucesso da lista", HTTP_CODES.OK_NO_CONTENT);
 
     }
 }

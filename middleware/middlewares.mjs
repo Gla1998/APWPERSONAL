@@ -1,4 +1,3 @@
-import { validatesTokenFromUser } from "../storage/gamer-users-mem.mjs";
 import { createErrorObject, HTTP_CODES } from "../utils/utils.mjs";
 import dataErrors, { ERROR_CODES } from "../errors/errors.mjs";
 
@@ -15,7 +14,6 @@ const applicationProblems = {
         status: HTTP_CODES.FORBIDDEN,
         title: "Forbidden"
     },
-
 };
 
 /**
@@ -28,6 +26,9 @@ const applicationProblems = {
  */
 export function loggerMiddleware(req, res, next) {
     console.log(req.headers);
+    console.log("query", req.query);
+    console.log("params", req.params);
+    console.log("body", req.body);
     next();
 }
 
@@ -48,7 +49,7 @@ export function createAuthenticationMiddleWareFunc(usersService) {
         if (type !== "Bearer" || !token || extra) {
             throw dataErrors.UNAUTHENTICATED("A valid Bearer token is required.");
         }
-        const validationResult = await usersService.validatesTokenFromUser(token);
+        const validationResult = await usersService.validatesToken(token);
         if (validationResult == undefined) {
             throw dataErrors.UNAUTHENTICATED("The Bearer token is invalid.");
         }

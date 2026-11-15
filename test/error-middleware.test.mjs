@@ -2,7 +2,7 @@ import { after, before, describe, it } from 'node:test';
 import { assert } from 'chai';
 import express from 'express';
 import errors from '../errors/errors.mjs';
-import { authenticationMiddleWare, errorMiddleware } from '../middleware/middlewares.mjs';
+import { errorMiddleware } from '../middleware/middlewares.mjs';
 import { validateHeaderMethodParams } from '../utils/utils.mjs';
 
 describe('Global application error handling', () => {

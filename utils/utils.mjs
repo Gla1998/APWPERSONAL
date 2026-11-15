@@ -45,6 +45,12 @@ export function validateText(value, name) {
     }
 }
 
+export function validateObj(value, name) {
+    if (typeof value !== "object" || Object.keys(value).length === 0) {
+        throw dataErrors.INVALID_PARAMETER(name, `${name} must be a non-empty object.`);
+    }
+}
+
 export const HEADER_FIELDS = {
     PARAM: "params",
     BODY: "body"

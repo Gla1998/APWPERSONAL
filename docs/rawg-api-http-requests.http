@@ -1,0 +1,13 @@
+@baseUrl = http://localhost:3000
+# After creating a user, set this to their ID from user.json.
+@gameId = 3498
+@listId = 1
+
+### Games
+GET {{baseUrl}}/games?page=1&pageSize=1
+
+### Games with filters
+GET {{baseUrl}}/games?search=gta&page=1&pageSize=15
+
+### Game
+GET {{baseUrl}}/games/{{gameId}}

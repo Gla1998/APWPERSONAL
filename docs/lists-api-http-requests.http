@@ -1,5 +1,6 @@
 @baseUrl = http://localhost:3000
 # After creating a user, set this to their ID from user.json.
+@gameId = 998882
 @userId = 4
 @listId = 1
 
@@ -56,6 +57,6 @@ Authorization: Bearer fa54b1b1-31a1-4fa6-91f9-45d63df4c81a
 
 
 
-### LIST Games to List
-GET {{baseUrl}}/games/
+### Add game to List
+PUT {{baseUrl}}/lists/{{listId}}/game/{{gameId}}
 Authorization: Bearer fa54b1b1-31a1-4fa6-91f9-45d63df4c81a
