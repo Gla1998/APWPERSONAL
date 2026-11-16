@@ -1,3 +1,4 @@
+import errors from "../errors/errors.mjs";
 import { validateText } from "../utils/utils.mjs"
 
 export default function (userData) {
@@ -19,18 +20,30 @@ export default function (userData) {
      * @returns {Promise<Object|undefined>} Matching user, or undefined if absent.
      */
     async function fetchUser(userId) {
-        return userData.getUserById(userId)
+        validateNumber(userId, "userId");
+
+        const user = await userData.getUserById(userId)
+        if (!user) {
+            throw errors.ITEM_NOT_FOUND_CODE(`User ${userId} does not exist.`,
+                "User")
+        }
+        return Promise.resolve(user);
     }
 
     /**
      * Retrieves the full user associated with a token, rather than just their ID.
-     *
-     * @param {string} token - Token to look up.
-     * @returns {Promise<Object|undefined>} Matching user, or undefined if absent.
-     */
+    *
+    * @param {string} token - Token to look up.
+    * @returns {Promise<Object|undefined>} Matching user, or undefined if absent.
+    */
     async function fetchUserIdByToken(token) {
         validateText(token, "token");
-        return userData.getUserIdByToken(token)
+        const user = await userData.getUserIdByToken(token)
+        if (!user) {
+            throw errors.ITEM_NOT_FOUND_CODE(`User ${userId} does not exist.`,
+                "User")
+        }
+        return Promise.resolve(user);
     }
 
 
@@ -45,7 +58,7 @@ export default function (userData) {
         validateText(userName, "username");
         validateText(token, "token");
 
-        const userObj = { userName, token };
+        const userObj = { username: userName, token };
         return userData.addUserToMem(userObj)
     }
 

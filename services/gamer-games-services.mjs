@@ -5,6 +5,8 @@ export default function (gameData) {
         fetchGameById,
         saveGame,
         deleteGame,
+        fetchRawgGameById,
+        fetchRawgGameWithFilters,
     }
 
     /**
@@ -30,6 +32,41 @@ export default function (gameData) {
         validateObj(gameObj, "gameObj");
 
         return gameData.addGameToMem(gameObj)
+    }
+
+    /**
+    * Starts a RAWG games request using the supplied query fragments.
+   *
+   * @param {string} [search=""] - Search query fragment appended to the URL.
+   * @param {string} [genres=""] - Genre query fragment appended to the URL.
+   * @param {string} [platforms=""] - Platform query fragment appended to the URL.
+    * @param {number} [page=1] - Page number to request.
+    * @param {number} [pageSize=30] - Number of games per page.
+    * @returns {Promise<Object[]>} The fetch promise and response are not returned.
+    */
+    function fetchRawgGameWithFilters(search = "", genres = "", platforms = "", page = "", pageSize = "") {
+        if (search) validateText(search, "search")
+        if (genres) validateText(genres, "genres")
+        if (platforms) validateText(platforms, "platforms")
+        if (page) validateText(page, "page")
+        if (pageSize) validateText(pageSize, "pageSize")
+
+        let queryParams = [];
+        if (search) queryParams.push(`search=${search}`)
+        if (genres) queryParams.push(`genres=${genres}`)
+        if (platforms) queryParams.push(`platforms=${platforms}`)
+        if (page) queryParams.push(`page=${page ?? defaultPage}`)
+        if (pageSize) queryParams.push(`page_size=${pageSize ?? defaultPageSize}`)
+
+        return gameData.fetchRawgGameWithFilters(queryParams)
+    }
+
+    async function fetchRawgGameById(gameId) {
+        validateNumber(gameId, "gameId");
+
+        const game = await gameData.getGameById(gameId);
+        if (game) return Promise.resolve(game)
+        return gameData.fetchRawgGameById(gameId)
     }
 
     /**

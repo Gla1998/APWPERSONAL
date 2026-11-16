@@ -1,3 +1,4 @@
+import errors from "../errors/errors.mjs";
 import Errors from "../errors/errors.mjs";
 import { validateNumber, validateText } from "../utils/utils.mjs";
 
@@ -6,7 +7,7 @@ export default function (listData, userData, rawgGamesData) {
         createUserList: withValidUser(createUserList),
         updateUserList: withValidUser(updateUserList),
         patchUserList: withValidUser(partialUpdateUserList),
-        removeUserList: withValidUser(removeUserListById),
+        removeUserListById: withValidUser(removeUserListById),
         getUserListById: withValidUser(getUserListById),
         getUsersList: withValidUser(getUsersList),
         addGameToUserList: withValidUser(addGameToUserList),
@@ -42,23 +43,28 @@ export default function (listData, userData, rawgGamesData) {
         validateText(listName, "name");
         validateText(listDescription, "description");
 
-        return listData.updateListInMem(userId, listId, { name: listName, description: listDescription });
+        const list = await listData.updateListInMem(userId, listId, { name: listName, description: listDescription });
+
+        if (!list) throw errors.ITEM_NOT_FOUND_CODE("List not found", "id");
+        return Promise.resolve(list);
     }
 
     async function partialUpdateUserList(userId, listId, listName, listDescription) {
         validateNumber(listId, "listId");
-
+        console.log("patch service")
         let listValuesObj = {}
         if (listName) {
             validateText(listName, "name");
-            listValuesObj.name = listValuesObj;
+            listValuesObj.name = listName;
         }
         if (listDescription) {
             validateText(listDescription, "description");
             listValuesObj.description = listDescription;
         }
-
-        return listData.updateListInMem(userId, listId, listValuesObj);
+        const list = await listData.updateListInMem(userId, listId, listValuesObj)
+        console.log(list)
+        if (!list) throw errors.ITEM_NOT_FOUND_CODE("List not found", "id");
+        return Promise.resolve(list);
     }
 
     /**
@@ -83,7 +89,7 @@ export default function (listData, userData, rawgGamesData) {
      */
     async function getUserListById(userId, listId) {
         validateNumber(listId, "listId");
-        return listData.fetchListFromMem(userId, listId).then(list => {
+        return listData.fetchListByIdFromMem(userId, listId).then(list => {
             if (list == undefined) throw Errors.ITEM_NOT_FOUND_CODE("Not Found", "Lista")
             return list
         })
@@ -114,7 +120,10 @@ export default function (listData, userData, rawgGamesData) {
         validateNumber(listId, "listId");
         validateNumber(gameId, "gameId");
 
-        const gameData = await rawgGamesData.getGameById(gameId);
+        let gameData = await rawgGamesData.getGameById(gameId);
+        if (gameData == undefined) {
+            gameData = await rawgGamesData.fetchRawgGames(url)
+        }
         return listData.addNewGameToUserList(userId, listId, gameData);
     }
 

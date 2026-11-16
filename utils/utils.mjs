@@ -77,13 +77,8 @@ export function createResponseObject(res, data = {}, status = HTTP_CODES.OK) {
 }
 
 
-export function createErrorObject(res, status, title) {
-    const response = {
-        title,
-        status: status,
-        detail: err.description || err.message,
-        instance: res.originalUrl,
-    };
+export function createErrorObject(res, instance, status, title, detail) {
+    const response = { title, status, detail, instance };
 
     res.type('application/problem+json').status(status).json(response);
 }

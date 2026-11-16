@@ -80,7 +80,7 @@ export function errorMiddleware(err, req, res, next) {
             res.set("WWW-Authenticate", "Bearer");
         }
 
-        return createErrorObject(res, problem.status, problem.title);
+        return createErrorObject(res, req.originalUrl, problem.status, problem.title, `${err.description}: ${err.message}`);
     }
 
     return next(err);

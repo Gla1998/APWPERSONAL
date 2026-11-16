@@ -1,10 +1,14 @@
 import { readJSONFromFile, writeJSONInFile } from "./storage-utils-funcs.mjs";
 
 const rawgStorageFileName = "games.json";
+export const API_BASE_PATH = "https://api.rawg.io/api"
 
-let games = {
+const defaultPage = 1
+const defaultPageSize = 30
 
-};
+const API_KEY = process.env.API_KEY;
+
+let games = {};
 
 /**
  * Appends a user to user.json with a generated ID.
@@ -30,6 +34,52 @@ export async function addGameToMem(gameObj) {
 export async function getGameById(gameId) {
     const gameFound = games[gameId]
     return Promise.resolve(gameFound)
+}
+
+export function fetchRawgGameWithFilters(queryParams = []) {
+    let query = "";
+    if (queryParams.length > 0) {
+        query += `&${queryParams.join("&")}`;
+    }
+    return fetchRawgGames(`${API_BASE_PATH}/games?key=${API_KEY}${query}`);
+}
+export function fetchRawgGameById(gameId) {
+    return fetchRawgGames(`${API_BASE_PATH}/games/${gameId}?key=${API_KEY}`)
+}
+
+function fetchRawgGames(fullPath) {
+
+    console.log(fullPath);
+
+    console.log("Fetch Request started ")
+    return fetch(fullPath)
+        .then(resp => resp.json())
+        .then(games => {
+            if ("count" in games) { // its a collection of games
+                const gamePromises = games.results.map(game =>
+                    addGameToMem(mapGamesResultsToList(game))
+                )
+                return Promise.all(gamePromises);
+            }
+            else { // single game
+                return addGameToMem(mapGamesResultsToList(games))
+            }
+        })
+}
+
+
+
+function mapGamesResultsToList(gamesResult) {
+    return {
+        id: gamesResult.id,
+        name: gamesResult.name,
+        description: gamesResult.description,
+        platforms: gamesResult.platforms,
+        released: gamesResult.released,
+        background_image: gamesResult.background_image,
+        website: gamesResult.website,
+        rating: gamesResult.rating,
+    }
 }
 
 

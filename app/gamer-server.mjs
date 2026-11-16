@@ -16,7 +16,6 @@ const app = express();
 const SAVE_INTERVAL_MILIS = 1 * 60 * 1000;
 
 app.use(loggerMiddleware)
-app.use(errorMiddleware);
 
 const port = 3000;
 
@@ -34,6 +33,7 @@ app.use(RESOURCES.LISTS, listsApiRoutes(listServices, usersServices))
 app.use(RESOURCES.USERS, usersApiRoutes(usersServices))
 app.use(RESOURCES.GAMES, rawgApiRoutes(gamesServices))
 
+app.use(errorMiddleware);
 
 app.listen(port, async (err) => {
     if (err) {
@@ -48,7 +48,7 @@ app.listen(port, async (err) => {
 
     setInterval(async () => {
         try {
-            await Promise.all([
+            Promise.all([
                 usersData.saveUsersToFileSystem(),
                 listsData.saveListsToFileSystem(),
                 gamesData.saveGamesToFileSystem()

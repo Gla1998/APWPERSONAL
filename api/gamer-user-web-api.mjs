@@ -11,14 +11,20 @@ const userObjectMethodInfo = {
     DELETE: { params: ["id"], body: [] }
 };
 
+
+const RESOURCES = {
+    USERS: '/',
+    USER: '/:id',
+}
+
 export default function (usersServices) {
     const router = express.Router();
     router.use(express.json());
-    router.get("/", getUserById);
-    router.post("/", createUser);
-    router.put("/:id", modifyUser);
-    router.patch("/:id", patchUser);
-    router.delete("/:id", removeUser);
+    router.post(RESOURCES.USERS, createUser);
+    router.get(RESOURCES.USER, getUserById);
+    router.put(RESOURCES.USER, modifyUser);
+    router.patch(RESOURCES.USER, patchUser);
+    router.delete(RESOURCES.USER, removeUser);
 
     return router;
 
@@ -51,7 +57,6 @@ export default function (usersServices) {
         validateHeaderMethodParams(userObjectMethodInfo, req, HEADER_FIELDS.BODY);
 
         validateIfObjectFieldsAreValid(req.body, userPossibleFields);
-        validateIfAllFieldsArePresent(req.body, userPossibleFields);
 
         const { id } = req.params
         const { username, token } = req.body

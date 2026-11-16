@@ -31,7 +31,8 @@ async function updateListInMem(userId, listId, listObj) {
             { ...list, ...listObj } : list
     );
     lists = [...updatedLists]
-    return Promise.resolve(lists.find(list => list.listId));
+    const updatedListItem = lists.find(list => list.id == listId)
+    return Promise.resolve(updatedListItem);
 }
 
 /**

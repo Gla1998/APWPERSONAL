@@ -15,20 +15,26 @@ const listGameObjectMethodInfo = {
     DELETE: { params: ["id", "game_id"], body: [] }
 }
 
-const listPossibleFields = ["name", "description"];
+const listPossibleFields = ["id", "name", "description"];
+
+const RESOURCES = {
+    LISTS: '/',
+    LIST: '/:id',
+    LIST_GAME: '/:id/game/:game_id',
+}
 
 export default function (listServices, usersServices) {
     const router = express.Router();
     router.use(express.json());
     router.use(createAuthenticationMiddleWareFunc(usersServices));
-    router.get("/", fetchUserLists)
-    router.post("/", createList)
-    router.get("/:id", fetchUserListById)
-    router.put("/:id", modifyList)
-    router.patch("/:id", patchList)
-    router.delete("/:id", deleteList)
-    router.put("/:id/game/:game_id", addGameToList)
-    router.delete("/:id/game/:game_id", removeGameFromList)
+    router.get(RESOURCES.LISTS, fetchUserLists)
+    router.post(RESOURCES.LISTS, createList)
+    router.get(RESOURCES.LIST, fetchUserListById)
+    router.put(RESOURCES.LIST, modifyList)
+    router.patch(RESOURCES.LIST, patchList)
+    router.delete(RESOURCES.LIST, deleteList)
+    router.put(RESOURCES.LIST_GAME, addGameToList)
+    router.delete(RESOURCES.LIST_GAME, removeGameFromList)
 
     return router;
 
@@ -80,32 +86,31 @@ export default function (listServices, usersServices) {
      * @returns {void} Does not return a value or a promise.
      */
     async function modifyList(req, res) {
+        console.log("put")
         validateHeaderMethodParams(listObjectMethodInfo, req, HEADER_FIELDS.PARAM);
         validateHeaderMethodParams(listObjectMethodInfo, req, HEADER_FIELDS.BODY);
 
         validateIfObjectFieldsAreValid(req.body, listPossibleFields);
-        validateIfAllFieldsArePresent(req.body, listPossibleFields);
 
         const { id } = req.params
         const { name, description } = req.body
         const userId = req.user.id;
 
-        const updatedObj = await listServices.updateUserListById(userId, id, name, description)
+        const updatedObj = await listServices.updateUserList(Number(userId), Number(id), name, description)
         return createResponseObject(res, updatedObj);
     }
 
     async function patchList(req, res) {
+        console.log("patch")
         validateHeaderMethodParams(listObjectMethodInfo, req, HEADER_FIELDS.PARAM);
-        validateHeaderMethodParams(listObjectMethodInfo, req, HEADER_FIELDS.BODY);
-
-
+        
         validateIfObjectFieldsAreValid(req.body, listPossibleFields);
 
         const { id } = req.params
         const { name, description } = req.body
         const userId = req.user.id;
 
-        const updatedObj = await listServices.patchUserList(userId, id, name, description)
+        const updatedObj = await listServices.patchUserList(Number(userId), Number(id), name, description)
         return createResponseObject(res, updatedObj);
     }
 
@@ -122,7 +127,7 @@ export default function (listServices, usersServices) {
         const { id } = req.params
         const userId = req.user.id;
 
-        await listServices.removeUserListById(userId, id)
+        await listServices.removeUserListById(Number(userId), Number(id))
         return createResponseObject(res, "Lista removida com sucesso", HTTP_CODES.OK_NO_CONTENT);
     }
 
@@ -142,7 +147,7 @@ export default function (listServices, usersServices) {
         const { id, game_id } = req.params
         const userId = req.user.id;
 
-        await listServices.removeGameFromUserList(userId, id, game_id)
+        await listServices.removeGameFromUserList(Number(userId), Number(id), Number(game_id))
         return createResponseObject(res, "Jogo removido com sucesso da lista", HTTP_CODES.OK_NO_CONTENT);
 
     }

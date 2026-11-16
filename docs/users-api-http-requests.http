@@ -1,6 +1,6 @@
 @baseUrl = http://localhost:3000
 # After creating a user, set this to their ID from user.json.
-@userId = 1
+@userId = 12
 
 
 ### Create User
@@ -16,13 +16,21 @@ Content-Type: application/json
 # Expected: UserFetched: manual-test-user, <generated token>.
 GET {{baseUrl}}/users/{{userId}}
 
-### Update User (PUT route is not registered in gamer-server.js yet)
-# Currently returns 404. The update handler also needs to call the update service.
-PUT {{baseUrl}}/users/{{userId}}
+### PATCH with a valid partial update
+PATCH  {{baseUrl}}/users/{{userId}}
 Content-Type: application/json
 
 {
     "username": "Oreo"
+}
+
+### PUT with a full record update
+PUT  {{baseUrl}}/users/{{userId}}
+Content-Type: application/json
+
+{
+    "username": "Oreo",
+    "token": "fa54b1b1-31a1-4fa6-91f9-45d63df4c812"
 }
 
 ### GET User after update

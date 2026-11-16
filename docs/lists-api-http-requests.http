@@ -1,8 +1,8 @@
 @baseUrl = http://localhost:3000
 # After creating a user, set this to their ID from user.json.
-@gameId = 998882
+@gameId = 999
 @userId = 4
-@listId = 1
+@listId = 2
 
 ### Lists
 GET {{baseUrl}}/lists
@@ -23,15 +23,23 @@ Content-Type: application/json
 
 }
 
-### Update List
-# PUT /list/:id is not registered in gamer-server.js yet (currently returns 404).
+### PUT full Update to the List
 PUT {{baseUrl}}/lists/{{listId}}
 Authorization: Bearer fa54b1b1-31a1-4fa6-91f9-45d63df4c81a
 Content-Type: application/json
 
 {
     "name": "list2",
-    "description": "list-description-updated",
+    "description": "list-description-updated"
+}
+
+### PATCH partial update to the list
+PATCH {{baseUrl}}/lists/{{listId}}
+Authorization: Bearer fa54b1b1-31a1-4fa6-91f9-45d63df4c81a
+Content-Type: application/json
+
+{
+    "name": "list-updated"
 }
 
 ### GET List after update
@@ -39,15 +47,8 @@ GET {{baseUrl}}/lists/{{listId}}
 Authorization: Bearer fa54b1b1-31a1-4fa6-91f9-45d63df4c81a
 
 ### Delete List
-# DELETE /list/:id is not registered in gamer-server.js yet (currently returns 404).
-# Set listId to a list created for manual testing before sending this request.
 DELETE {{baseUrl}}/lists/{{listId}}
 Authorization: Bearer fa54b1b1-31a1-4fa6-91f9-45d63df4c81a
-Content-Type: application/json
-
-{
-    "id": {{userId}}
-}
 
 
 
