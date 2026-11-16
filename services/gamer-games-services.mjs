@@ -1,5 +1,8 @@
 import { validateNumber, validateObj, validateText } from "../utils/utils.mjs"
 
+const defaultPage = 1
+const defaultPageSize = 30
+
 /**
  * Creates the resource service functions.
  * @param {Object} gameData - Game data module or game fields.

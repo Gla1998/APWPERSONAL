@@ -1,5 +1,5 @@
 import errors from "../errors/errors.mjs";
-import { validateText } from "../utils/utils.mjs"
+import { validateNumber, validateText } from "../utils/utils.mjs"
 
 /**
  * Creates the resource service functions.
@@ -15,7 +15,6 @@ export default function (userData) {
         partialUpdateUser,
         deleteUser,
         readUsers,
-        validatesToken
     }
 
     /**
@@ -43,7 +42,7 @@ export default function (userData) {
         validateText(token, "token");
         const user = await userData.getUserIdByToken(token)
         if (!user) {
-            throw errors.ITEM_NOT_FOUND_CODE(`User ${userId} does not exist.`,
+            throw errors.ITEM_NOT_FOUND_CODE(`User does not exist.`,
                 "User")
         }
         return Promise.resolve(user);
@@ -70,8 +69,9 @@ export default function (userData) {
      * @param {string} username - New username.
      * @param {string} token - New token.
      * @returns {Promise<Object|undefined>} Updated user, or undefined.
-     */
+    */
     async function updateUser(userId, username, token) {
+        validateNumber(userId, "userId");
         validateText(username, "username");
         validateText(token, "token");
         const userObj = { username, token };
@@ -86,6 +86,14 @@ export default function (userData) {
      * @returns {Promise<Object|undefined>} Updated user, or undefined if absent.
      */
     async function partialUpdateUser(userId, username, token) {
+        validateNumber(userId, "userId");
+        
+        const user = await userData.getUserById(userId)
+        if (!user) {
+            throw errors.ITEM_NOT_FOUND_CODE(`User does not exist.`,
+                "User")
+        }
+
         let userValuesObj = {}
         if (username !== undefined) {
             validateText(username, "username");
@@ -95,6 +103,9 @@ export default function (userData) {
             validateText(token, "token");
             userValuesObj.token = token;
         }
+        validateNumber(userId, "userId");
+
+
         return userData.updateUserInMem(userId, userValuesObj)
     }
 
@@ -104,27 +115,23 @@ export default function (userData) {
      * @returns {Promise<void>} Resolves after removal.
      */
     async function deleteUser(userId) {
+        validateNumber(userId, "userId");
+
+        const user = await userData.getUserById(userId)
+        if (!user) {
+            throw errors.ITEM_NOT_FOUND_CODE(`User does not exist.`,
+                "User")
+        }
         return userData.deleteUserInMem(userId)
     }
 
     /**
-     * Requests users from the data module's file reader.
+     * Requests users from the data 
+     * module's file reader.
      * @returns {Promise<Object[]>} Users returned by the file reader.
      */
     async function readUsers() {
         return userData.readUsersFromFileSystem();
     }
-
-    /**
-     * Looks up the user associated with an authentication token.
-     *
-     * @param {string} token - Token to validate.
-     * @returns {Promise<Object|undefined>} Matching user, or undefined for an unknown token.
-     */
-    async function validatesToken(token) {
-        validateText(token, "token");
-        return userData.validatesTokenFromUser(token);
-    }
-
 }
 

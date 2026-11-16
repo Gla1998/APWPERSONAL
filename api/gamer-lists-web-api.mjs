@@ -68,7 +68,7 @@ export default function (listServices, usersServices) {
 
         const { id } = req.params
 
-        const list = await listServices.getUserListById(req.user.id, Number(id))
+        const list = await listServices.getUserListById(Number(req.user.id), id)
         return createResponseObject(res, list)
     }
 
@@ -84,7 +84,7 @@ export default function (listServices, usersServices) {
         const { name, description } = req.body
         const userId = req.user.id;
 
-        const newList = await listServices.createUserList(userId, name, description)
+        const newList = await listServices.createUserList(Number(userId), name, description)
         return createResponseObject(res, newList);
     }
 
@@ -104,7 +104,7 @@ export default function (listServices, usersServices) {
         const { name, description } = req.body
         const userId = req.user.id;
 
-        const updatedObj = await listServices.updateUserList(Number(userId), Number(id), name, description)
+        const updatedObj = await listServices.updateUserList(Number(userId), id, name, description)
         return createResponseObject(res, updatedObj);
     }
 
@@ -123,7 +123,7 @@ export default function (listServices, usersServices) {
         const { name, description } = req.body
         const userId = req.user.id;
 
-        const updatedObj = await listServices.patchUserList(Number(userId), Number(id), name, description)
+        const updatedObj = await listServices.patchUserList(Number(userId), id, name, description)
         return createResponseObject(res, updatedObj);
     }
 
@@ -139,7 +139,7 @@ export default function (listServices, usersServices) {
         const { id } = req.params
         const userId = req.user.id;
 
-        await listServices.removeUserListById(Number(userId), Number(id))
+        await listServices.removeUserListById(Number(userId), id)
         return createResponseObject(res, "Lista removida com sucesso", HTTP_CODES.OK_NO_CONTENT);
     }
 
@@ -155,7 +155,7 @@ export default function (listServices, usersServices) {
         const { id, game_id } = req.params
         const userId = req.user.id;
 
-        const newListWithGame = await listServices.addGameToUserList(Number(userId), Number(id), Number(game_id))
+        const newListWithGame = await listServices.addGameToUserList(Number(userId), id, Number(game_id))
         return createResponseObject(res, newListWithGame);
     }
 
@@ -171,7 +171,7 @@ export default function (listServices, usersServices) {
         const { id, game_id } = req.params
         const userId = req.user.id;
 
-        await listServices.removeGameFromUserList(Number(userId), Number(id), Number(game_id))
+        await listServices.removeGameFromUserList(Number(userId), id, Number(game_id))
         return createResponseObject(res, "Jogo removido com sucesso da lista", HTTP_CODES.OK_NO_CONTENT);
 
     }

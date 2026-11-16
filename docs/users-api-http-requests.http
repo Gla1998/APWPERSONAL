@@ -1,10 +1,9 @@
 @baseUrl = http://localhost:3000
-# After creating a user, set this to their ID from user.json.
-@userId = 12
+@userId = 2
+@token = fa54b1b1-31a1-4fa6-91f9-45d63df4c812
 
 
 ### Create User
-# Expected: UserCreated: <generated token>. Check user.json for the new ID.
 POST {{baseUrl}}/users
 Content-Type: application/json
 
@@ -13,12 +12,13 @@ Content-Type: application/json
 }
 
 ### GET User
-# Expected: UserFetched: manual-test-user, <generated token>.
 GET {{baseUrl}}/users/{{userId}}
+Authorization: Bearer fa54b1b1-31a1-4fa6-91f9-45d63df4c812
 
 ### PATCH with a valid partial update
 PATCH  {{baseUrl}}/users/{{userId}}
 Content-Type: application/json
+Authorization: Bearer e900528a-a569-4fb0-9e14-c87d12893d91
 
 {
     "username": "Oreo"
@@ -27,6 +27,7 @@ Content-Type: application/json
 ### PUT with a full record update
 PUT  {{baseUrl}}/users/{{userId}}
 Content-Type: application/json
+Authorization: Bearer e900528a-a569-4fb0-9e14-c87d12893d91
 
 {
     "username": "Oreo",
@@ -34,11 +35,9 @@ Content-Type: application/json
 }
 
 ### GET User after update
-# Once update is connected, check that the returned name changed.
 GET {{baseUrl}}/users/{{userId}}
+Authorization: Bearer e900528a-a569-4fb0-9e14-c87d12893d91
 
-### Delete User (DELETE route is not registered in gamer-server.js yet)
-# Currently returns 404. Once connected, expected response: UserRemoved.
-# Use the ID of a user created for this manual test.
+### Delete User
 DELETE {{baseUrl}}/users/{{userId}}
-
+Authorization: Bearer e900528a-a569-4fb0-9e14-c87d12893d91

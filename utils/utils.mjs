@@ -72,7 +72,8 @@ export const HEADER_FIELDS = {
 
 export const HTTP_CODES = {
     OK: 200,
-    OK_NO_CONTENT: 201,
+    OK_CREATED: 201,
+    OK_NO_CONTENT: 204,
     BAD_REQUEST: 400,
     NOT_FOUND: 404,
     FORBIDDEN: 403,

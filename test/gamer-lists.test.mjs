@@ -12,7 +12,7 @@ describe('Lists in memory', () => {
         const list = await data.addListToMem(1, { name: 'Favorites', description: 'My games' });
 
         assert.deepEqual(list, {
-            id: 1, userId: 1, games: [], name: 'Favorites', description: 'My games'
+            id: list.id, userId: 1, games: [], name: 'Favorites', description: 'My games'
         });
         assert.deepEqual(await data.fetchListByIdFromMem(1, list.id), list);
     });

@@ -1,12 +1,10 @@
+import errors from "../errors/errors.mjs";
 import { readJSONFromFile, writeJSONInFile } from "./storage-utils-funcs.mjs";
 
 const rawgStorageFileName = "games.json";
 
-const defaultPage = 1
-const defaultPageSize = 30
-
 const API_KEY = process.env.API_KEY;
-const API_BASE_PATH = process.env.API_BASE_PATH; 
+const API_BASE_PATH = process.env.API_BASE_PATH;
 
 let games = {};
 
@@ -60,7 +58,10 @@ export function fetchRawgGameById(gameId) {
  */
 function fetchRawgGames(fullPath) {
     return fetch(fullPath)
-        .then(resp => resp.json())
+        .then(resp => {
+            if (resp.status != 200) throw errors.RAWG_API_ERROR("Error connection to Rawg API")
+            return resp.json()
+        })
         .then(games => {
             if ("count" in games) { // its a collection of games
                 const gamePromises = games.results.map(game =>
@@ -87,6 +88,9 @@ function mapGamesResultsToList(gamesResult) {
         name: gamesResult.name,
         description: gamesResult.description,
         platforms: gamesResult.platforms,
+        genres: gamesResult.genres,
+        developers: gamesResult.developers,
+        publishers: gamesResult.publishers,
         released: gamesResult.released,
         background_image: gamesResult.background_image,
         website: gamesResult.website,

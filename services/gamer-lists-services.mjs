@@ -44,7 +44,7 @@ export default function (listData, userData, rawgGamesData) {
      * @returns {Promise<Object>} Updated list.
      */
     async function updateUserList(userId, listId, listName, listDescription) {
-        validateNumber(listId, "listId");
+        validateText(listId, "listId");
         validateText(listName, "name");
         validateText(listDescription, "description");
 
@@ -63,8 +63,7 @@ export default function (listData, userData, rawgGamesData) {
      * @returns {Promise<Object>} Resulting game or list.
      */
     async function partialUpdateUserList(userId, listId, listName, listDescription) {
-        validateNumber(listId, "listId");
-        console.log("patch service")
+        validateText(listId, "listId");
         let listValuesObj = {}
         if (listName) {
             validateText(listName, "name");
@@ -75,7 +74,6 @@ export default function (listData, userData, rawgGamesData) {
             listValuesObj.description = listDescription;
         }
         const list = await listData.updateListInMem(userId, listId, listValuesObj)
-        console.log(list)
         if (!list) throw errors.ITEM_NOT_FOUND_CODE("List not found", "id");
         return Promise.resolve(list);
     }
@@ -87,7 +85,7 @@ export default function (listData, userData, rawgGamesData) {
      * @returns {Promise<void>} Resolves after removal.
      */
     async function removeUserListById(userId, listId) {
-        validateNumber(listId, "listId");
+        validateText(listId, "listId");
 
         return listData.deleteListInMem(userId, listId);
     }
@@ -99,11 +97,10 @@ export default function (listData, userData, rawgGamesData) {
      * @returns {Promise<Object>} Matching list.
      */
     async function getUserListById(userId, listId) {
-        validateNumber(listId, "listId");
-        return listData.fetchListByIdFromMem(userId, listId).then(list => {
-            if (list == undefined) throw Errors.ITEM_NOT_FOUND_CODE("Not Found", "Lista")
-            return list
-        })
+        validateText(listId, "listId");
+        const list = await listData.fetchListByIdFromMem(userId, listId)
+        if (list == undefined) throw Errors.ITEM_NOT_FOUND_CODE("Not Found", "Lista")
+        return Promise.resolve(list)
     }
 
     /**
@@ -112,7 +109,9 @@ export default function (listData, userData, rawgGamesData) {
      * @returns {Promise<Object[]>} Matching lists.
      */
     async function getUsersList(userId) {
-        return listData.fetchUserListsFromMem(userId);
+        const lists = await listData.fetchUserListsFromMem(userId);
+        if (lists == undefined) throw Errors.ITEM_NOT_FOUND_CODE("Not Found", "Lista")
+        return Promise.resolve(lists)
     }
 
     /**
@@ -138,12 +137,12 @@ export default function (listData, userData, rawgGamesData) {
      */
     async function addGameToUserList(userId, listId, gameId) {
         validateNumber(userId, "userId");
-        validateNumber(listId, "listId");
+        validateText(listId, "listId");
         validateNumber(gameId, "gameId");
 
         let gameData = await rawgGamesData.getGameById(gameId);
         if (gameData == undefined) {
-            gameData = await rawgGamesData.fetchRawgGames(url)
+            gameData = await rawgGamesData.fetchRawgGameById(gameId)
         }
         return listData.addNewGameToUserList(userId, listId, gameData);
     }
@@ -157,10 +156,10 @@ export default function (listData, userData, rawgGamesData) {
      */
     async function removeGameFromUserList(userId, listId, gameId) {
         validateNumber(userId, "userId");
-        validateNumber(listId, "listId");
+        validateText(listId, "listId");
         validateNumber(gameId, "gameId");
 
-        return listData.removeGameFromList(userId, listId, gameId);
+        return listData.removeNewGameToUserList(userId, listId, gameId);
     }
 
 

@@ -1,7 +1,6 @@
 @baseUrl = http://localhost:3000
 # After creating a user, set this to their ID from user.json.
-@gameId = 999
-@userId = 4
+@gameId = 1001
 @listId = 2
 
 ### Lists
@@ -12,7 +11,7 @@ Authorization: Bearer fa54b1b1-31a1-4fa6-91f9-45d63df4c81a
 GET {{baseUrl}}/lists/{{listId}}
 Authorization: Bearer fa54b1b1-31a1-4fa6-91f9-45d63df4c81a
 
-### POST list with userId
+### POST list
 POST {{baseUrl}}/lists/
 Authorization: Bearer fa54b1b1-31a1-4fa6-91f9-45d63df4c81a
 Content-Type: application/json
@@ -54,10 +53,14 @@ Authorization: Bearer fa54b1b1-31a1-4fa6-91f9-45d63df4c81a
 
 ### GET List after update
 GET {{baseUrl}}/lists/
-Authorization: Bearer fa54b1b1-31a1-4fa6-91f9-45d63df4c81a
+Authorization: Bearer e900528a-a569-4fb0-9e14-c87d12893d91
 
 
 
 ### Add game to List
 PUT {{baseUrl}}/lists/{{listId}}/game/{{gameId}}
+Authorization: Bearer fa54b1b1-31a1-4fa6-91f9-45d63df4c81a
+
+### Remove game to List
+DELETE  {{baseUrl}}/lists/{{listId}}/game/{{gameId}}
 Authorization: Bearer fa54b1b1-31a1-4fa6-91f9-45d63df4c81a

@@ -60,7 +60,6 @@ export default function (gamesService) {
      */
     async function fetchGameById(req, res) {
         validateHeaderMethodParams(rawgGameObjectMethodInfo, req, HEADER_FIELDS.PARAM)
-        console.log("request started")
         const { id } = req.params;
 
         const game = await gamesService.fetchRawgGameById(Number(id));

@@ -1,5 +1,7 @@
 import express from "express"
 import { createResponseObject, HEADER_FIELDS, HTTP_CODES, validateHeaderMethodParams, validateIfAllFieldsArePresent, validateIfObjectFieldsAreValid } from "../utils/utils.mjs";
+import { createAuthenticationMiddleWareFunc } from "../middleware/middlewares.mjs";
+import errors from "../errors/errors.mjs";
 
 const userPossibleFields = ["id", "username", "token"];
 
@@ -23,13 +25,16 @@ const RESOURCES = {
  * @returns {Router} Configured router.
  */
 export default function (usersServices) {
+
+    const authMiddleware = createAuthenticationMiddleWareFunc(usersServices);
+
     const router = express.Router();
     router.use(express.json());
     router.post(RESOURCES.USERS, createUser);
-    router.get(RESOURCES.USER, getUserById);
-    router.put(RESOURCES.USER, modifyUser);
-    router.patch(RESOURCES.USER, patchUser);
-    router.delete(RESOURCES.USER, removeUser);
+    router.get(RESOURCES.USER, authMiddleware, getUserById);
+    router.put(RESOURCES.USER, authMiddleware, modifyUser);
+    router.patch(RESOURCES.USER, authMiddleware, patchUser);
+    router.delete(RESOURCES.USER, authMiddleware, removeUser);
 
     return router;
 
@@ -65,7 +70,11 @@ export default function (usersServices) {
         const { id } = req.params
         const { username, token } = req.body
 
-        const user = await usersServices.updateUser(id, username, token);
+        const authenticatedUserId = req.user.id
+
+        if (id != authenticatedUserId) throw errors.FORBIDDEN("The user is not authenticated to modify this list")
+
+        const user = await usersServices.updateUser(Number(id), username, token);
         return createResponseObject(res, user);
     }
 
@@ -84,8 +93,11 @@ export default function (usersServices) {
 
         const { id } = req.params
         const { username, token } = req.body
+        const authenticatedUserId = req.user.id
 
-        const user = await usersServices.partialUpdateUser(id, username, token);
+        if (id != authenticatedUserId) throw errors.FORBIDDEN("The user is not authenticated to modify this list")
+
+        const user = await usersServices.partialUpdateUser(Number(id), username, token);
         return createResponseObject(res, user);
     }
 
@@ -98,9 +110,14 @@ export default function (usersServices) {
      */
     async function removeUser(req, res) {
         validateHeaderMethodParams(userObjectMethodInfo, req, HEADER_FIELDS.PARAM);
+
         const { id } = req.params
 
-        await usersServices.deleteUser(id);
+        const authenticatedUserId = req.user.id
+
+        if (id != authenticatedUserId) throw errors.FORBIDDEN("The user is not authenticated to modify this list")
+
+        await usersServices.deleteUser(Number(id));
         return createResponseObject(res, {}, HTTP_CODES.OK_NO_CONTENT);
     }
     /**
@@ -114,7 +131,11 @@ export default function (usersServices) {
         validateHeaderMethodParams(userObjectMethodInfo, req, HEADER_FIELDS.PARAM);
         const { id } = req.params
 
-        const user = await usersServices.fetchUser(id);
+        const authenticatedUserId = req.user.id
+
+        if (id != authenticatedUserId) throw errors.FORBIDDEN("The user is not authenticated to modify this list")
+
+        const user = await usersServices.fetchUser(Number(id));
         return createResponseObject(res, user);
     }
 }

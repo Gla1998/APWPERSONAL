@@ -11,7 +11,7 @@ let lists = [];
  * @returns {Promise<Object>} Created list.
  */
 async function addListToMem(userId, listObj) {
-    const newListObj = { id: lists.length + 1, userId, games: [], ...listObj };
+    const newListObj = { id: crypto.randomUUID(), userId, games: [], ...listObj };
     lists = [...lists, newListObj]
     return Promise.resolve(newListObj);
 }
@@ -29,7 +29,7 @@ async function updateListInMem(userId, listId, listObj) {
             { ...list, ...listObj } : list
     );
     lists = [...updatedLists]
-    const updatedListItem = lists.find(list => list.id == listId)
+    const updatedListItem = lists.find(list => list.id == listId && list.userId == userId)
     return Promise.resolve(updatedListItem);
 }
 
@@ -79,9 +79,37 @@ async function fetchUserListsFromMem(userId) {
  */
 async function addNewGameToUserList(userId, listId, gameData) {
     const userList = await fetchListByIdFromMem(userId, listId)
-    userList.games.push(gameData);
-    
+    if (!userList) throw errors.ITEM_NOT_FOUND_CODE("No user list found", "listId")
+
+    let userGames = userList.games;
+    if (userGames.length >= 10) throw errors.FORBIDDEN("List already has 10 games")
+
+    if (!userGames.find(game => game.id == gameData.id)) {
+        userList.games.push(gameData);
+    }
+
     return Promise.resolve(userList);
+}
+
+/**
+ * Appends a game to a stored list.
+ * @param {number} userId - User ID.
+ * @param {number} listId - List ID.
+ * @param {Object} gameData - Game data module or game fields.
+ * @returns {Promise<Object>} Resulting game or list.
+ */
+async function removeNewGameToUserList(userId, listId, gameId) {
+    const userList = await fetchListByIdFromMem(userId, listId)
+    if (!userList) throw errors.ITEM_NOT_FOUND_CODE("No user list found", "listId")
+
+    let userGames = userList.games;
+    if (userGames.length == 0) throw errors.FORBIDDEN("List already empty")
+
+    let gameToDelete = userGames.find(game => game.id == gameId)
+    if (!gameToDelete) throw errors.FORBIDDEN("Game not on the list")
+
+    userList.games = userGames.filter(game => game.id != gameId)
+    return Promise.resolve(userList.games);
 }
 
 /**
@@ -112,6 +140,7 @@ export {
     fetchListByIdFromMem,
     fetchUserListsFromMem,
     addNewGameToUserList,
+    removeNewGameToUserList,
     loadListsFromFileSystem,
     saveListsToFileSystem
 };

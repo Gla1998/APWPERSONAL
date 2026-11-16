@@ -7,12 +7,20 @@ const applicationProblems = {
         title: "Bad Request"
     },
     [ERROR_CODES.ITEM_NOT_FOUND_CODE]: {
+        status: HTTP_CODES.NOT_FOUND,
+        title: "Not Found"
+    },
+    [ERROR_CODES.UNAUTHENTICATED_CODE]: {
         status: HTTP_CODES.UNATHORIZED,
         title: "Unauthorized"
     },
     [ERROR_CODES.FORBIDDEN_CODE]: {
         status: HTTP_CODES.FORBIDDEN,
         title: "Forbidden"
+    },
+    [ERROR_CODES.RAWG_API_ERROR_CODE]: {
+        status: HTTP_CODES.BAD_REQUEST,
+        title: "Bad RAWG request"
     },
 };
 
@@ -37,14 +45,16 @@ export function loggerMiddleware(req, res, next) {
  */
 export function createAuthenticationMiddleWareFunc(usersService) {
     return async function (req, res, next) {
-        const auth = req.headers.authorization
 
-        const [type, token, extra] = (auth ?? "").trim().split(" ");
+        const auth = req.headers.authorization
+        if (!auth) throw dataErrors.ITEM_NOT_FOUND_CODE("Authorization Header not found")
+
+        const [type, token, extra] = auth.trim().split(" ");
 
         if (type !== "Bearer" || !token || extra) {
             throw dataErrors.UNAUTHENTICATED("A valid Bearer token is required.");
         }
-        const validationResult = await usersService.validatesToken(token);
+        const validationResult = await usersService.fetchUserIdByToken(token);
         if (validationResult == undefined) {
             throw dataErrors.UNAUTHENTICATED("The Bearer token is invalid.");
         }

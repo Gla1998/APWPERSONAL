@@ -3,6 +3,7 @@ export const ERROR_CODES = {
     ITEM_NOT_FOUND_CODE: 2,
     UNAUTHENTICATED_CODE: 3,
     FORBIDDEN_CODE: 4,
+    RAWG_API_ERROR_CODE: 5,
 };
 
 /***
@@ -27,6 +28,11 @@ export default {
     FORBIDDEN: (description) => ({
         code: ERROR_CODES.FORBIDDEN_CODE,
         message: "Access forbidden",
+        description
+    }),
+    RAWG_API_ERROR: (description) => ({
+        code: ERROR_CODES.RAWG_API_ERROR_CODE,
+        message: "External Server Error",
         description
     }),
 }
