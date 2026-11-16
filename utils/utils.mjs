@@ -1,11 +1,9 @@
 import dataErrors from "../errors/errors.mjs";
 
 /**
- * Finds the first own enumerable field that is not allowed.
- *
- * @param {Object} objectFields - Object whose field names are checked.
+ * Rejects fields that are not allowed.
+ * @param {Object} objectFields - Object to check.
  * @param {string[]} possibleFieldsArray - Allowed field names.
- * @returns {Object} Success result; throws an application error for a disallowed field.
  */
 export function validateIfObjectFieldsAreValid(objectFields, possibleFieldsArray) {
     for (const key in objectFields) {
@@ -16,6 +14,12 @@ export function validateIfObjectFieldsAreValid(objectFields, possibleFieldsArray
 }
 
 
+/**
+ * Checks required request fields for the HTTP method.
+ * @param {Object} object - Required fields by HTTP method.
+ * @param {Request} req - Incoming request.
+ * @param {string} field - Request property to check.
+ */
 export function validateHeaderMethodParams(object, req, field) {
     for (const prop of object[req.method][field]) {
         if (!req[field] || typeof req[field] !== "object" || !Object.hasOwn(req[field], prop)) {
@@ -24,6 +28,11 @@ export function validateHeaderMethodParams(object, req, field) {
     }
 }
 
+/**
+ * Checks that all required fields are present.
+ * @param {Object} objectFields - Object to check.
+ * @param {string[]} possibleFieldsArray - Required field names.
+ */
 export function validateIfAllFieldsArePresent(objectFields, possibleFieldsArray) {
     for (const field of possibleFieldsArray) {
         if (!objectFields || typeof objectFields !== "object" || !Object.hasOwn(objectFields, field)) {
@@ -45,6 +54,11 @@ export function validateText(value, name) {
     }
 }
 
+/**
+ * Checks that a value is a nonempty object.
+ * @param {*} value - Value to check.
+ * @param {string} name - Field name used in errors.
+ */
 export function validateObj(value, name) {
     if (typeof value !== "object" || Object.keys(value).length === 0) {
         throw dataErrors.INVALID_PARAMETER(name, `${name} must be a non-empty object.`);
@@ -66,6 +80,12 @@ export const HTTP_CODES = {
 }
 
 
+/**
+ * Sends the standard JSON response.
+ * @param {Response} res - Response to send.
+ * @param {*} [data] - Response data.
+ * @param {number} [status] - HTTP status code.
+ */
 export function createResponseObject(res, data = {}, status = HTTP_CODES.OK) {
     const response = {
         success: 200,
@@ -77,6 +97,14 @@ export function createResponseObject(res, data = {}, status = HTTP_CODES.OK) {
 }
 
 
+/**
+ * Sends a JSON problem response.
+ * @param {Response} res - Response to send.
+ * @param {string} instance - Request path.
+ * @param {number} status - HTTP status code.
+ * @param {string} title - Problem title.
+ * @param {string} detail - Problem description.
+ */
 export function createErrorObject(res, instance, status, title, detail) {
     const response = { title, status, detail, instance };
 

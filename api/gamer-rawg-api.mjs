@@ -18,6 +18,11 @@ const RESOURCES = {
     GAME: '/:id',
 }
 
+/**
+ * Creates the resource router.
+ * @param {Object} gamesService - Game service functions.
+ * @returns {Router} Configured router.
+ */
 export default function (gamesService) {
     const router = express.Router();
     router.use(express.json());
@@ -27,6 +32,12 @@ export default function (gamesService) {
     return router;
 
 
+    /**
+     * Sends games matching the request filters.
+     * @param {Request} req - Incoming request.
+     * @param {Response} res - Response to send.
+     * @returns {Promise<void>} Resolves after sending the response.
+     */
     async function fetchRawgGamesApi(req, res) {
         validateIfObjectFieldsAreValid(req.query, gamesPossibleFields)
         
@@ -42,10 +53,10 @@ export default function (gamesService) {
     }
 
     /**
-     * Starts a RAWG request for an individual game.
-     *
-     * @param {number} gameId - RAWG game ID.
-     * @returns {Promise<Object>} The fetch promise and response are not returned.
+     * Sends a game retrieved through the games service.
+     * @param {Request} req - Request containing params.id.
+     * @param {Response} res - Response to send.
+     * @returns {Promise<void>} Resolves after sending the response.
      */
     async function fetchGameById(req, res) {
         validateHeaderMethodParams(rawgGameObjectMethodInfo, req, HEADER_FIELDS.PARAM)

@@ -23,6 +23,12 @@ const RESOURCES = {
     LIST_GAME: '/:id/game/:game_id',
 }
 
+/**
+ * Creates the resource router.
+ * @param {Object} listServices - List service functions.
+ * @param {Object} usersServices - User service functions.
+ * @returns {Router} Configured router.
+ */
 export default function (listServices, usersServices) {
     const router = express.Router();
     router.use(express.json());
@@ -39,6 +45,12 @@ export default function (listServices, usersServices) {
     return router;
 
 
+    /**
+     * Sends the authenticated user lists.
+     * @param {Request} req - Incoming request.
+     * @param {Response} res - Response to send.
+     * @returns {Promise<void>} Resolves after sending the response.
+     */
     async function fetchUserLists(req, res) {
         const { id } = req.user
         const list = await listServices.getUsersList(id)
@@ -46,11 +58,10 @@ export default function (listServices, usersServices) {
     }
 
     /**
-     * Looks up a list and sends its details and games.
-     *
-     * @param {Request} req - Request containing params.id.
-     * @param {Response} res - Express response used to send the result.
-     * @returns {void} Does not return a value or a promise.
+     * Sends a list belonging to the authenticated user.
+     * @param {Request} req - Request containing user.id and params.id.
+     * @param {Response} res - Response to send.
+     * @returns {Promise<void>} Resolves after sending the response.
      */
     async function fetchUserListById(req, res) {
         validateHeaderMethodParams(listObjectMethodInfo, req, HEADER_FIELDS.PARAM);
@@ -62,11 +73,10 @@ export default function (listServices, usersServices) {
     }
 
     /**
-     * Creates a list for the authenticated user and sends a confirmation.
-     *
+     * Creates and sends a list for the authenticated user.
      * @param {Request} req - Request containing user.id, body.name and body.description.
-     * @param {Response} res - Express response used to send the result.
-     * @returns {void} Does not return a value or a promise.
+     * @param {Response} res - Response to send.
+     * @returns {Promise<void>} Resolves after sending the response.
      */
     async function createList(req, res) {
         validateHeaderMethodParams(listObjectMethodInfo, req, HEADER_FIELDS.BODY);
@@ -79,14 +89,12 @@ export default function (listServices, usersServices) {
     }
 
     /**
-     * Updates a list for the authenticated user and sends a confirmation.
-     *
-     * @param {Request} req - Request containing params.id, user.id, body.name and body.description.
-     * @param {Response} res - Express response used to send the result.
-     * @returns {void} Does not return a value or a promise.
+     * Updates and sends the authenticated user's list.
+     * @param {Request} req - Request containing user.id, params.id, body.name and body.description.
+     * @param {Response} res - Response to send.
+     * @returns {Promise<void>} Resolves after sending the response.
      */
     async function modifyList(req, res) {
-        console.log("put")
         validateHeaderMethodParams(listObjectMethodInfo, req, HEADER_FIELDS.PARAM);
         validateHeaderMethodParams(listObjectMethodInfo, req, HEADER_FIELDS.BODY);
 
@@ -100,10 +108,15 @@ export default function (listServices, usersServices) {
         return createResponseObject(res, updatedObj);
     }
 
+    /**
+     * Partual updates and sends the authenticated user's list.
+     * @param {Request} req - Request containing user.id, params.id, body params.
+     * @param {Response} res - Response to send.
+     * @returns {Promise<void>} Resolves after sending the response.
+    */
     async function patchList(req, res) {
-        console.log("patch")
         validateHeaderMethodParams(listObjectMethodInfo, req, HEADER_FIELDS.PARAM);
-        
+
         validateIfObjectFieldsAreValid(req.body, listPossibleFields);
 
         const { id } = req.params
@@ -115,11 +128,10 @@ export default function (listServices, usersServices) {
     }
 
     /**
-     * Deletes a list for the supplied owner and sends a confirmation.
-     *
-     * @param {Request} req - Request containing params.id and body.id as the owner ID.
-     * @param {Response} res - Express response used to send the result.
-     * @returns {void} Does not return a value or a promise.
+     * Deletes the authenticated user's list and sends confirmation.
+     * @param {Request} req - Request containing user.id and params.id.
+     * @param {Response} res - Response to send.
+     * @returns {Promise<void>} Resolves after sending the response.
      */
     async function deleteList(req, res) {
         validateHeaderMethodParams(listObjectMethodInfo, req, HEADER_FIELDS.PARAM);
@@ -131,6 +143,12 @@ export default function (listServices, usersServices) {
         return createResponseObject(res, "Lista removida com sucesso", HTTP_CODES.OK_NO_CONTENT);
     }
 
+    /**
+     * Adds a game to a list and sends the result.
+     * @param {Request} req - Incoming request.
+     * @param {Response} res - Response to send.
+     * @returns {Promise<void>} Resolves after sending the response.
+     */
     async function addGameToList(req, res) {
         validateHeaderMethodParams(listGameObjectMethodInfo, req, HEADER_FIELDS.PARAM);
 
@@ -141,6 +159,12 @@ export default function (listServices, usersServices) {
         return createResponseObject(res, newListWithGame);
     }
 
+    /**
+     * Removes a game from a list and sends confirmation.
+     * @param {Request} req - Incoming request.
+     * @param {Response} res - Response to send.
+     * @returns {Promise<void>} Resolves after sending the response.
+     */
     async function removeGameFromList(req, res) {
         validateHeaderMethodParams(listGameObjectMethodInfo, req, HEADER_FIELDS.PARAM);
 

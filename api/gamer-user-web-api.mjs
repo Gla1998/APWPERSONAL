@@ -17,6 +17,11 @@ const RESOURCES = {
     USER: '/:id',
 }
 
+/**
+ * Creates the resource router.
+ * @param {Object} usersServices - User service functions.
+ * @returns {Router} Configured router.
+ */
 export default function (usersServices) {
     const router = express.Router();
     router.use(express.json());
@@ -45,10 +50,9 @@ export default function (usersServices) {
     }
 
     /**
-     * Replaces a user using the route ID and submitted username.
-     *
-     * @param {Request} req - Request containing params.id and body.username.
-     * @param {Response} res - Express response used to send the result.
+     * Updates a user's username and token.
+     * @param {Request} req - Request containing params.id, body.username and body.token.
+     * @param {Response} res - Response to send.
      * @returns {Promise<void>} Resolves after sending the response.
      */
     async function modifyUser(req, res) {
@@ -65,6 +69,12 @@ export default function (usersServices) {
         return createResponseObject(res, user);
     }
 
+    /**
+     * Updates supplied user fields and sends the result.
+     * @param {Request} req - Incoming request.
+     * @param {Response} res - Response to send.
+     * @returns {Promise<void>} Resolves after sending the response.
+     */
     async function patchUser(req, res) {
 
         validateHeaderMethodParams(userObjectMethodInfo, req, HEADER_FIELDS.PARAM);

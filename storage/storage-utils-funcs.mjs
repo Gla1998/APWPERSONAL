@@ -1,11 +1,10 @@
 import { readFile, writeFile } from 'node:fs/promises';
 
 /**
- * Serializes data as JSON and writes it to a file.
- *
- * @param {string} filename - Path to the destination file.
- * @param {Object[]} data - JSON-serializable value to write.
- * @returns {Promise<void>} Resolves when the write completes; rejects on serialization or file errors.
+ * Writes a value as JSON to a file.
+ * @param {string} filename - Destination path.
+ * @param {*} data - JSON-serializable value.
+ * @returns {Promise<void>} Resolves after writing.
  */
 export async function writeJSONInFile(filename, data) {
     return writeFile(`${filename}`, JSON.stringify(data))
@@ -13,9 +12,8 @@ export async function writeJSONInFile(filename, data) {
 
 /**
  * Reads and parses a JSON file.
- *
- * @param {string} filename - Path to the JSON file.
- * @returns {Promise<Object[]>} Parsed JSON value, or an empty array for an empty file; rejects on read or parse errors.
+ * @param {string} filename - File path.
+ * @returns {Promise<*>} Parsed value, or an empty array for an empty file.
  */
 export async function readJSONFromFile(filename) {
     return readFile(filename, "utf-8").then(data =>

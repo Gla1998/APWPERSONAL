@@ -5,10 +5,9 @@ const usersStorageFileName = "user.json";
 let users = [];
 
 /**
- * Appends a user to user.json with a generated ID.
- *
- * @param {Object} userObj - User fields to store, including userName and token.
- * @returns {Promise<void>} Resolves when the users file has been written.
+ * Adds a user to memory with a generated ID.
+ * @param {Object} userObj - User fields.
+ * @returns {Promise<Object>} Created user.
  */
 export async function addUserToMem(userObj) {
     const newUser = { id: users.length + 1, ...userObj }
@@ -40,11 +39,10 @@ export async function getUserIdByToken(token) {
 }
 
 /**
- * Replaces the stored user matching the supplied ID.
- *
- * @param {number} userId - ID of the user to replace.
- * @param {Object} userObj - Complete replacement user object.
- * @returns {Promise<void>} Resolves when the users file has been written.
+ * Merges fields into a stored user.
+ * @param {number} userId - User ID.
+ * @param {Object} userObj - Fields to update.
+ * @returns {Promise<Object|undefined>} Updated user, or undefined.
  */
 export async function updateUserInMem(userId, userObj) {
     const updatedUsers = users.map(user => user.id == userId ? { ...user, ...userObj } : user);
@@ -53,10 +51,9 @@ export async function updateUserInMem(userId, userObj) {
 }
 
 /**
- * Removes the user matching the supplied ID from user.json.
- *
- * @param {number} userId - ID of the user to remove.
- * @returns {Promise<void>} Resolves when the users file has been written.
+ * Removes a user from memory.
+ * @param {number} userId - User ID.
+ * @returns {Promise<void>} Resolves after removal.
  */
 export async function deleteUserInMem(userId) {
     const updatedUsers = users.filter(user => user.id != userId);
@@ -75,15 +72,19 @@ export async function validatesTokenFromUser(token) {
     return getUserIdByToken(token)
 }
 
+/**
+ * Looks up a user by ID.
+ * @param {number} userId - User ID.
+ * @returns {Promise<Object|undefined>} Matching user, or undefined.
+ */
 export async function validatesUserID(userId) {
     return getUserById(userId)
 }
 
 
 /**
- * Reads all lists from lists.json.
- *
- * @returns {Promise<Object[]>} Stored lists, or an empty array for an empty file.
+ * Loads user.json into memory.
+ * @returns {Promise<Object[]>} Loaded users.
  */
 export async function loadUsersFromFileSystem() {
     const loadedUsers = await readJSONFromFile(usersStorageFileName) ?? []
@@ -91,6 +92,10 @@ export async function loadUsersFromFileSystem() {
     return Promise.resolve(users)
 }
 
+/**
+ * Writes in-memory users to user.json.
+ * @returns {Promise<void>} Resolves after completion.
+ */
 export async function saveUsersToFileSystem() {
     await writeJSONInFile(usersStorageFileName, users)
 }

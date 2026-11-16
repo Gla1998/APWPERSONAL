@@ -2,6 +2,13 @@ import errors from "../errors/errors.mjs";
 import Errors from "../errors/errors.mjs";
 import { validateNumber, validateText } from "../utils/utils.mjs";
 
+/**
+ * Creates the resource service functions.
+ * @param {Object} listData - List data module.
+ * @param {Object} userData - User data module.
+ * @param {Object} rawgGamesData - Game data module.
+ * @returns {Object} Service functions.
+ */
 export default function (listData, userData, rawgGamesData) {
     return {
         createUserList: withValidUser(createUserList),
@@ -15,12 +22,11 @@ export default function (listData, userData, rawgGamesData) {
     }
 
     /**
-     * Creates a list owned by the supplied user.
-     *
-     * @param {number} userId - ID of the list owner.
-     * @param {string} listName - Name of the new list.
-     * @param {string} listDescription - Description of the new list.
-     * @returns {Promise<void>} Resolves when the list has been persisted.
+     * Validates and creates a user's list in memory.
+     * @param {number} userId - Owner ID.
+     * @param {string} listName - List name.
+     * @param {string} listDescription - List description.
+     * @returns {Promise<Object>} Created list.
      */
     async function createUserList(userId, listName, listDescription) {
         validateText(listName, "name");
@@ -30,13 +36,12 @@ export default function (listData, userData, rawgGamesData) {
     }
 
     /**
-     * Updates the name and description of a list belonging to the supplied user.
-     *
-     * @param {number} userId - ID of the list owner.
-     * @param {number} listId - ID of the list to update.
-     * @param {string} listName - Replacement list name.
-     * @param {string} listDescription - Replacement list description.
-     * @returns {Promise<void>} Resolves when the lists file has been written.
+     * Updates a list's name and description; rejects if absent.
+     * @param {number} userId - Owner ID.
+     * @param {number} listId - List ID.
+     * @param {string} listName - New name.
+     * @param {string} listDescription - New description.
+     * @returns {Promise<Object>} Updated list.
      */
     async function updateUserList(userId, listId, listName, listDescription) {
         validateNumber(listId, "listId");
@@ -49,6 +54,14 @@ export default function (listData, userData, rawgGamesData) {
         return Promise.resolve(list);
     }
 
+    /**
+     * Updates supplied list fields; rejects if absent.
+     * @param {number} userId - User ID.
+     * @param {number} listId - List ID.
+     * @param {string} listName - List name.
+     * @param {string} listDescription - List description.
+     * @returns {Promise<Object>} Resulting game or list.
+     */
     async function partialUpdateUserList(userId, listId, listName, listDescription) {
         validateNumber(listId, "listId");
         console.log("patch service")
@@ -68,11 +81,10 @@ export default function (listData, userData, rawgGamesData) {
     }
 
     /**
-     * Removes a list belonging to the supplied user.
-     *
-     * @param {number} userId - ID of the list owner.
-     * @param {number} listId - ID of the list to remove.
-     * @returns {Promise<void>} Resolves when the lists file has been written.
+     * Removes a user's list from memory.
+     * @param {number} userId - Owner ID.
+     * @param {number} listId - List ID.
+     * @returns {Promise<void>} Resolves after removal.
      */
     async function removeUserListById(userId, listId) {
         validateNumber(listId, "listId");
@@ -81,11 +93,10 @@ export default function (listData, userData, rawgGamesData) {
     }
 
     /**
-     * Retrieves a list by ID.
-     *
-     * @param {number} userId - ID of the user validated by the service wrapper.
-     * @param {number} listId - ID of the list to retrieve.
-     * @returns {Promise<Object|undefined>} Matching list, or undefined if absent.
+     * Finds a user's list; rejects if absent.
+     * @param {number} userId - Owner ID.
+     * @param {number} listId - List ID.
+     * @returns {Promise<Object>} Matching list.
      */
     async function getUserListById(userId, listId) {
         validateNumber(listId, "listId");
@@ -96,16 +107,19 @@ export default function (listData, userData, rawgGamesData) {
     }
 
     /**
-     * Retrieves the lists of a User.
-     *
-     * @param {number} userId - ID of the user
-     * @returns {Promise<Object|undefined>} Matching lists, or undefined if absent.
+     * Finds a user's lists; rejects if none exist.
+     * @param {number} userId - Owner ID.
+     * @returns {Promise<Object[]>} Matching lists.
      */
     async function getUsersList(userId) {
         return listData.fetchUserListsFromMem(userId);
     }
 
-    /** Validates the first argument before executing a list service action. */
+    /**
+     * Wraps an action with user validation.
+     * @param {Function} actionFunction - Action receiving a user ID first.
+     * @returns {Function} Async action that validates the user before running.
+     */
     function withValidUser(actionFunction) {
 
         return async function (userId, ...otherParams) {
@@ -115,6 +129,13 @@ export default function (listData, userData, rawgGamesData) {
     }
 
 
+    /**
+     * Retrieves a game and adds it to a user list.
+     * @param {number} userId - User ID.
+     * @param {number} listId - List ID.
+     * @param {number} gameId - Game ID.
+     * @returns {Promise<Object>} Resulting game or list.
+     */
     async function addGameToUserList(userId, listId, gameId) {
         validateNumber(userId, "userId");
         validateNumber(listId, "listId");
@@ -127,6 +148,13 @@ export default function (listData, userData, rawgGamesData) {
         return listData.addNewGameToUserList(userId, listId, gameData);
     }
 
+    /**
+     * Requests removal of a game from a user list.
+     * @param {number} userId - User ID.
+     * @param {number} listId - List ID.
+     * @param {number} gameId - Game ID.
+     * @returns {Promise<void>} Resolves after completion.
+     */
     async function removeGameFromUserList(userId, listId, gameId) {
         validateNumber(userId, "userId");
         validateNumber(listId, "listId");
@@ -136,7 +164,11 @@ export default function (listData, userData, rawgGamesData) {
     }
 
 
-    /** Checks both the format and existence of the supplied user ID. */
+    /**
+     * Checks a user ID and whether the user exists.
+     * @param {number} userId - User ID.
+     * @returns {Promise<void>} Resolves if the user exists.
+     */
     async function validateUser(userId) {
         validateNumber(userId, "userId");
         const user = await userData.validatesUserID(userId);

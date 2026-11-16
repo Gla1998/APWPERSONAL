@@ -1,5 +1,10 @@
 import { validateNumber, validateObj, validateText } from "../utils/utils.mjs"
 
+/**
+ * Creates the resource service functions.
+ * @param {Object} gameData - Game data module or game fields.
+ * @returns {Object} Service functions.
+ */
 export default function (gameData) {
     return {
         fetchGameById,
@@ -10,10 +15,9 @@ export default function (gameData) {
     }
 
     /**
-     * Retrieves a user by ID.
-     *
-     * @param {number} gameId - ID of the user to retrieve.
-     * @returns {Promise<Object|undefined>} Matching user, or undefined if absent.
+     * Finds a game in memory.
+     * @param {number} gameId - Game ID.
+     * @returns {Promise<Object|undefined>} Matching game, or undefined.
      */
     async function fetchGameById(gameId) {
         validateNumber(gameId, "gameId")
@@ -22,11 +26,9 @@ export default function (gameData) {
 
 
     /**
-     * Stores a new user with a generated ID.
-     *
-     * @param {string} userName - Name of the new user.
-     * @param {string} [token] - Nonblank authentication token, when supplied.
-     * @returns {Promise<void>} Resolves when the user has been persisted.
+     * Validates and stores a game in memory.
+     * @param {Object} gameObj - Game fields.
+     * @returns {Promise<Object>} Stored game.
      */
     async function saveGame(gameObj) {
         validateObj(gameObj, "gameObj");
@@ -35,15 +37,14 @@ export default function (gameData) {
     }
 
     /**
-    * Starts a RAWG games request using the supplied query fragments.
-   *
-   * @param {string} [search=""] - Search query fragment appended to the URL.
-   * @param {string} [genres=""] - Genre query fragment appended to the URL.
-   * @param {string} [platforms=""] - Platform query fragment appended to the URL.
-    * @param {number} [page=1] - Page number to request.
-    * @param {number} [pageSize=30] - Number of games per page.
-    * @returns {Promise<Object[]>} The fetch promise and response are not returned.
-    */
+     * Validates filters and requests games from RAWG.
+     * @param {string} [search=""] - Search text.
+     * @param {string} [genres=""] - Genre filter.
+     * @param {string} [platforms=""] - Platform filter.
+     * @param {string} [page=""] - Page number.
+     * @param {string} [pageSize=""] - Games per page.
+     * @returns {Promise<Object[]>} Retrieved games.
+     */
     function fetchRawgGameWithFilters(search = "", genres = "", platforms = "", page = "", pageSize = "") {
         if (search) validateText(search, "search")
         if (genres) validateText(genres, "genres")
@@ -61,6 +62,11 @@ export default function (gameData) {
         return gameData.fetchRawgGameWithFilters(queryParams)
     }
 
+    /**
+     * Retrieves a game by ID.
+     * @param {number} gameId - Game ID.
+     * @returns {Promise<Object>} Resulting game or list.
+     */
     async function fetchRawgGameById(gameId) {
         validateNumber(gameId, "gameId");
 
@@ -70,10 +76,9 @@ export default function (gameData) {
     }
 
     /**
-     * Removes a user by ID.
-     *
-     * @param {number} userId - ID of the user to remove.
-     * @returns {Promise<void>} Resolves when the users file has been written.
+     * Removes a game from memory.
+     * @param {number} gameId - Game ID.
+     * @returns {Promise<void>} Resolves after removal.
      */
     async function deleteGame(gameId) {
         validateNumber(gameId, "gameId")

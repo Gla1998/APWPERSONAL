@@ -5,11 +5,10 @@ const listsStorageFileName = "lists.json";
 let lists = [];
 
 /**
- * Appends a list with a generated ID, owner and initially empty games array.
- *
- * @param {number} userId - ID of the list owner.
- * @param {Object} listObj - List fields to store, such as name and description.
- * @returns {Promise<void>} Resolves when lists.json has been written.
+ * Adds a list to memory with a generated ID.
+ * @param {number} userId - Owner ID.
+ * @param {Object} listObj - List fields.
+ * @returns {Promise<Object>} Created list.
  */
 async function addListToMem(userId, listObj) {
     const newListObj = { id: lists.length + 1, userId, games: [], ...listObj };
@@ -18,12 +17,11 @@ async function addListToMem(userId, listObj) {
 }
 
 /**
- * Merges fields into the list matching both the list ID and owner ID.
- *
- * @param {number} userId - ID of the list owner.
- * @param {number} listId - ID of the list to update.
- * @param {Object} listObj - Fields to merge into the stored list.
- * @returns {Promise<void>} Resolves after writing the lists, even if no list matched.
+ * Merges fields into a list matching the owner and list IDs.
+ * @param {number} userId - Owner ID.
+ * @param {number} listId - List ID.
+ * @param {Object} listObj - Fields to update.
+ * @returns {Promise<Object|undefined>} List with the supplied ID, or undefined.
  */
 async function updateListInMem(userId, listId, listObj) {
     const updatedLists = lists.map(list =>
@@ -36,11 +34,10 @@ async function updateListInMem(userId, listId, listObj) {
 }
 
 /**
- * Removes the list matching both the list ID and owner ID.
- *
- * @param {number} userId - ID of the list owner.
- * @param {number} listId - ID of the list to remove.
- * @returns {Promise<void>} Resolves after writing the lists, even if no list matched.
+ * Removes a list matching the owner and list IDs.
+ * @param {number} userId - Owner ID.
+ * @param {number} listId - List ID.
+ * @returns {Promise<void>} Resolves after removal.
  */
 async function deleteListInMem(userId, listId) {
     const updatedLists = lists.filter(list => !(list.userId == userId && list.id == listId));
@@ -50,10 +47,10 @@ async function deleteListInMem(userId, listId) {
 
 
 /**
- * Finds a stored list by ID.
- *
- * @param {number} listId - ID of the list to find.
- * @returns {Promise<Object|undefined>} Matching list, or undefined if absent.
+ * Finds a list belonging to a user.
+ * @param {number} userId - Owner ID.
+ * @param {number} listId - List ID.
+ * @returns {Promise<Object|undefined>} Matching list, or undefined.
  */
 async function fetchListByIdFromMem(userId, listId) {
     const foundList = lists.find(list => list.userId == userId && list.id == listId);
@@ -61,10 +58,9 @@ async function fetchListByIdFromMem(userId, listId) {
 }
 
 /**
- * Finds a stored list by ID.
- *
- * @param {number} listId - ID of the list to find.
- * @returns {Promise<Object|undefined>} Matching list, or undefined if absent.
+ * Finds a user's lists; rejects if none exist.
+ * @param {number} userId - Owner ID.
+ * @returns {Promise<Object[]>} Matching lists.
  */
 async function fetchUserListsFromMem(userId) {
     const foundUserLists = lists.filter(list => list.userId == userId);
@@ -74,6 +70,13 @@ async function fetchUserListsFromMem(userId) {
 }
 
 
+/**
+ * Appends a game to a stored list.
+ * @param {number} userId - User ID.
+ * @param {number} listId - List ID.
+ * @param {Object} gameData - Game data module or game fields.
+ * @returns {Promise<Object>} Resulting game or list.
+ */
 async function addNewGameToUserList(userId, listId, gameData) {
     const userList = await fetchListByIdFromMem(userId, listId)
     userList.games.push(gameData);
@@ -92,6 +95,10 @@ async function loadListsFromFileSystem() {
     return Promise.resolve(lists)
 }
 
+/**
+ * Writes in-memory lists to lists.json.
+ * @returns {Promise<void>} Resolves after completion.
+ */
 async function saveListsToFileSystem() {
     await writeJSONInFile(listsStorageFileName, lists)
 }

@@ -17,12 +17,10 @@ const applicationProblems = {
 };
 
 /**
- * Logs request headers and passes control to the next middleware.
- *
- * @param req - Incoming request whose headers are logged.
- * @param res - Express response object (unused).
- * @param next - Callback that continues request processing.
- * @returns {void} Calls next without returning a value.
+ * Logs request headers, query, params and body.
+ * @param {Request} req - Incoming request.
+ * @param {Response} res - Response (unused).
+ * @param {Function} next - Continues request processing.
  */
 export function loggerMiddleware(req, res, next) {
     console.log(req.headers);
@@ -33,12 +31,9 @@ export function loggerMiddleware(req, res, next) {
 }
 
 /**
- * Checks the Bearer token and attaches the matching user ID to req.user.
- *
- * @param req - Request with an Authorization header; receives user.id on success.
- * @param res - Response whose status is set for an invalid scheme or unknown token.
- * @param next - Called after successful authentication.
- * @returns {Promise<void>} Continues on success; throws an application error on authentication failure.
+ * Creates middleware that checks a Bearer token and sets req.user.id.
+ * @param {Object} usersService - User service used to validate tokens.
+ * @returns {Function} Async authentication middleware.
  */
 export function createAuthenticationMiddleWareFunc(usersService) {
     return async function (req, res, next) {
@@ -66,12 +61,12 @@ export function createAuthenticationMiddleWareFunc(usersService) {
 
 
 /**
- * Converts known application errors to RFC 9457 Problem Details.
- * @param {Object|Error} err - Error forwarded by Express.
- * @param {Request} req - Request identifying the problem occurrence.
- * @param {Response} res - Response used to send the problem.
- * @param {Function} next - Forwards unknown errors or errors after headers were sent.
- * @returns {*} The response, or the result of forwarding the original error.
+ * Sends known application errors and forwards other errors.
+ * @param {Object|Error} err - Application error.
+ * @param {Request} req - Incoming request.
+ * @param {Response} res - Response to send.
+ * @param {Function} next - Forwards unhandled errors.
+ * @returns {*} Result of sending or forwarding the error.
  */
 export function errorMiddleware(err, req, res, next) {
     const problem = applicationProblems[err?.code];

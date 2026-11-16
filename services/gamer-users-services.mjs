@@ -1,6 +1,11 @@
 import errors from "../errors/errors.mjs";
 import { validateText } from "../utils/utils.mjs"
 
+/**
+ * Creates the resource service functions.
+ * @param {Object} userData - User data module.
+ * @returns {Object} Service functions.
+ */
 export default function (userData) {
     return {
         fetchUser,
@@ -14,10 +19,9 @@ export default function (userData) {
     }
 
     /**
-     * Retrieves a user by ID.
-     *
-     * @param {number} userId - ID of the user to retrieve.
-     * @returns {Promise<Object|undefined>} Matching user, or undefined if absent.
+     * Finds a user; rejects if absent.
+     * @param {number} userId - User ID.
+     * @returns {Promise<Object>} Matching user.
      */
     async function fetchUser(userId) {
         validateNumber(userId, "userId");
@@ -31,11 +35,10 @@ export default function (userData) {
     }
 
     /**
-     * Retrieves the full user associated with a token, rather than just their ID.
-    *
-    * @param {string} token - Token to look up.
-    * @returns {Promise<Object|undefined>} Matching user, or undefined if absent.
-    */
+     * Finds the full user associated with a token; rejects if absent.
+     * @param {string} token - User token.
+     * @returns {Promise<Object>} Matching user.
+     */
     async function fetchUserIdByToken(token) {
         validateText(token, "token");
         const user = await userData.getUserIdByToken(token)
@@ -48,11 +51,10 @@ export default function (userData) {
 
 
     /**
-     * Stores a new user with a generated ID.
-     *
-     * @param {string} userName - Name of the new user.
-     * @param {string} [token] - Nonblank authentication token, when supplied.
-     * @returns {Promise<void>} Resolves when the user has been persisted.
+     * Validates and adds a user to memory.
+     * @param {string} userName - Username.
+     * @param {string} token - User token.
+     * @returns {Promise<Object>} Created user.
      */
     async function saveUser(userName, token) {
         validateText(userName, "username");
@@ -63,12 +65,11 @@ export default function (userData) {
     }
 
     /**
-     * Replaces a user with the supplied object.
-     *
-     * @param {number} userId - ID of the user to replace.
-     * @param {string} username - Nonblank username.
-     * @param {string} [token] - Nonblank authentication token, when supplied.
-     * @returns {Promise<void>} Resolves when the users file has been written.
+     * Updates a user's username and token.
+     * @param {number} userId - User ID.
+     * @param {string} username - New username.
+     * @param {string} token - New token.
+     * @returns {Promise<Object|undefined>} Updated user, or undefined.
      */
     async function updateUser(userId, username, token) {
         validateText(username, "username");
@@ -98,19 +99,17 @@ export default function (userData) {
     }
 
     /**
-     * Removes a user by ID.
-     *
-     * @param {number} userId - ID of the user to remove.
-     * @returns {Promise<void>} Resolves when the users file has been written.
+     * Removes a user from memory.
+     * @param {number} userId - User ID.
+     * @returns {Promise<void>} Resolves after removal.
      */
     async function deleteUser(userId) {
         return userData.deleteUserInMem(userId)
     }
 
     /**
-     * Retrieves all stored users.
-     *
-     * @returns {Promise<Object[]>} Stored users, or an empty array for an empty file.
+     * Requests users from the data module's file reader.
+     * @returns {Promise<Object[]>} Users returned by the file reader.
      */
     async function readUsers() {
         return userData.readUsersFromFileSystem();

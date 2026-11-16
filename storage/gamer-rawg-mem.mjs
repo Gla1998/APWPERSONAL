@@ -1,41 +1,42 @@
 import { readJSONFromFile, writeJSONInFile } from "./storage-utils-funcs.mjs";
 
 const rawgStorageFileName = "games.json";
-export const API_BASE_PATH = "https://api.rawg.io/api"
 
 const defaultPage = 1
 const defaultPageSize = 30
 
 const API_KEY = process.env.API_KEY;
+const API_BASE_PATH = process.env.API_BASE_PATH; 
 
 let games = {};
 
 /**
- * Appends a user to user.json with a generated ID.
- *
- * @param {Object} gameObj - User fields to store, including userName and token.
- * @returns {Promise<void>} Resolves when the users file has been written.
+ * Stores or replaces a game in memory.
+ * @param {Object} gameObj - Game fields, including its RAWG ID.
+ * @returns {Promise<Object>} Stored game.
  */
 export async function addGameToMem(gameObj) {
     const newGame = { id: games.length + 1, ...gameObj }
     games[newGame.id] = newGame;
-    // const gamesClone = [...games, { id: newGame }]
-    // games = [...gamesClone]
     return Promise.resolve(newGame)
 }
 
 
 /**
- * Finds a stored user by ID.
- *
- * @param {number} userId - ID of the user to find.
- * @returns {Promise<Object|undefined>} Matching user, or undefined if absent.
+ * Finds a game in memory.
+ * @param {number} gameId - Game ID.
+ * @returns {Promise<Object|undefined>} Matching game, or undefined.
  */
 export async function getGameById(gameId) {
     const gameFound = games[gameId]
     return Promise.resolve(gameFound)
 }
 
+/**
+ * Retrieves and stores games matching query parameters.
+ * @param {string[]} [queryParams] - RAWG query fragments.
+ * @returns {Promise<Object[]>} Retrieved games.
+ */
 export function fetchRawgGameWithFilters(queryParams = []) {
     let query = "";
     if (queryParams.length > 0) {
@@ -43,15 +44,21 @@ export function fetchRawgGameWithFilters(queryParams = []) {
     }
     return fetchRawgGames(`${API_BASE_PATH}/games?key=${API_KEY}${query}`);
 }
+/**
+ * Retrieves a game by ID.
+ * @param {number} gameId - Game ID.
+ * @returns {Promise<Object>} Resulting game or list.
+ */
 export function fetchRawgGameById(gameId) {
     return fetchRawgGames(`${API_BASE_PATH}/games/${gameId}?key=${API_KEY}`)
 }
 
+/**
+ * Fetches RAWG data and stores mapped games.
+ * @param {string} fullPath - Complete RAWG URL.
+ * @returns {Promise<Object|Object[]>} Stored game or games.
+ */
 function fetchRawgGames(fullPath) {
-
-    console.log(fullPath);
-
-    console.log("Fetch Request started ")
     return fetch(fullPath)
         .then(resp => resp.json())
         .then(games => {
@@ -69,6 +76,11 @@ function fetchRawgGames(fullPath) {
 
 
 
+/**
+ * Selects the game fields used by the application.
+ * @param {Object} gamesResult - RAWG game data.
+ * @returns {Object} Mapped game.
+ */
 function mapGamesResultsToList(gamesResult) {
     return {
         id: gamesResult.id,
@@ -84,22 +96,19 @@ function mapGamesResultsToList(gamesResult) {
 
 
 /**
- * Removes the user matching the supplied ID from user.json.
- *
- * @param {number} gameId - ID of the game to remove.
- * @returns {Promise<void>} Resolves when the users file has been written.
+ * Removes a game from memory.
+ * @param {number} gameId - Game ID.
+ * @returns {Promise<void>} Resolves after removal.
  */
 export async function deleteGameFromMem(gameId) {
-    const updatedGames = games.filter(game => game.id != gameId);
-    games = [...updatedGames]
+    delete games[gameId];
     return Promise.resolve()
 }
 
 
 /**
- * Reads all lists from lists.json.
- *
- * @returns {Promise<Object[]>} Stored lists, or an empty array for an empty file.
+ * Loads games.json into memory.
+ * @returns {Promise<Object|Object[]>} Loaded games, or an empty array for an empty file.
  */
 export async function loadGamesFromFileSystem() {
     const loadedGames = await readJSONFromFile(rawgStorageFileName) ?? []
@@ -107,6 +116,10 @@ export async function loadGamesFromFileSystem() {
     return Promise.resolve(games)
 }
 
+/**
+ * Writes in-memory games to games.json.
+ * @returns {Promise<void>} Resolves after completion.
+ */
 export async function saveGamesToFileSystem() {
     await writeJSONInFile(rawgStorageFileName, games)
 }
