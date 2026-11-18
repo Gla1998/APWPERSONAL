@@ -1,10 +1,11 @@
 import { STATUS_CODES } from 'node:http';
-import errors, { ERROR_CODES, isAppError } from './errors.mjs';
+import errors, { ERROR_CODES, isAppError } from '../errors/errors.mjs';
 
 export const PROBLEM_JSON = 'application/problem+json';
 
 const PROBLEM_TYPE_PREFIX = 'urn:gamer:problem:';
 
+// Table: application error code -> HTTP status, problem type slug, title (and extra headers).
 const PROBLEMS = {
   [ERROR_CODES.INVALID_PARAMETER]: {
     status: 400,
@@ -56,6 +57,7 @@ const PROBLEMS = {
 
 const INTERNAL = PROBLEMS[ERROR_CODES.INTERNAL];
 
+// Builds the { status, headers, problem } of one table entry; `problem` is the RFC 9457 body.
 function toHttpError(definition, detail, extensions = {}) {
   return {
     status: definition.status,
@@ -70,7 +72,17 @@ function toHttpError(definition, detail, extensions = {}) {
   };
 }
 
-
+/**
+ * Turns ANY thrown value into an HTTP error description.
+ *
+ * - AppError: uses its table entry (the message becomes `detail`, `param` is added).
+ * - body-parser error: 400 on the "body" parameter.
+ * - exposed 4xx error: keeps that status ("client-error").
+ * - anything else: generic 500; the real message is never exposed.
+ *
+ * @example  mapToHttpError(errors.INVALID_PARAM('page', 'page must be greater than 0'))
+ *           output: { status: 400, headers: {}, problem: { type: 'urn:gamer:problem:invalid-parameter', ..., param: 'page' } }
+ */
 export default function mapToHttpError(error) {
   if (isAppError(error)) {
     const definition = PROBLEMS[error.code] ?? INTERNAL;
@@ -92,6 +104,7 @@ export default function mapToHttpError(error) {
   return toHttpError(INTERNAL);
 }
 
+// Writes the error as application/problem+json (adding `instance`, the request URL); 5xx errors are also logged.
 export function sendProblem(req, res, error) {
   const { status, headers, problem } = mapToHttpError(error);
   if (status >= 500) console.error(error);
@@ -102,10 +115,12 @@ export function sendProblem(req, res, error) {
     .json({ ...problem, instance: req.originalUrl });
 }
 
+// Answers 404 problem+json when no route matched.
 export function notFoundHandler(req, res) {
   sendProblem(req, res, errors.NOT_FOUND('Route'));
 }
 
+// Turns any error passed to next(err) into a problem+json response; if the response already started, Express' default handler takes over.
 export function errorHandler(err, req, res, next) {
   if (res.headersSent) return next(err);
   sendProblem(req, res, err);
