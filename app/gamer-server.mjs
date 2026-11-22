@@ -13,7 +13,7 @@ import rawgApiRoutes from '../api/gamer-rawg-api.mjs'
 
 const app = express();
 
-const SAVE_INTERVAL_MILIS = 1 * 60 * 1000;
+const SAVE_INTERVAL_MILIS = 5 * 60 * 1000;
 
 app.use(loggerMiddleware)
 
@@ -33,6 +33,7 @@ app.use(RESOURCES.LISTS, listsApiRoutes(listServices, usersServices))
 app.use(RESOURCES.USERS, usersApiRoutes(usersServices))
 app.use(RESOURCES.GAMES, rawgApiRoutes(gamesServices))
 
+// The error middleware must be the last one on the list
 app.use(errorMiddleware);
 
 app.listen(port, async (err) => {

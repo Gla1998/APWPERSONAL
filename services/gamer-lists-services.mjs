@@ -1,4 +1,3 @@
-import errors from "../errors/errors.mjs";
 import Errors from "../errors/errors.mjs";
 import { validateNumber, validateText } from "../utils/utils.mjs";
 
@@ -50,7 +49,7 @@ export default function (listData, userData, rawgGamesData) {
 
         const list = await listData.updateListInMem(userId, listId, { name: listName, description: listDescription });
 
-        if (!list) throw errors.ITEM_NOT_FOUND_CODE("List not found", "id");
+        if (!list) throw Errors.ITEM_NOT_FOUND_CODE("List not found", "id");
         return Promise.resolve(list);
     }
 
@@ -74,7 +73,7 @@ export default function (listData, userData, rawgGamesData) {
             listValuesObj.description = listDescription;
         }
         const list = await listData.updateListInMem(userId, listId, listValuesObj)
-        if (!list) throw errors.ITEM_NOT_FOUND_CODE("List not found", "id");
+        if (!list) throw Errors.ITEM_NOT_FOUND_CODE("List not found", "id");
         return Promise.resolve(list);
     }
 

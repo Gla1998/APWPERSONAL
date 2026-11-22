@@ -48,12 +48,12 @@ export default function (gameData) {
      * @param {string} [pageSize=""] - Games per page.
      * @returns {Promise<Object[]>} Retrieved games.
      */
-    function fetchRawgGameWithFilters(search = "", genres = "", platforms = "", page = "", pageSize = "") {
+    function fetchRawgGameWithFilters(search, genres, platforms, page, pageSize) {
         if (search) validateText(search, "search")
         if (genres) validateText(genres, "genres")
         if (platforms) validateText(platforms, "platforms")
-        if (page) validateText(page, "page")
-        if (pageSize) validateText(pageSize, "pageSize")
+        if (page) validateNumber(Number(page), "page")
+        if (pageSize) validateNumber(Number(pageSize), "pageSize")
 
         let queryParams = [];
         if (search) queryParams.push(`search=${search}`)
