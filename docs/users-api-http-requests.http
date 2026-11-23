@@ -1,0 +1,42 @@
+@baseUrl = http://localhost:3000
+@userId = 02eef992-44ba-4a04-ae2b-af354b6dcaee
+
+
+### Create User
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+    "username": "manual-test-user"
+}
+
+### GET User
+GET {{baseUrl}}/users/{{userId}}
+Authorization: Bearer 59dbd1fc-5480-4b98-a4fe-920442d52282
+
+### PATCH with a valid partial update
+PATCH  {{baseUrl}}/users/{{userId}}
+Content-Type: application/json
+Authorization: Bearer 59dbd1fc-5480-4b98-a4fe-920442d52282
+
+{
+    "username": "Oreo"
+}
+
+### PUT with a full record update
+PUT  {{baseUrl}}/users/{{userId}}
+Content-Type: application/json
+Authorization: Bearer e900528a-a569-4fb0-9e14-c87d12893d91
+
+{
+    "username": "Oreo",
+    "token": "fa54b1b1-31a1-4fa6-91f9-45d63df4c812"
+}
+
+### GET User after update
+GET {{baseUrl}}/users/{{userId}}
+Authorization: Bearer 59dbd1fc-5480-4b98-a4fe-920442d52282
+
+### Delete User
+DELETE {{baseUrl}}/users/{{userId}}
+Authorization: Bearer 59dbd1fc-5480-4b98-a4fe-920442d52282

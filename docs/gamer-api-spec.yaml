@@ -1,0 +1,438 @@
+openapi: 3.0.3
+info:
+  title: GAMER - Games API, My Entertainment Registry
+  version: 1.0.0
+  description: |
+    REST API for browsing the RAWG catalogue and managing personal game lists.
+    Part 1 stores users, tokens and lists in memory; data is lost when the server restarts.
+    RAWG API keys are server-side configuration and must never be returned to clients.
+    All error responses use RFC 9457 Problem Details (`application/problem+json`).
+    Design choices not prescribed by the assignment (response envelopes, error codes,
+    list identifiers, and status codes) are documented here as the proposed API contract.
+servers:
+  - url: http://localhost:8080/api
+    description: Local development server
+
+tags:
+  - name: Games
+    description: Public RAWG game catalogue
+  - name: Users
+    description: User registration and token issuance
+  - name: Lists
+    description: Authenticated personal game lists
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: UUID
+      description: "Token returned by POST /users, sent as Authorization Bearer UUID."
+  parameters:
+    GameId:
+      name: gameId
+      in: path
+      required: true
+      description: RAWG game identifier.
+      schema: { type: integer, minimum: 1 }
+    ListId:
+      name: listId
+      in: path
+      required: true
+      description: Identifier of a list belonging to the authenticated user.
+      schema: { type: string, format: uuid }
+  schemas:
+    Problem:
+      type: object
+      description: RFC 9457 Problem Details. Additional extension members are permitted.
+      required: [type, title, status]
+      properties:
+        type:
+          type: string
+          format: uri-reference
+          description: URI identifying the problem type; `about:blank` for generic HTTP problems.
+          example: about:blank
+        title:
+          type: string
+          example: Bad Request
+        status:
+          type: integer
+          minimum: 400
+          maximum: 599
+          example: 400
+        detail:
+          type: string
+          example: The supplied parameter is invalid.
+        instance:
+          type: string
+          format: uri-reference
+          example: /api/games
+      additionalProperties: true
+    GameSummary:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer, minimum: 1, description: RAWG identifier, example: 3498 }
+        name: { type: string, example: Grand Theft Auto V }
+        releaseDate:
+          type: string
+          format: date
+          nullable: true
+          example: '2013-09-17'
+        backgroundImage:
+          type: string
+          format: uri
+          nullable: true
+          example: https://media.rawg.io/media/games/example.jpg
+    GameDetail:
+      allOf:
+        - $ref: '#/components/schemas/GameSummary'
+        - type: object
+          properties:
+            description: { type: string, nullable: true, description: Game description when available. }
+            platforms:
+              type: array
+              items: { type: string }
+              example: [PC, PlayStation 5]
+            genres:
+              type: array
+              items: { type: string }
+              example: [Action, Adventure]
+            developers:
+              type: array
+              items: { type: string }
+            publishers:
+              type: array
+              items: { type: string }
+            rating:
+              type: number
+              format: float
+              nullable: true
+              minimum: 0
+              maximum: 5
+            website:
+              type: string
+              format: uri
+              nullable: true
+    PaginatedGames:
+      type: object
+      required: [count, results]
+      properties:
+        count: { type: integer, minimum: 0, description: Total matching games reported by RAWG. }
+        next: { type: string, format: uri, nullable: true, description: Next GAMER API page URL, if available. }
+        previous: { type: string, format: uri, nullable: true, description: Previous GAMER API page URL, if available. }
+        results:
+          type: array
+          items: { $ref: '#/components/schemas/GameSummary' }
+    UserCreate:
+      type: object
+      required: [username]
+      additionalProperties: false
+      properties:
+        username: { type: string, minLength: 1, example: player1 }
+    TokenResponse:
+      type: object
+      required: [token]
+      properties:
+        token:
+          type: string
+          format: uuid
+          description: UUID generated using Node.js crypto.randomUUID().
+          example: 550e8400-e29b-41d4-a716-446655440000
+    GameList:
+      type: object
+      required: [id, name, description]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, example: Favorites }
+        description: { type: string, example: Games I want to replay }
+    SelectedGame:
+      type: object
+      required: [gameId, gameName]
+      properties:
+        gameId: { type: integer, minimum: 1, description: RAWG identifier. }
+        gameName: { type: string }
+        releaseDate: { type: string, format: date, nullable: true }
+        backgroundImage: { type: string, format: uri, nullable: true }
+    GameListDetail:
+      allOf:
+        - $ref: '#/components/schemas/GameList'
+        - type: object
+          required: [games]
+          properties:
+            games:
+              type: array
+              maxItems: 10
+              description: At most 10 games, with unique gameId values.
+              items: { $ref: '#/components/schemas/SelectedGame' }
+    ListInput:
+      type: object
+      required: [name, description]
+      additionalProperties: false
+      properties:
+        name: { type: string, minLength: 1, example: Favorites }
+        description: { type: string, example: Games I want to replay }
+    GameAddInput:
+      type: object
+      required: [gameId]
+      additionalProperties: false
+      properties:
+        gameId: { type: integer, minimum: 1, description: RAWG identifier, example: 3498 }
+  responses:
+    BadRequest:
+      description: Invalid request syntax, parameter, or body.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          example: { type: 'about:blank', title: Bad Request, status: 400, detail: Invalid request data. }
+    Unauthorized:
+      description: Missing, malformed, or invalid bearer token.
+      headers:
+        WWW-Authenticate:
+          description: Bearer authentication challenge.
+          schema: { type: string, example: Bearer }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          example: { type: 'about:blank', title: Unauthorized, status: 401, detail: A valid bearer token is required. }
+    NotFound:
+      description: Requested resource does not exist or is not accessible to this user.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          example: { type: 'about:blank', title: Not Found, status: 404, detail: Resource not found. }
+    Conflict:
+      description: Conflict with existing state, such as a duplicate game or a full list.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          example: { type: 'about:blank', title: Conflict, status: 409, detail: The game is already in the list. }
+    UpstreamFailure:
+      description: RAWG service unavailable, rate-limited, or returned an unusable response.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          example: { type: 'about:blank', title: Bad Gateway, status: 502, detail: Could not retrieve game data from RAWG. }
+    InternalError:
+      description: Unexpected server failure.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          example: { type: 'about:blank', title: Internal Server Error, status: 500, detail: Unexpected server error. }
+
+paths:
+  /games:
+    get:
+      tags: [Games]
+      operationId: listGames
+      summary: List and filter games from RAWG
+      description: Public catalogue endpoint. Filtering is applied where supported by RAWG.
+      parameters:
+        - name: page
+          in: query
+          description: Page number, starting at 1.
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: pageSize
+          in: query
+          description: Requested games per page; forwarded as RAWG `page_size`.
+          schema: { type: integer, minimum: 1, maximum: 40, default: 20 }
+        - name: search
+          in: query
+          schema: { type: string, minLength: 1 }
+        - name: genre
+          in: query
+          description: RAWG genre identifier or slug; mapped to RAWG `genres`.
+          schema: { type: string }
+        - name: platform
+          in: query
+          description: RAWG platform identifier; mapped to RAWG `platforms`.
+          schema: { type: integer, minimum: 1 }
+        - name: dates
+          in: query
+          description: Inclusive release-date range as `YYYY-MM-DD,YYYY-MM-DD`.
+          schema: { type: string, pattern: '^\d{4}-\d{2}-\d{2},\d{4}-\d{2}-\d{2}$' }
+          example: '2020-01-01,2021-12-31'
+      responses:
+        '200':
+          description: Paginated catalogue results.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginatedGames' }
+              example:
+                count: 1
+                next: null
+                previous: null
+                results:
+                  - { id: 3498, name: Grand Theft Auto V, releaseDate: '2013-09-17', backgroundImage: null }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '502': { $ref: '#/components/responses/UpstreamFailure' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /games/{gameId}:
+    get:
+      tags: [Games]
+      operationId: getGame
+      summary: Get RAWG game details
+      parameters:
+        - $ref: '#/components/parameters/GameId'
+      responses:
+        '200':
+          description: Game details; optional RAWG fields may be null or empty.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GameDetail' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '502': { $ref: '#/components/responses/UpstreamFailure' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /users:
+    post:
+      tags: [Users]
+      operationId: createUser
+      summary: Create user and issue a UUID bearer token
+      description: User and token are kept in memory for Part 1.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UserCreate' }
+            example: { username: player1 }
+      responses:
+        '201':
+          description: User created and token issued.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /lists:
+    get:
+      tags: [Lists]
+      operationId: listMyLists
+      summary: List the authenticated user's lists
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: The user's lists (possibly empty).
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/GameList' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '500': { $ref: '#/components/responses/InternalError' }
+    post:
+      tags: [Lists]
+      operationId: createList
+      summary: Create a personal game list
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ListInput' }
+            example: { name: Favorites, description: Games I want to replay }
+      responses:
+        '201':
+          description: List created.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GameList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /lists/{listId}:
+    parameters:
+      - $ref: '#/components/parameters/ListId'
+    get:
+      tags: [Lists]
+      operationId: getMyList
+      summary: Get a personal list and its games
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: List and selected games.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GameListDetail' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+    put:
+      tags: [Lists]
+      operationId: updateMyList
+      summary: Replace a list's name and description
+      description: Does not modify the list's games.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ListInput' }
+      responses:
+        '200':
+          description: Updated list.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GameList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+    delete:
+      tags: [Lists]
+      operationId: deleteMyList
+      summary: Delete a personal game list
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { description: List deleted; no response body. }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /lists/{listId}/games:
+    post:
+      tags: [Lists]
+      operationId: addGameToMyList
+      summary: Add a RAWG game to a personal list
+      description: |
+        Validate the game against RAWG and store at least its RAWG identifier and name.
+        The list must contain fewer than 10 games, and the game must not already be present.
+        Use 409 Conflict for duplicate or full-list violations.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ListId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GameAddInput' }
+            example: { gameId: 3498 }
+      responses:
+        '201':
+          description: Game added to list.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SelectedGame' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '502': { $ref: '#/components/responses/UpstreamFailure' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /lists/{listId}/games/{gameId}:
+    delete:
+      tags: [Lists]
+      operationId: removeGameFromMyList
+      summary: Remove a game from a personal list
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ListId'
+        - $ref: '#/components/parameters/GameId'
+      responses:
+        '204': { description: Game removed; no response body. }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }

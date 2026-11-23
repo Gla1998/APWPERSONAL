@@ -1,0 +1,66 @@
+@baseUrl = http://localhost:3000
+# After creating a user, set this to their ID from user.json.
+@gameId = 20
+@listId = 136172d9-9bf9-4964-aef3-c528fdbd47ac
+
+### Lists
+GET {{baseUrl}}/lists
+Authorization: Bearer 8c984977-bcf2-47e4-a5b0-bddf4f576a35
+
+### GET List
+GET {{baseUrl}}/lists/{{listId}}
+Authorization: Bearer 8c984977-bcf2-47e4-a5b0-bddf4f576a35
+
+### POST list
+POST {{baseUrl}}/lists/
+Authorization: Bearer 8c984977-bcf2-47e4-a5b0-bddf4f576a35
+Content-Type: application/json
+
+{
+    "name": "meh",
+    "description": "bah"
+
+}
+
+### PUT full Update to the List
+PUT {{baseUrl}}/lists/{{listId}}
+Authorization: Bearer 8c984977-bcf2-47e4-a5b0-bddf4f576a35
+Content-Type: application/json
+
+{
+    "name": "list2",
+    "description": "list-description-updated"
+}
+
+### PATCH partial update to the list
+PATCH {{baseUrl}}/lists/{{listId}}
+Authorization: Bearer 8c984977-bcf2-47e4-a5b0-bddf4f576a35
+Content-Type: application/json
+
+{
+    "name": "list-updated"
+}
+
+### GET List after update
+GET {{baseUrl}}/lists/{{listId}}
+Authorization: Bearer 8c984977-bcf2-47e4-a5b0-bddf4f576a35
+
+### Delete List
+DELETE {{baseUrl}}/lists/{{listId}}
+Authorization: Bearer 8c984977-bcf2-47e4-a5b0-bddf4f576a35
+
+
+
+### GET List after update
+GET {{baseUrl}}/lists/
+Authorization: Bearer 8c984977-bcf2-47e4-a5b0-bddf4f576a35
+
+
+
+### Add game to List
+PUT {{baseUrl}}/lists/{{listId}}/game/{{gameId}}
+Authorization: Bearer 8c984977-bcf2-47e4-a5b0-bddf4f576a35
+
+### Remove game to List
+DELETE  {{baseUrl}}/lists/{{listId}}/game/{{gameId}}
+Authorization: Bearer 8c984977-bcf2-47e4-a5b0-bddf4f576a35
