@@ -1,19 +1,19 @@
 @baseUrl = http://localhost:3000
 # After creating a user, set this to their ID from user.json.
-@gameId = 1001
-@listId = 2
+@gameId = 20
+@listId = 136172d9-9bf9-4964-aef3-c528fdbd47ac
 
 ### Lists
 GET {{baseUrl}}/lists
-Authorization: Bearer fa54b1b1-31a1-4fa6-91f9-45d63df4c81a
+Authorization: Bearer 8c984977-bcf2-47e4-a5b0-bddf4f576a35
 
 ### GET List
 GET {{baseUrl}}/lists/{{listId}}
-Authorization: Bearer fa54b1b1-31a1-4fa6-91f9-45d63df4c81a
+Authorization: Bearer 8c984977-bcf2-47e4-a5b0-bddf4f576a35
 
 ### POST list
 POST {{baseUrl}}/lists/
-Authorization: Bearer fa54b1b1-31a1-4fa6-91f9-45d63df4c81a
+Authorization: Bearer 8c984977-bcf2-47e4-a5b0-bddf4f576a35
 Content-Type: application/json
 
 {
@@ -24,7 +24,7 @@ Content-Type: application/json
 
 ### PUT full Update to the List
 PUT {{baseUrl}}/lists/{{listId}}
-Authorization: Bearer fa54b1b1-31a1-4fa6-91f9-45d63df4c81a
+Authorization: Bearer 8c984977-bcf2-47e4-a5b0-bddf4f576a35
 Content-Type: application/json
 
 {
@@ -34,7 +34,7 @@ Content-Type: application/json
 
 ### PATCH partial update to the list
 PATCH {{baseUrl}}/lists/{{listId}}
-Authorization: Bearer fa54b1b1-31a1-4fa6-91f9-45d63df4c81a
+Authorization: Bearer 8c984977-bcf2-47e4-a5b0-bddf4f576a35
 Content-Type: application/json
 
 {
@@ -43,24 +43,24 @@ Content-Type: application/json
 
 ### GET List after update
 GET {{baseUrl}}/lists/{{listId}}
-Authorization: Bearer fa54b1b1-31a1-4fa6-91f9-45d63df4c81a
+Authorization: Bearer 8c984977-bcf2-47e4-a5b0-bddf4f576a35
 
 ### Delete List
 DELETE {{baseUrl}}/lists/{{listId}}
-Authorization: Bearer fa54b1b1-31a1-4fa6-91f9-45d63df4c81a
+Authorization: Bearer 8c984977-bcf2-47e4-a5b0-bddf4f576a35
 
 
 
 ### GET List after update
 GET {{baseUrl}}/lists/
-Authorization: Bearer e900528a-a569-4fb0-9e14-c87d12893d91
+Authorization: Bearer 8c984977-bcf2-47e4-a5b0-bddf4f576a35
 
 
 
 ### Add game to List
 PUT {{baseUrl}}/lists/{{listId}}/game/{{gameId}}
-Authorization: Bearer fa54b1b1-31a1-4fa6-91f9-45d63df4c81a
+Authorization: Bearer 8c984977-bcf2-47e4-a5b0-bddf4f576a35
 
 ### Remove game to List
 DELETE  {{baseUrl}}/lists/{{listId}}/game/{{gameId}}
-Authorization: Bearer fa54b1b1-31a1-4fa6-91f9-45d63df4c81a
+Authorization: Bearer 8c984977-bcf2-47e4-a5b0-bddf4f576a35

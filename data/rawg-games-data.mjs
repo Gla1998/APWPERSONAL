@@ -55,6 +55,7 @@ export function fetchRawgGameById(gameId) {
  * @returns {Promise<Object|Object[]>} Stored game or games.
  */
 function fetchRawgGames(fullPath) {
+    console.log(fullPath);
     return fetch(fullPath)
         .then(resp => {
             if (resp.status != 200) throw errors.RAWG_API_ERROR("Error connection to Rawg API")

@@ -1,6 +1,5 @@
 @baseUrl = http://localhost:3000
-@userId = 4
-@token = fa54b1b1-31a1-4fa6-91f9-45d63df4c812
+@userId = 02eef992-44ba-4a04-ae2b-af354b6dcaee
 
 
 ### Create User
@@ -13,12 +12,12 @@ Content-Type: application/json
 
 ### GET User
 GET {{baseUrl}}/users/{{userId}}
-Authorization: Bearer 21fda6b2-af93-422f-bcb8-e580326e20fe
+Authorization: Bearer 59dbd1fc-5480-4b98-a4fe-920442d52282
 
 ### PATCH with a valid partial update
 PATCH  {{baseUrl}}/users/{{userId}}
 Content-Type: application/json
-Authorization: Bearer 21fda6b2-af93-422f-bcb8-e580326e20fe
+Authorization: Bearer 59dbd1fc-5480-4b98-a4fe-920442d52282
 
 {
     "username": "Oreo"
@@ -36,8 +35,8 @@ Authorization: Bearer e900528a-a569-4fb0-9e14-c87d12893d91
 
 ### GET User after update
 GET {{baseUrl}}/users/{{userId}}
-Authorization: Bearer e900528a-a569-4fb0-9e14-c87d12893d91
+Authorization: Bearer 59dbd1fc-5480-4b98-a4fe-920442d52282
 
 ### Delete User
 DELETE {{baseUrl}}/users/{{userId}}
-Authorization: Bearer e900528a-a569-4fb0-9e14-c87d12893d91
+Authorization: Bearer 59dbd1fc-5480-4b98-a4fe-920442d52282
