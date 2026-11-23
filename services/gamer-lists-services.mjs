@@ -50,7 +50,7 @@ export default function (listData, userData, rawgGamesData) {
         const list = await listData.updateListInMem(userId, listId, { name: listName, description: listDescription });
 
         if (!list) throw Errors.ITEM_NOT_FOUND_CODE("List not found", "id");
-        return Promise.resolve(list);
+        return list;
     }
 
     /**
@@ -74,7 +74,7 @@ export default function (listData, userData, rawgGamesData) {
         }
         const list = await listData.updateListInMem(userId, listId, listValuesObj)
         if (!list) throw Errors.ITEM_NOT_FOUND_CODE("List not found", "id");
-        return Promise.resolve(list);
+        return list;
     }
 
     /**
@@ -100,7 +100,7 @@ export default function (listData, userData, rawgGamesData) {
 
         const list = await listData.fetchListByIdFromMem(userId, listId)
         if (list == undefined) throw Errors.ITEM_NOT_FOUND_CODE("Not Found", "Lista")
-        return Promise.resolve(list)
+        return list
     }
 
     /**
@@ -111,7 +111,7 @@ export default function (listData, userData, rawgGamesData) {
     async function getUsersList(userId) {
         const lists = await listData.fetchUserListsFromMem(userId);
         if (lists == undefined) throw Errors.ITEM_NOT_FOUND_CODE("Not Found", "Lista")
-        return Promise.resolve(lists)
+        return lists
     }
 
     /**

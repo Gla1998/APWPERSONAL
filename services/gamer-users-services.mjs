@@ -30,7 +30,7 @@ export default function (userData) {
             throw errors.ITEM_NOT_FOUND_CODE(`User ${userId} does not exist.`,
                 "User")
         }
-        return Promise.resolve(user);
+        return user;
     }
 
     /**
@@ -45,7 +45,7 @@ export default function (userData) {
             throw errors.ITEM_NOT_FOUND_CODE(`User does not exist.`,
                 "User")
         }
-        return Promise.resolve(user);
+        return user;
     }
 
 
