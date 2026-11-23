@@ -72,9 +72,9 @@ export default function (usersServices) {
 
         const authenticatedUserId = req.user.id
 
-        if (id != authenticatedUserId) throw errors.FORBIDDEN("The user is not authenticated to modify this list")
+        if (id !== authenticatedUserId) throw errors.FORBIDDEN("The user is not authenticated to modify this list")
 
-        const user = await usersServices.updateUser(Number(id), username, token);
+        const user = await usersServices.updateUser(id, username, token);
         return createResponseObject(res, user);
     }
 
@@ -95,9 +95,9 @@ export default function (usersServices) {
         const { username, token } = req.body
         const authenticatedUserId = req.user.id
 
-        if (id != authenticatedUserId) throw errors.FORBIDDEN("The user is not authenticated to modify this list")
+        if (id !== authenticatedUserId) throw errors.FORBIDDEN("The user is not authenticated to modify this list")
 
-        const user = await usersServices.partialUpdateUser(Number(id), username, token);
+        const user = await usersServices.partialUpdateUser(id, username, token);
         return createResponseObject(res, user);
     }
 
@@ -115,9 +115,9 @@ export default function (usersServices) {
 
         const authenticatedUserId = req.user.id
 
-        if (id != authenticatedUserId) throw errors.FORBIDDEN("The user is not authenticated to modify this list")
+        if (id !== authenticatedUserId) throw errors.FORBIDDEN("The user is not authenticated to modify this list")
 
-        await usersServices.deleteUser(Number(id));
+        await usersServices.deleteUser(id);
         return createResponseObject(res, {}, HTTP_CODES.OK_NO_CONTENT);
     }
     /**
@@ -133,9 +133,9 @@ export default function (usersServices) {
 
         const authenticatedUserId = req.user.id
 
-        if (id != authenticatedUserId) throw errors.FORBIDDEN("The user is not authenticated to modify this list")
+        if (id !== authenticatedUserId) throw errors.FORBIDDEN("The user is not authenticated to modify this list")
 
-        const user = await usersServices.fetchUser(Number(id));
+        const user = await usersServices.fetchUser(id);
         return createResponseObject(res, user);
     }
 }

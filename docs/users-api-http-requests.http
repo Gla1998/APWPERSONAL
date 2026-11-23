@@ -1,5 +1,5 @@
 @baseUrl = http://localhost:3000
-@userId = 2
+@userId = 4
 @token = fa54b1b1-31a1-4fa6-91f9-45d63df4c812
 
 
@@ -13,12 +13,12 @@ Content-Type: application/json
 
 ### GET User
 GET {{baseUrl}}/users/{{userId}}
-Authorization: Bearer fa54b1b1-31a1-4fa6-91f9-45d63df4c812
+Authorization: Bearer 21fda6b2-af93-422f-bcb8-e580326e20fe
 
 ### PATCH with a valid partial update
 PATCH  {{baseUrl}}/users/{{userId}}
 Content-Type: application/json
-Authorization: Bearer e900528a-a569-4fb0-9e14-c87d12893d91
+Authorization: Bearer 21fda6b2-af93-422f-bcb8-e580326e20fe
 
 {
     "username": "Oreo"

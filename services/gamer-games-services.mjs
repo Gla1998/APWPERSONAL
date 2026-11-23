@@ -73,10 +73,12 @@ export default function (gameData) {
     async function fetchRawgGameById(gameId) {
         validateNumber(gameId, "gameId");
 
-        const game = await gameData.getGameById(gameId);
-        if (game) return Promise.resolve(game)
+        const game = await gameData.getGameById(gameId); // Object | undefined
+        if (game) return game
+
         return gameData.fetchRawgGameById(gameId)
     }
+
 
     /**
      * Removes a game from memory.

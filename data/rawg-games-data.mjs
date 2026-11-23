@@ -14,9 +14,8 @@ let games = {};
  * @returns {Promise<Object>} Stored game.
  */
 export async function addGameToMem(gameObj) {
-    const newGame = { id: games.length + 1, ...gameObj }
-    games[newGame.id] = newGame;
-    return Promise.resolve(newGame)
+    games[gameObj.id] = gameObj;
+    return games[gameObj.id];
 }
 
 
@@ -26,8 +25,7 @@ export async function addGameToMem(gameObj) {
  * @returns {Promise<Object|undefined>} Matching game, or undefined.
  */
 export async function getGameById(gameId) {
-    const gameFound = games[gameId]
-    return Promise.resolve(gameFound)
+    return games[gameId]
 }
 
 /**
@@ -106,7 +104,7 @@ function mapGamesResultsToList(gamesResult) {
  */
 export async function deleteGameFromMem(gameId) {
     delete games[gameId];
-    return Promise.resolve()
+    return
 }
 
 
@@ -117,7 +115,7 @@ export async function deleteGameFromMem(gameId) {
 export async function loadGamesFromFileSystem() {
     const loadedGames = await readJSONFromFile(rawgStorageFileName) ?? []
     games = loadedGames
-    return Promise.resolve(games)
+    return games
 }
 
 /**

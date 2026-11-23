@@ -1,6 +1,6 @@
 import express from 'express';
 import { createAuthenticationMiddleWareFunc } from "../middleware/middlewares.mjs";
-import { createResponseObject, HEADER_FIELDS, HTTP_CODES, validateHeaderMethodParams, validateIfObjectFieldsAreValid } from "../utils/utils.mjs";
+import { createErrorObject, createResponseObject, HEADER_FIELDS, HTTP_CODES, validateHeaderMethodParams, validateIfObjectFieldsAreValid } from "../utils/utils.mjs";
 
 const listObjectMethodInfo = {
     GET: { params: ["id"], body: [] },
@@ -64,11 +64,11 @@ export default function (listServices, usersServices) {
      * @returns {Promise<void>} Resolves after sending the response.
      */
     async function fetchUserListById(req, res) {
-        validateHeaderMethodParams(listObjectMethodInfo, req, HEADER_FIELDS.PARAM);
+        validateHeaderMethodParams(listObjectMethodInfo, req, HEADER_FIELDS.PARAM)
 
         const { id } = req.params
 
-        const list = await listServices.getUserListById(Number(req.user.id), id)
+        const list = await listServices.getUserListById(req.user.id, id)
         return createResponseObject(res, list)
     }
 
@@ -84,7 +84,7 @@ export default function (listServices, usersServices) {
         const { name, description } = req.body
         const userId = req.user.id;
 
-        const newList = await listServices.createUserList(Number(userId), name, description)
+        const newList = await listServices.createUserList(userId, name, description)
         return createResponseObject(res, newList);
     }
 
@@ -104,7 +104,7 @@ export default function (listServices, usersServices) {
         const { name, description } = req.body
         const userId = req.user.id;
 
-        const updatedObj = await listServices.updateUserList(Number(userId), id, name, description)
+        const updatedObj = await listServices.updateUserList(userId, id, name, description)
         return createResponseObject(res, updatedObj);
     }
 
@@ -123,7 +123,7 @@ export default function (listServices, usersServices) {
         const { name, description } = req.body
         const userId = req.user.id;
 
-        const updatedObj = await listServices.patchUserList(Number(userId), id, name, description)
+        const updatedObj = await listServices.patchUserList(userId, id, name, description)
         return createResponseObject(res, updatedObj);
     }
 
@@ -139,7 +139,7 @@ export default function (listServices, usersServices) {
         const { id } = req.params
         const userId = req.user.id;
 
-        await listServices.removeUserListById(Number(userId), id)
+        await listServices.removeUserListById(userId, id)
         return createResponseObject(res, "Lista removida com sucesso", HTTP_CODES.OK_NO_CONTENT);
     }
 
@@ -155,7 +155,7 @@ export default function (listServices, usersServices) {
         const { id, game_id } = req.params
         const userId = req.user.id;
 
-        const newListWithGame = await listServices.addGameToUserList(Number(userId), id, Number(game_id))
+        const newListWithGame = await listServices.addGameToUserList(userId, id, Number(game_id))
         return createResponseObject(res, newListWithGame);
     }
 
@@ -171,7 +171,7 @@ export default function (listServices, usersServices) {
         const { id, game_id } = req.params
         const userId = req.user.id;
 
-        await listServices.removeGameFromUserList(Number(userId), id, Number(game_id))
+        await listServices.removeGameFromUserList(userId, id, Number(game_id))
         return createResponseObject(res, "Jogo removido com sucesso da lista", HTTP_CODES.OK_NO_CONTENT);
 
     }

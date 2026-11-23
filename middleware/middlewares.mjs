@@ -60,13 +60,13 @@ export function createAuthenticationMiddleWareFunc(usersService) {
         }
         console.log("Authenticated");
 
-        const userId = validationResult.id;
+        const { id } = validationResult;
+        const userId = typeof id === "number" ? String(id) : id;
 
         req.user = { id: userId };
 
         next();
     }
-
 }
 
 

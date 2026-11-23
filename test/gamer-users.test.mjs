@@ -6,7 +6,7 @@ describe('Users in memory', () => {
 
     beforeEach(async () => {
         // A fresh module gives each test its own empty collection, without file access.
-        data = await import(`../storage/gamer-users-mem.mjs?test=${++version}`);
+        data = await import(`../data/gamer-users-mem.mjs?test=${++version}`);
     });
 
     it('inserts users with different IDs and retrieves them', async () => {
@@ -41,7 +41,7 @@ describe('Users in memory', () => {
     });
 
     it('returns undefined for an unknown user or token', async () => {
-        assert.isUndefined(await data.getUserById(999));
+        assert.isUndefined(await data.getUserById('22222222-2222-4222-8222-222222222222'));
         assert.isUndefined(await data.getUserIdByToken('unknown'));
     });
 });

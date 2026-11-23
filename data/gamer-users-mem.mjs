@@ -10,21 +10,20 @@ let users = [];
  * @returns {Promise<Object>} Created user.
  */
 export async function addUserToMem(userObj) {
-    const newUser = { id: users.length + 1, ...userObj }
+    const newUser = { id: crypto.randomUUID(), ...userObj }
     const usersClone = [...users, newUser]
     users = [...usersClone]
-    return Promise.resolve(newUser)
+    return newUser
 }
 
 /**
  * Finds a stored user by ID.
  *
- * @param {number} userId - ID of the user to find.
+ * @param {string} userId - ID of the user to find.
  * @returns {Promise<Object|undefined>} Matching user, or undefined if absent.
  */
 export async function getUserById(userId) {
-    const userFound = users.find(user => user.id == userId)
-    return Promise.resolve(userFound)
+    return users.find(user => user.id == userId)
 }
 
 /**
@@ -34,31 +33,30 @@ export async function getUserById(userId) {
  * @returns {Promise<Object|undefined>} Matching user, or undefined if absent.
 */
 export async function getUserIdByToken(token) {
-    const userFound = users.find(user => user.token == token)
-    return Promise.resolve(userFound)
+    return users.find(user => user.token == token)
 }
 
 /**
  * Merges fields into a stored user.
- * @param {number} userId - User ID.
+ * @param {string} userId - User ID.
  * @param {Object} userObj - Fields to update.
  * @returns {Promise<Object|undefined>} Updated user, or undefined.
  */
 export async function updateUserInMem(userId, userObj) {
     const updatedUsers = users.map(user => user.id == userId ? { ...user, ...userObj } : user);
     users = [...updatedUsers]
-    return Promise.resolve(users.find(user => user.id == userId))
+    return users.find(user => user.id == userId)
 }
 
 /**
  * Removes a user from memory.
- * @param {number} userId - User ID.
+ * @param {string} userId - User ID.
  * @returns {Promise<void>} Resolves after removal.
  */
 export async function deleteUserInMem(userId) {
     const updatedUsers = users.filter(user => user.id != userId);
     users = [...updatedUsers]
-    return Promise.resolve()
+    return
 }
 
 
@@ -74,7 +72,7 @@ export async function validatesTokenFromUser(token) {
 
 /**
  * Looks up a user by ID.
- * @param {number} userId - User ID.
+ * @param {string} userId - User ID.
  * @returns {Promise<Object|undefined>} Matching user, or undefined.
  */
 export async function validatesUserID(userId) {
@@ -89,7 +87,7 @@ export async function validatesUserID(userId) {
 export async function loadUsersFromFileSystem() {
     const loadedUsers = await readJSONFromFile(usersStorageFileName) ?? []
     users = loadedUsers
-    return Promise.resolve(users)
+    return users
 }
 
 /**

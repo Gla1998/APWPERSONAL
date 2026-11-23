@@ -1,70 +1,84 @@
 import { assert } from 'chai';
 
 describe('Lists in memory', () => {
+    const ownerId = '11111111-1111-4111-8111-111111111111';
+    const otherOwnerId = '22222222-2222-4222-8222-222222222222';
     let data;
     let version = 0;
 
     beforeEach(async () => {
-        data = await import(`../storage/gamer-lists-mem.mjs?test=${++version}`);
+        data = await import(`../data/gamer-lists-mem.mjs?test=${++version}`);
     });
 
     it('inserts a list with an owner and empty games', async () => {
-        const list = await data.addListToMem(1, { name: 'Favorites', description: 'My games' });
+        const list = await data.addListToMem(ownerId, { name: 'Favorites', description: 'My games' });
 
         assert.deepEqual(list, {
-            id: list.id, userId: 1, games: [], name: 'Favorites', description: 'My games'
+            id: list.id, userId: ownerId, games: {}, name: 'Favorites', description: 'My games'
         });
-        assert.deepEqual(await data.fetchListByIdFromMem(1, list.id), list);
+        assert.deepEqual(await data.fetchListByIdFromMem(ownerId, list.id), list);
     });
 
     it('retrieves only the lists belonging to a user', async () => {
-        const first = await data.addListToMem(1, { name: 'Favorites' });
-        const second = await data.addListToMem(1, { name: 'Wishlist' });
-        await data.addListToMem(2, { name: 'Other user' });
+        const first = await data.addListToMem(ownerId, { name: 'Favorites' });
+        const second = await data.addListToMem(ownerId, { name: 'Wishlist' });
+        await data.addListToMem(otherOwnerId, { name: 'Other user' });
 
         assert.notEqual(first.id, second.id);
-        assert.deepEqual(await data.fetchUserListsFromMem(1), [first, second]);
-        assert.isUndefined(await data.fetchListByIdFromMem(2, first.id));
+        assert.deepEqual(await data.fetchUserListsFromMem(ownerId), [first, second]);
+        assert.isUndefined(await data.fetchListByIdFromMem(otherOwnerId, first.id));
     });
 
     it('updates a list while preserving other fields and lists', async () => {
-        const first = await data.addListToMem(1, { name: 'Favorites', description: 'My games' });
-        const second = await data.addListToMem(1, { name: 'Wishlist' });
+        const first = await data.addListToMem(ownerId, { name: 'Favorites', description: 'My games' });
+        const second = await data.addListToMem(ownerId, { name: 'Wishlist' });
 
-        const updated = await data.updateListInMem(1, first.id, { name: 'Finished' });
+        const updated = await data.updateListInMem(ownerId, first.id, { name: 'Finished' });
 
         assert.deepEqual(updated, { ...first, name: 'Finished' });
-        assert.deepEqual(await data.fetchListByIdFromMem(1, first.id), updated);
-        assert.deepEqual(await data.fetchListByIdFromMem(1, second.id), second);
+        assert.deepEqual(await data.fetchListByIdFromMem(ownerId, first.id), updated);
+        assert.deepEqual(await data.fetchListByIdFromMem(ownerId, second.id), second);
     });
 
     it('does not update or remove another user’s list', async () => {
-        const list = await data.addListToMem(1, { name: 'Favorites' });
+        const list = await data.addListToMem(ownerId, { name: 'Favorites' });
 
-        await data.updateListInMem(2, list.id, { name: 'Changed' });
-        await data.deleteListInMem(2, list.id);
+        await data.updateListInMem(otherOwnerId, list.id, { name: 'Changed' });
+        await data.deleteListInMem(otherOwnerId, list.id);
 
-        assert.deepEqual(await data.fetchListByIdFromMem(1, list.id), list);
+        assert.deepEqual(await data.fetchListByIdFromMem(ownerId, list.id), list);
     });
 
     it('adds a game only to the selected list', async () => {
-        const first = await data.addListToMem(1, { name: 'Favorites' });
-        const second = await data.addListToMem(1, { name: 'Wishlist' });
+        const first = await data.addListToMem(ownerId, { name: 'Favorites' });
+        const second = await data.addListToMem(ownerId, { name: 'Wishlist' });
         const game = { id: 3498, name: 'Grand Theft Auto V' };
 
-        await data.addNewGameToUserList(1, first.id, game);
+        await data.addNewGameToUserList(ownerId, first.id, game);
 
-        assert.deepEqual((await data.fetchListByIdFromMem(1, first.id)).games, [game]);
-        assert.deepEqual((await data.fetchListByIdFromMem(1, second.id)).games, []);
+        assert.deepEqual((await data.fetchListByIdFromMem(ownerId, first.id)).games, { [game.id]: game });
+        assert.deepEqual((await data.fetchListByIdFromMem(ownerId, second.id)).games, {});
+    });
+
+    it('removes a game by ID while preserving other games', async () => {
+        const list = await data.addListToMem(ownerId, { name: 'Favorites' });
+        const first = { id: 3498, name: 'Grand Theft Auto V' };
+        const second = { id: 4200, name: 'Portal 2' };
+        await data.addNewGameToUserList(ownerId, list.id, first);
+        await data.addNewGameToUserList(ownerId, list.id, second);
+
+        await data.removeNewGameToUserList(ownerId, list.id, first.id);
+
+        assert.deepEqual((await data.fetchListByIdFromMem(ownerId, list.id)).games, { [second.id]: second });
     });
 
     it('removes only the selected list', async () => {
-        const first = await data.addListToMem(1, { name: 'Favorites' });
-        const second = await data.addListToMem(1, { name: 'Wishlist' });
+        const first = await data.addListToMem(ownerId, { name: 'Favorites' });
+        const second = await data.addListToMem(ownerId, { name: 'Wishlist' });
 
-        await data.deleteListInMem(1, first.id);
+        await data.deleteListInMem(ownerId, first.id);
 
-        assert.isUndefined(await data.fetchListByIdFromMem(1, first.id));
-        assert.deepEqual(await data.fetchUserListsFromMem(1), [second]);
+        assert.isUndefined(await data.fetchListByIdFromMem(ownerId, first.id));
+        assert.deepEqual(await data.fetchUserListsFromMem(ownerId), [second]);
     });
 });

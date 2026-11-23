@@ -1,5 +1,5 @@
 import errors from "../errors/errors.mjs";
-import { validateNumber, validateText } from "../utils/utils.mjs"
+import { validateText } from "../utils/utils.mjs"
 
 /**
  * Creates the resource service functions.
@@ -19,11 +19,11 @@ export default function (userData) {
 
     /**
      * Finds a user; rejects if absent.
-     * @param {number} userId - User ID.
+     * @param {string} userId - User ID.
      * @returns {Promise<Object>} Matching user.
      */
     async function fetchUser(userId) {
-        validateNumber(userId, "userId");
+        validateText(userId, "userId");
 
         const user = await userData.getUserById(userId)
         if (!user) {
@@ -65,13 +65,13 @@ export default function (userData) {
 
     /**
      * Updates a user's username and token.
-     * @param {number} userId - User ID.
+     * @param {string} userId - User ID.
      * @param {string} username - New username.
      * @param {string} token - New token.
      * @returns {Promise<Object|undefined>} Updated user, or undefined.
     */
     async function updateUser(userId, username, token) {
-        validateNumber(userId, "userId");
+        validateText(userId, "userId");
         validateText(username, "username");
         validateText(token, "token");
         const userObj = { username, token };
@@ -80,13 +80,13 @@ export default function (userData) {
 
     /**
      * Updates only supplied username and token fields after validating them.
-     * @param {number} userId - ID of the user to update.
+     * @param {string} userId - ID of the user to update.
      * @param {string} [username] - Nonblank replacement username.
      * @param {string} [token] - Nonblank replacement token.
      * @returns {Promise<Object|undefined>} Updated user, or undefined if absent.
      */
     async function partialUpdateUser(userId, username, token) {
-        validateNumber(userId, "userId");
+        validateText(userId, "userId");
         
         const user = await userData.getUserById(userId)
         if (!user) {
@@ -103,7 +103,6 @@ export default function (userData) {
             validateText(token, "token");
             userValuesObj.token = token;
         }
-        validateNumber(userId, "userId");
 
 
         return userData.updateUserInMem(userId, userValuesObj)
@@ -111,11 +110,11 @@ export default function (userData) {
 
     /**
      * Removes a user from memory.
-     * @param {number} userId - User ID.
+     * @param {string} userId - User ID.
      * @returns {Promise<void>} Resolves after removal.
      */
     async function deleteUser(userId) {
-        validateNumber(userId, "userId");
+        validateText(userId, "userId");
 
         const user = await userData.getUserById(userId)
         if (!user) {

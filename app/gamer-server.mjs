@@ -1,9 +1,9 @@
 import express from 'express';
 
 import { errorMiddleware, loggerMiddleware } from '../middleware/middlewares.mjs';
-import * as usersData from '../storage/gamer-users-mem.mjs';
-import * as listsData from '../storage/gamer-lists-mem.mjs';
-import * as gamesData from '../storage/gamer-rawg-mem.mjs';
+import * as usersData from '../data/gamer-users-mem.mjs';
+import * as listsData from '../data/gamer-lists-mem.mjs';
+import * as gamesData from '../data/rawg-games-data.mjs';
 import usersService from '../services/gamer-users-services.mjs'
 import listsService from '../services/gamer-lists-services.mjs'
 import rawgGamesService from '../services/gamer-games-services.mjs'
@@ -13,7 +13,7 @@ import rawgApiRoutes from '../api/gamer-rawg-api.mjs'
 
 const app = express();
 
-const SAVE_INTERVAL_MILIS = 5 * 60 * 1000;
+const SAVE_INTERVAL_MILIS = 1 * 60 * 1000;
 
 app.use(loggerMiddleware)
 

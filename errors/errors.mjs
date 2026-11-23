@@ -6,9 +6,6 @@ export const ERROR_CODES = {
     RAWG_API_ERROR_CODE: 5,
 };
 
-/***
- * Template a segurir
- */
 export default {
     INVALID_PARAMETER: (name, description) => ({
         code: ERROR_CODES.INVALID_PARAMETER_CODE,

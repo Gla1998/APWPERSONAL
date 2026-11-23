@@ -97,6 +97,7 @@ export default function (listData, userData, rawgGamesData) {
      */
     async function getUserListById(userId, listId) {
         validateText(listId, "listId");
+
         const list = await listData.fetchListByIdFromMem(userId, listId)
         if (list == undefined) throw Errors.ITEM_NOT_FOUND_CODE("Not Found", "Lista")
         return Promise.resolve(list)
@@ -135,7 +136,7 @@ export default function (listData, userData, rawgGamesData) {
      * @returns {Promise<Object>} Resulting game or list.
      */
     async function addGameToUserList(userId, listId, gameId) {
-        validateNumber(userId, "userId");
+        validateText(userId, "userId");
         validateText(listId, "listId");
         validateNumber(gameId, "gameId");
 
@@ -154,7 +155,7 @@ export default function (listData, userData, rawgGamesData) {
      * @returns {Promise<void>} Resolves after completion.
      */
     async function removeGameFromUserList(userId, listId, gameId) {
-        validateNumber(userId, "userId");
+        validateText(userId, "userId");
         validateText(listId, "listId");
         validateNumber(gameId, "gameId");
 
@@ -168,7 +169,7 @@ export default function (listData, userData, rawgGamesData) {
      * @returns {Promise<void>} Resolves if the user exists.
      */
     async function validateUser(userId) {
-        validateNumber(userId, "userId");
+        validateText(userId, "userId");
         const user = await userData.validatesUserID(userId);
         if (!user) {
             throw Errors.ITEM_NOT_FOUND_CODE(`User '${userId}' does not exist.`, "User");

@@ -3,10 +3,10 @@ import { assert } from 'chai';
 import createUsersRouter from '../../api/gamer-user-web-api.mjs';
 import { routerRequest } from './router-request.mjs';
 
-const user = { id: 7, username: 'Alice' };
+const user = { id: '11111111-1111-4111-8111-111111111111', username: 'Alice' };
 
 test('POST /users parses JSON and registers a user without authentication', async (t) => {
-    const saveUser = t.mock.fn(async (username, token) => ({ id: 7, username, token }));
+    const saveUser = t.mock.fn(async (username, token) => ({ id: user.id, username, token }));
     const api = routerRequest('/users', createUsersRouter({ saveUser }));
 
     const { body } = await api.post('/users').send({ username: 'Alice' }).expect(200);
@@ -17,16 +17,16 @@ test('POST /users parses JSON and registers a user without authentication', asyn
 });
 
 for (const [verb, payload, method, args] of [
-    ['get', undefined, 'fetchUser', [7]],
-    ['put', { username: 'Alice', token: 'new-token' }, 'updateUser', [7, 'Alice', 'new-token']],
-    ['patch', { username: 'Alice' }, 'partialUpdateUser', [7, 'Alice', undefined]],
-    ['delete', undefined, 'deleteUser', [7]],
+    ['get', undefined, 'fetchUser', [user.id]],
+    ['put', { username: 'Alice', token: 'new-token' }, 'updateUser', [user.id, 'Alice', 'new-token']],
+    ['patch', { username: 'Alice' }, 'partialUpdateUser', [user.id, 'Alice', undefined]],
+    ['delete', undefined, 'deleteUser', [user.id]],
 ]) {
     test(`${verb.toUpperCase()} /users/:id authenticates and calls ${method}`, async (t) => {
         const fetchUserIdByToken = t.mock.fn(async () => user);
         const action = t.mock.fn(async () => user);
         const api = routerRequest('/users', createUsersRouter({ fetchUserIdByToken, [method]: action }));
-        const req = api[verb]('/users/7').set('Authorization', 'Bearer user-token');
+        const req = api[verb](`/users/${user.id}`).set('Authorization', 'Bearer user-token');
         if (payload) req.send(payload);
 
         const response = await req.expect(verb === 'delete' ? 204 : 200);
@@ -45,10 +45,10 @@ test('GET /users/:id rejects an authenticated request for another user', async (
         fetchUser,
     }));
 
-    const { body } = await api.get('/users/8').set('Authorization', 'Bearer user-token')
+    const { body } = await api.get('/users/22222222-2222-4222-8222-222222222222').set('Authorization', 'Bearer user-token')
         .expect(403).expect('Content-Type', /application\/problem\+json/);
 
-    assert.include(body, { status: 403, title: 'Forbidden', instance: '/users/8' });
+    assert.include(body, { status: 403, title: 'Forbidden', instance: '/users/22222222-2222-4222-8222-222222222222' });
     assert.strictEqual(fetchUser.mock.callCount(), 0);
 });
 

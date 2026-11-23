@@ -5,7 +5,7 @@ describe('Games in memory', () => {
     let version = 0;
 
     beforeEach(async () => {
-        data = await import(`../storage/gamer-rawg-mem.mjs?test=${++version}`);
+        data = await import(`../data/rawg-games-data.mjs?test=${++version}`);
     });
 
     it('inserts and retrieves games using their RAWG IDs', async () => {

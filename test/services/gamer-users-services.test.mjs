@@ -2,15 +2,16 @@ import { test } from 'node:test';
 import { assert } from 'chai';
 import createUsersService from '../../services/gamer-users-services.mjs';
 
-const user = { id: 1, username: 'Alice', token: 'alice-token' };
+const userId = '11111111-1111-4111-8111-111111111111';
+const user = { id: userId, username: 'Alice', token: 'alice-token' };
 
 for (const [action, args, method, dataArgs, result] of [
-    ['fetchUser', [1], 'getUserById', [1], user],
+    ['fetchUser', [userId], 'getUserById', [userId], user],
     ['fetchUserIdByToken', ['alice-token'], 'getUserIdByToken', ['alice-token'], user],
     ['saveUser', ['Alice', 'alice-token'], 'addUserToMem', [{ username: 'Alice', token: 'alice-token' }], user],
-    ['updateUser', [1, 'Alicia', 'new-token'], 'updateUserInMem', [1, { username: 'Alicia', token: 'new-token' }], { id: 1, username: 'Alicia', token: 'new-token' }],
-    ['partialUpdateUser', [1, 'Alicia'], 'updateUserInMem', [1, { username: 'Alicia' }], { ...user, username: 'Alicia' }],
-    ['deleteUser', [1], 'deleteUserInMem', [1], undefined],
+    ['updateUser', [userId, 'Alicia', 'new-token'], 'updateUserInMem', [userId, { username: 'Alicia', token: 'new-token' }], { id: userId, username: 'Alicia', token: 'new-token' }],
+    ['partialUpdateUser', [userId, 'Alicia'], 'updateUserInMem', [userId, { username: 'Alicia' }], { ...user, username: 'Alicia' }],
+    ['deleteUser', [userId], 'deleteUserInMem', [userId], undefined],
     ['readUsers', [], 'readUsersFromFileSystem', [], [user]],
 ]) {
     test(`Users service ${action} calls the data module and returns its result`, async (t) => {
@@ -28,7 +29,7 @@ for (const [action, args, method, dataArgs, result] of [
 test('Users service reports a missing user by ID', async () => {
     const service = createUsersService({ getUserById: async () => undefined });
 
-    const error = await service.fetchUser(42).catch((error) => error);
+    const error = await service.fetchUser(userId).catch((error) => error);
 
     assert.include(error, { code: 2, message: 'User not found' });
 });
