@@ -1,5 +1,5 @@
-import { createErrorObject, HTTP_CODES } from "../utils/utils.mjs";
-import dataErrors, { ERROR_CODES } from "../errors/errors.mjs";
+import { createErrorObject, HTTP_CODES } from "../web/utils/utils.mjs";
+import dataErrors, { ERROR_CODES } from "../web/errors/errors.mjs";
 
 const applicationProblems = {
     [ERROR_CODES.INVALID_PARAMETER_CODE]: {
@@ -43,6 +43,18 @@ export function loggerMiddleware(req, res, next) {
  * @param {Object} usersService - User service used to validate tokens.
  * @returns {Function} Async authentication middleware.
  */
+export function simualteAuthenticationMiddleware() {
+    return async function (req, res, next) {
+        req.headers.authorization = "Bearer 8c984977-bcf2-47e4-a5b0-bddf4f576a35";
+
+        next();
+    }
+}
+/**
+ * Creates middleware that checks a Bearer token and sets req.user.id.
+ * @param {Object} usersService - User service used to validate tokens.
+ * @returns {Function} Async authentication middleware.
+ */
 export function createAuthenticationMiddleWareFunc(usersService) {
     return async function (req, res, next) {
 
@@ -60,10 +72,10 @@ export function createAuthenticationMiddleWareFunc(usersService) {
         }
         console.log("Authenticated");
 
-        const { id } = validationResult;
+        const { id, username } = validationResult;
         const userId = typeof id === "number" ? String(id) : id;
 
-        req.user = { id: userId };
+        req.user = { id: userId, username };
 
         next();
     }

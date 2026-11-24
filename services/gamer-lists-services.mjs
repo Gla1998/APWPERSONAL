@@ -1,5 +1,5 @@
-import Errors from "../errors/errors.mjs";
-import { validateNumber, validateText } from "../utils/utils.mjs";
+import Errors from "../web/errors/errors.mjs";
+import { validateNumber, validateText } from "../web/utils/utils.mjs";
 
 /**
  * Creates the resource service functions.

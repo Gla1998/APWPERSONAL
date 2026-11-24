@@ -1,4 +1,4 @@
-import { validateNumber, validateObj, validateText } from "../utils/utils.mjs"
+import { validateNumber, validateObj, validateText } from "../web/utils/utils.mjs"
 
 const defaultPage = 1
 const defaultPageSize = 30

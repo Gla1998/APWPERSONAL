@@ -1,6 +1,6 @@
 import express from 'express';
-import { createAuthenticationMiddleWareFunc } from "../middleware/middlewares.mjs";
-import { createErrorObject, createResponseObject, HEADER_FIELDS, HTTP_CODES, validateHeaderMethodParams, validateIfObjectFieldsAreValid } from "../utils/utils.mjs";
+import { createAuthenticationMiddleWareFunc } from "../../middleware/middlewares.mjs";
+import { createResponseObject, HEADER_FIELDS, HTTP_CODES, validateHeaderMethodParams, validateIfObjectFieldsAreValid } from "../utils/utils.mjs";
 
 const listObjectMethodInfo = {
     GET: { params: ["id"], body: [] },

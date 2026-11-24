@@ -1,6 +1,6 @@
 import express from "express"
-import { createResponseObject, HEADER_FIELDS, HTTP_CODES, validateHeaderMethodParams, validateIfAllFieldsArePresent, validateIfObjectFieldsAreValid } from "../utils/utils.mjs";
-import { createAuthenticationMiddleWareFunc } from "../middleware/middlewares.mjs";
+import { createResponseObject, HEADER_FIELDS, HTTP_CODES, validateHeaderMethodParams, validateIfObjectFieldsAreValid } from "../utils/utils.mjs";
+import { createAuthenticationMiddleWareFunc } from "../../middleware/middlewares.mjs";
 import errors from "../errors/errors.mjs";
 
 const userPossibleFields = ["id", "username", "token"];
