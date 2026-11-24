@@ -1,70 +1,27 @@
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>RAWG Gamer Lists - Home</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <style>
-    body {
-      padding-top: 60px
-    }
-  </style>
-</head>
-
-<body>
-  <nav class="navbar navbar-expand-lg navbar-dark bg-success fixed-top">
+<div class="row">
+  <div class="col-lg-8 mx-auto">
     <div class="container">
-      <a class="navbar-brand" href="/">RAWG Gamer Lists</a>
-      <div class="collapse navbar-collapse" id="nav">
-        <ul class="navbar-nav ms-auto">
-          <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
-          <li class="nav-item"><a class="nav-link" href="/lists">My Lists</a></li>
-          {{#if user}}
-          <li class="nav-item">
-            <form method="post" action="/logout" style="display:inline-block">
-              <button class="nav-link btn btn-outline-light btn-sm ms-2" style="border:none">Logout</button>
-            </form>
-          </li>
+      <form action="{{action}}" method="post">
+        {{#if list}}
+        <h2>Edit List: <span style="color:#1e1e80; text-decoration: underline">{{list.name}}</span></h2>
+        {{else}}
+        <h2>New List for user: <span style="color:#1e1e80; text-decoration: underline">{{user.username}}</span></h2>
+        {{/if}}
+        <div class="mb-3">
+          {{#if list}}
+          <input type="text" name="id" value="{{list.id}}" hidden>
           {{/if}}
-        </ul>
-      </div>
-    </div>
-  </nav>
-
-  <main class="container my-5">
-    <div class="row">
-      <div class="col-lg-8 mx-auto">
-        <div class="container">
-          <form action="/list-creator" method="post">
-            {{#if list}}
-            <h2>Edit List: <span style="color:#1e1e80; text-decoration: underline">{{list.name}}</span></h2>
-            {{else}}
-            <h2>New List for user: <span style="color:#1e1e80; text-decoration: underline">{{user.username}}</span></h2>
-            {{/if}}
-            <div class="mb-3">
-              <label for="name" class="form-label">Name</label>
-              <input type="text" class="form-control" name="name" id="name" placeholder="Nome da lista"
-                value="{{#if list}}{{list.name}}{{/if}}">
-            </div>
-            <div class="mb-3">
-              <label for="description" class="form-label">Description</label>
-              <input type="text" class="form-control" name="description" id="description"
-                placeholder="Descrição da lista" value="{{#if list}}{{list.description}}{{/if}}">
-            </div>
-            <button type="submit" class="btn btn-primary mb-3">Finish</button>
-          </form>
+          <label for="name" class="form-label">Name</label>
+          <input type="text" class="form-control" name="name" id="name" placeholder="Nome da lista"
+            value="{{#if list}}{{list.name}}{{/if}}">
         </div>
-      </div>
+        <div class="mb-3">
+          <label for="description" class="form-label">Description</label>
+          <input type="text" class="form-control" name="description" id="description" placeholder="Descrição da lista"
+            value="{{#if list}}{{list.description}}{{/if}}">
+        </div>
+        <button type="submit" class="btn btn-primary mb-3">Finish</button>
+      </form>
     </div>
-  </main>
-
-  <footer class="text-center py-4">
-    <div class="container">&copy; 2025 PRODIGI Shopping List</div>
-  </footer>
-
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-
-</html>
+  </div>
+</div>

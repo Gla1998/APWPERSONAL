@@ -1,0 +1,24 @@
+<div class="card mb-3" style="max-width: 15rem;">
+    <img src="{{background_image}}" class="card-img-top" alt="...">
+    <div class="card-body">
+        <h5 class="card-title">{{name}}</h5>
+        {{!-- <p class="card-text description">{{description}}</p> --}}
+        {{#if website}}
+        <p class="card-text">
+            <small class="text-body-secondary">More info at <a href="{{website}}">{{name}}</a></small>
+        </p>
+        {{/if}}
+        {{#each platforms}}
+        <span class="badge text-bg-secondary">{{platform.name}}</span>
+        {{/each}}
+        {{#each genres}}
+        <span class="badge text-bg-info">{{name}}</span>
+        {{/each}}
+        {{#each developers}}
+        <span class="badge text-bg-dark">{{name}}</span>
+        {{/each}}
+        <p class="card-text">
+            <small class="text-body-secondary">Released at {{released}}</small>
+        </p>
+    </div>
+</div>

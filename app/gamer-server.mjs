@@ -1,6 +1,8 @@
 import express from 'express';
+import hbs from 'hbs';
+import path from 'node:path';
 
-import { errorMiddleware, loggerMiddleware, simualteAuthenticationMiddleware } from '../middleware/middlewares.mjs';
+import { errorMiddleware, loggerMiddleware } from '../middleware/middlewares.mjs';
 import * as usersData from '../data/gamer-users-mem.mjs';
 import * as listsData from '../data/gamer-lists-mem.mjs';
 import * as gamesData from '../data/rawg-games-data.mjs';
@@ -9,8 +11,10 @@ import listsService from '../services/gamer-lists-services.mjs'
 import rawgGamesService from '../services/gamer-games-services.mjs'
 import listsApiRoutes from '../web/api/gamer-lists-web-api.mjs'
 import listsWebsiteRoutes from '../web/site/gamer-lists-web-api.mjs'
+import baseWebsiteRoutes from '../web/site/gamer-web-api.mjs'
 import usersApiRoutes from '../web/api/gamer-user-web-api.mjs'
 import rawgApiRoutes from '../web/api/gamer-rawg-api.mjs'
+import { registerHelpers } from '../views/helpers/index.mjs';
 
 const app = express();
 
@@ -34,10 +38,17 @@ app.use(`/api/${RESOURCES.LISTS}`, listsApiRoutes(listServices, usersServices))
 app.use(`/api/${RESOURCES.USERS}`, usersApiRoutes(usersServices))
 app.use(`/api/${RESOURCES.GAMES}`, rawgApiRoutes(gamesServices))
 
-app.use("/", listsWebsiteRoutes(listServices, usersServices))
+app.use("/", baseWebsiteRoutes(usersServices))
+app.use(`/${RESOURCES.LISTS}`, listsWebsiteRoutes(listServices, usersServices))
 
 app.set('view engine', 'hbs');
-app.set('views', './views');
+const viewsDir = path.join(process.cwd(), 'views');
+app.set('views', viewsDir);
+
+hbs.registerPartials(path.join(viewsDir, 'partials'));
+
+registerHelpers(hbs);
+
 
 // The error middleware must be the last one on the list
 app.use(errorMiddleware);

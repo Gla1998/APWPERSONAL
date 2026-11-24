@@ -1,0 +1,14 @@
+<div class="action-container">
+    <form action="/lists/edit" method="GET">
+        <input type="text" name="id" value="{{id}}" hidden>
+        <button type="submit" class="btn btn-secondary" aria-label="Delete">
+            <i class="bi bi-pencil-fill"></i>
+        </button>
+    </form>
+    <form action="/delete-list" method="GET">
+        <input type="text" name="id" value="{{id}}" hidden>
+        <button type="submit" class="btn btn-danger" aria-label="Delete">
+            <i class="bi bi-trash-fill"></i>
+        </button>
+    </form>
+</div>

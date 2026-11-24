@@ -58,7 +58,7 @@ Authorization: Bearer 8c984977-bcf2-47e4-a5b0-bddf4f576a35
 
 
 ### Add game to List
-PUT {{baseUrl}}/lists/{{listId}}/game/1019942
+PUT {{baseUrl}}/lists/{{listId}}/game/58890
 Authorization: Bearer 8c984977-bcf2-47e4-a5b0-bddf4f576a35
 
 ### Remove game to List
