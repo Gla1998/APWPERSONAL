@@ -6,13 +6,11 @@ body {
 
 
 .games {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
 }
 
 .games .card {
-    max-width: 15rem;
-    max-height: 30rem;
     margin-inline: 5px;
 }
 

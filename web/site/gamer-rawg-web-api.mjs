@@ -30,7 +30,7 @@ export default function (gamesServices, usersServices) {
         const genres = await gamesServices.fetchRawgAllGenres();
 
         try {
-            res.render('game-search', { layout: "layouts/main", action: "/games/search", genres, platforms, user: req.user });
+            res.render('game-page', { layout: "layouts/main", action: "/games/search", genres, platforms, user: req.user });
         } catch (err) {
             res.status(500).render('error', { message: 'Error loading home page', status: 500 });
         }
@@ -44,7 +44,7 @@ export default function (gamesServices, usersServices) {
         const cachedPlatforms = await gamesServices.fetchRawgAllPlatforms();
         const cachedGenres = await gamesServices.fetchRawgAllGenres();
         try {
-            res.render('game-search', { layout: "layouts/main", games: games, genres: cachedGenres, platforms: cachedPlatforms, user: req.user });
+            res.render('game-page', { layout: "layouts/main", games: games, genres: cachedGenres, platforms: cachedPlatforms, user: req.user });
         } catch (err) {
             res.status(500).render('error', { message: 'Error loading home page', status: 500 });
         }

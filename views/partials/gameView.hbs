@@ -1,0 +1,11 @@
+<section class="game-view mt-4">
+    {{>pagination hasPrevious=true hasNext=true}}
+    <div class="games mt-2">
+        {{#each items}}
+        {{> gameItem this}}
+        {{else}}
+        <h5>No Games</h5>
+        {{/each}}
+    </div>
+    {{>pagination hasPrevious=true hasNext=true}}
+</section>

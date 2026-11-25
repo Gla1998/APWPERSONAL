@@ -102,7 +102,7 @@ function storeRawgGamesToCache(games) {
         const gamePromises = games.results.map(game =>
             addGameToMem(mapGamesResultsToList(game))
         )
-        return Promise.all(gamePromises);
+        return Promise.all(gamePromises);;
     }
     else { // single game
         return addGameToMem(mapGamesResultsToList(games))

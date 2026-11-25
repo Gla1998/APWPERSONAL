@@ -1,17 +1,37 @@
-<nav aria-label="Page navigation example">
+<nav aria-label="Search results pagination">
     <ul class="pagination justify-content-center">
-        {{#if isFirst}}
-        <li class="page-item disabled">
-            <a class="page-link">Previous</a>
-        </li>
-        {{/if}}
-        {{#each pages}}
-        <li class="page-item"><a class="page-link" href="#">{{this}}</a></li>
-        {{/each}}
-        {{#if hasMore}}
+
+        {{#if hasPrevious}}
         <li class="page-item">
-            <a class="page-link" href="#">Next</a>
+            <a class="page-link" href="{{previousUrl}}">
+                &laquo; Previous
+            </a>
+        </li>
+        {{else}}
+        <li class="page-item disabled">
+            <span class="page-link">&laquo; Previous</span>
         </li>
         {{/if}}
+
+        {{#each pages}}
+        <li class="page-item {{#if active}}active{{/if}}">
+            <a class="page-link" href="{{url}}">
+                {{number}}
+            </a>
+        </li>
+        {{/each}}
+
+        {{#if hasNext}}
+        <li class="page-item">
+            <a class="page-link" href="{{nextUrl}}">
+                Next &raquo;
+            </a>
+        </li>
+        {{else}}
+        <li class="page-item disabled">
+            <span class="page-link">Next &raquo;</span>
+        </li>
+        {{/if}}
+
     </ul>
 </nav>

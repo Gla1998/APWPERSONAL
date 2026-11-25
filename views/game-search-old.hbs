@@ -25,17 +25,7 @@
             {{/each}}
           </div>
         </section>
-        <section class="game-view">
-          {{>pagination hasMore=true isFirst=true}}
-          <div class="games mt-2">
-            {{#each games}}
-            {{> gameItem this}}
-            {{else}}
-            <h5>No Games</h5>
-            {{/each}}
-          </div>
-          {{>pagination hasMore=true isFirst=true}}
-        </section>
+        {{>gameView items=games}}
       </form>
     </div>
   </div>

@@ -1,0 +1,29 @@
+<div class="input-group input-group-lg mb-4">
+  <input type="search" name="search" class="form-control" placeholder="Search for a game..." value="{{search}}">
+
+  <button class="btn btn-primary" type="submit">
+    Search
+  </button>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header bg-transparent py-3">
+    <h5 class="mb-0">Filters</h5>
+  </div>
+
+  <div class="card-body">
+
+    {{> filterGroup
+    title="Genres"
+    name="genres"
+    items=genres}}
+
+    <hr>
+
+    {{> filterGroup
+    title="Platforms"
+    name="platforms"
+    items=platforms}}
+
+  </div>
+</div>
