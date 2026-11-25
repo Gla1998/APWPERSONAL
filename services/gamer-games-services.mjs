@@ -15,6 +15,8 @@ export default function (gameData) {
         deleteGame,
         fetchRawgGameById,
         fetchRawgGameWithFilters,
+        fetchRawgAllPlatforms,
+        fetchRawgAllGenres,
     }
 
     /**
@@ -50,8 +52,6 @@ export default function (gameData) {
      */
     function fetchRawgGameWithFilters(search, genres, platforms, page, pageSize) {
         if (search) validateText(search, "search")
-        if (genres) validateText(genres, "genres")
-        if (platforms) validateText(platforms, "platforms")
         if (page) validateNumber(Number(page), "page")
         if (pageSize) validateNumber(Number(pageSize), "pageSize")
 
@@ -77,6 +77,30 @@ export default function (gameData) {
         if (game) return game
 
         return gameData.fetchRawgGameById(gameId)
+    }
+
+    /**
+     * Retrieves all platforms in RAWG API
+     * @returns {Promise<Object>} Resulting game or list.
+     */
+    async function fetchRawgAllPlatforms() {
+
+        const platforms = await gameData.getCachedPlatforms(); // Object | undefined
+        if (platforms) return platforms
+
+        return gameData.fetchRawgPlatforms()
+    }
+
+    /**
+     * Retrieves all genres in RAWG API
+     * @returns {Promise<Object>} Resulting game or list.
+     */
+    async function fetchRawgAllGenres() {
+
+        const genres = await gameData.getCachedGenres(); // Object | undefined
+        if (genres) return genres
+
+        return gameData.fetchRawgGenres()
     }
 
 

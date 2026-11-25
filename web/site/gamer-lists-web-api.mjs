@@ -33,14 +33,6 @@ export default function (listServices, usersServices) {
 
     return router;
 
-    async function handleGetHome(req, res) {
-        try {
-            res.render('home', { layout: "layouts/main", user: req.user });
-        } catch (err) {
-            res.status(500).render('error', { message: 'Error loading home page', status: 500 });
-        }
-    }
-
     async function handleGetUserLists(req, res) {
         const lists = await listServices.getUsersList(req.user.id);
         try {

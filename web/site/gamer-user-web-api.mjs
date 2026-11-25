@@ -1,22 +1,10 @@
 import express from "express"
-import { createResponseObject, HEADER_FIELDS, HTTP_CODES, validateHeaderMethodParams, validateIfObjectFieldsAreValid } from "../utils/utils.mjs";
 import { createAuthenticationMiddleWareFunc } from "../../middleware/middlewares.mjs";
-import errors from "../errors/errors.mjs";
-
-const userPossibleFields = ["id", "username", "token"];
-
-const userObjectMethodInfo = {
-    GET: { params: ["id"], body: [] },
-    POST: { params: [], body: ["username"] },
-    PUT: { params: ["id"], body: ["username"] },
-    PATCH: { params: ["id"], body: ["username"] },
-    DELETE: { params: ["id"], body: [] }
-};
-
 
 const RESOURCES = {
     USERS: '/',
-    USER: '/:id',
+    EDIT_USER: '/edit',
+    USER_EDITOR: '/edit-user',
 }
 
 /**
@@ -30,14 +18,44 @@ export default function (usersServices) {
 
     const router = express.Router();
     router.use(express.urlencoded({ extended: false }));
-    router.use('/lists', authMiddleware);
+    router.use(RESOURCES.USERS, authMiddleware);
+    router.get(RESOURCES.USERS, handleGetUserInformation);
+    router.get(RESOURCES.EDIT_USER, handleGetUserUpdateInformation);
+    router.get(RESOURCES.USER_EDITOR, handlePostUserUpdate);
     return router;
 
-    async function handleGetHome(req, res) {
+
+    async function handleGetUserInformation(req, res) {
+
+        const user = await usersServices.fetchUser(req.user.id)
         try {
-            res.render('home', { user: req.user });
+            res.render('user', { layout: "layouts/main", user: user });
         } catch (err) {
             res.status(500).render('error', { message: 'Error loading home page', status: 500 });
         }
     }
+
+    async function handleGetUserUpdateInformation(req, res) {
+
+        const user = await usersServices.fetchUser(req.user.id)
+        try {
+            res.render('user-form', { layout: "layouts/main", action: '/edit-user', user: user });
+        } catch (err) {
+            res.status(500).render('error', { message: 'Error loading home page', status: 500 });
+        }
+    }
+
+    async function handlePostUserUpdate(req, res) {
+        const { username } = req.body;
+
+        await usersServices.partialUpdateUser(req.user.id, username);
+        const user = await usersServices.fetchUser(req.user.id)
+
+        try {
+            res.render('user', { layout: "layouts/main", user: user });
+        } catch (err) {
+            res.status(500).render('error', { message: 'Error loading home page', status: 500 });
+        }
+    }
+
 }

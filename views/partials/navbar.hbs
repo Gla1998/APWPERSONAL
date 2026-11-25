@@ -3,9 +3,10 @@
         <a class="navbar-brand" href="/">RAWG Gamer Lists</a>
         <div class="collapse navbar-collapse" id="nav">
             <ul class="navbar-nav ms-auto">
-                <li class="nav-item"><a class="nav-link" href="/"><u>{{user.username}}</u></a></li>
+                <li class="nav-item"><a class="nav-link" href="/users"><u>{{user.username}}</u></a></li>
                 <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
                 <li class="nav-item"><a class="nav-link" href="/lists">My Lists</a></li>
+                <li class="nav-item"><a class="nav-link" href="/games ">Search Games</a></li>
                 {{#if user}}
                 <li class="nav-item">
                     <form method="post" action="/logout" style="display:inline-block">

@@ -7,6 +7,8 @@ const API_KEY = process.env.API_KEY;
 const API_BASE_PATH = process.env.API_BASE_PATH;
 
 let games = {};
+let platforms = [];
+let genres = [];
 
 /**
  * Stores or replaces a game in memory.
@@ -38,8 +40,10 @@ export function fetchRawgGameWithFilters(queryParams = []) {
     if (queryParams.length > 0) {
         query += `&${queryParams.join("&")}`;
     }
-    return fetchRawgGames(`${API_BASE_PATH}/games?key=${API_KEY}${query}`);
+    return fetchRawgGames(`${API_BASE_PATH}/games?key=${API_KEY}${query.toLocaleLowerCase()}`)
+        .then(storeRawgGamesToCache);
 }
+
 /**
  * Retrieves a game by ID.
  * @param {number} gameId - Game ID.
@@ -47,6 +51,62 @@ export function fetchRawgGameWithFilters(queryParams = []) {
  */
 export function fetchRawgGameById(gameId) {
     return fetchRawgGames(`${API_BASE_PATH}/games/${gameId}?key=${API_KEY}`)
+        .then(storeRawgGamesToCache);
+}
+
+/**
+ * Retrieves a game by ID.
+ * @param {number} gameId - Game ID.
+ * @returns {Promise<Object>} Resulting game or list.
+ */
+export function getCachedPlatforms() {
+    return platforms.length != 0 ? platforms : undefined
+}
+
+/**
+ * Retrieves a game by ID.
+ * @param {number} gameId - Game ID.
+ * @returns {Promise<Object>} Resulting game or list.
+ */
+export function getCachedGenres() {
+    return genres.length != 0 ? genres : undefined;
+}
+/**
+ * Retrieves a game by ID.
+ * @param {number} gameId - Game ID.
+ * @returns {Promise<Object>} Resulting game or list.
+ */
+export function fetchRawgPlatforms() {
+    return fetchRawgGames(`${API_BASE_PATH}/platforms?key=${API_KEY}`)
+        .then(data => data.results).then(fetchedPlatform => {
+            platforms = fetchedPlatform;
+            return fetchedPlatform
+        })
+}
+
+/**
+ * Retrieves a game by ID.
+ * @param {number} gameId - Game ID.
+ * @returns {Promise<Object>} Resulting game or list.
+ */
+export function fetchRawgGenres() {
+    return fetchRawgGames(`${API_BASE_PATH}/genres?key=${API_KEY}`)
+        .then(data => data.results).then(fetchedGenres => {
+            genres = fetchedGenres;
+            return fetchedGenres
+        })
+}
+
+function storeRawgGamesToCache(games) {
+    if ("count" in games) { // its a collection of games
+        const gamePromises = games.results.map(game =>
+            addGameToMem(mapGamesResultsToList(game))
+        )
+        return Promise.all(gamePromises);
+    }
+    else { // single game
+        return addGameToMem(mapGamesResultsToList(games))
+    }
 }
 
 /**
@@ -55,22 +115,10 @@ export function fetchRawgGameById(gameId) {
  * @returns {Promise<Object|Object[]>} Stored game or games.
  */
 function fetchRawgGames(fullPath) {
-    
     return fetch(fullPath)
         .then(resp => {
             if (resp.status != 200) throw errors.RAWG_API_ERROR("Error connection to Rawg API")
             return resp.json()
-        })
-        .then(games => {
-            if ("count" in games) { // its a collection of games
-                const gamePromises = games.results.map(game =>
-                    addGameToMem(mapGamesResultsToList(game))
-                )
-                return Promise.all(gamePromises);
-            }
-            else { // single game
-                return addGameToMem(mapGamesResultsToList(games))
-            }
         })
 }
 

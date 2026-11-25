@@ -11,6 +11,8 @@ import listsService from '../services/gamer-lists-services.mjs'
 import rawgGamesService from '../services/gamer-games-services.mjs'
 import listsApiRoutes from '../web/api/gamer-lists-web-api.mjs'
 import listsWebsiteRoutes from '../web/site/gamer-lists-web-api.mjs'
+import usersWebsiteRoutes from '../web/site/gamer-user-web-api.mjs'
+import gamesWebsiteRoutes from '../web/site/gamer-rawg-web-api.mjs'
 import baseWebsiteRoutes from '../web/site/gamer-web-api.mjs'
 import usersApiRoutes from '../web/api/gamer-user-web-api.mjs'
 import rawgApiRoutes from '../web/api/gamer-rawg-api.mjs'
@@ -20,7 +22,7 @@ const app = express();
 
 const SAVE_INTERVAL_MILIS = 1 * 60 * 1000;
 
-app.use(loggerMiddleware)
+// app.use(loggerMiddleware)
 
 const port = 3000;
 
@@ -40,10 +42,14 @@ app.use(`/api/${RESOURCES.GAMES}`, rawgApiRoutes(gamesServices))
 
 app.use("/", baseWebsiteRoutes(usersServices))
 app.use(`/${RESOURCES.LISTS}`, listsWebsiteRoutes(listServices, usersServices))
+app.use(`/${RESOURCES.USERS}`, usersWebsiteRoutes(usersServices))
+app.use(`/${RESOURCES.GAMES}`, gamesWebsiteRoutes(gamesServices, usersServices))
 
 app.set('view engine', 'hbs');
 const viewsDir = path.join(process.cwd(), 'views');
 app.set('views', viewsDir);
+
+app.use(express.static('public'));
 
 hbs.registerPartials(path.join(viewsDir, 'partials'));
 

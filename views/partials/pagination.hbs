@@ -1,0 +1,17 @@
+<nav aria-label="Page navigation example">
+    <ul class="pagination justify-content-center">
+        {{#if isFirst}}
+        <li class="page-item disabled">
+            <a class="page-link">Previous</a>
+        </li>
+        {{/if}}
+        {{#each pages}}
+        <li class="page-item"><a class="page-link" href="#">{{this}}</a></li>
+        {{/each}}
+        {{#if hasMore}}
+        <li class="page-item">
+            <a class="page-link" href="#">Next</a>
+        </li>
+        {{/if}}
+    </ul>
+</nav>

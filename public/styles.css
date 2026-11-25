@@ -1,0 +1,63 @@
+body {
+    padding-top: 60px;
+    display: flex;
+    flex-direction: column;
+}
+
+
+.games {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.games .card {
+    max-width: 15rem;
+    max-height: 30rem;
+    margin-inline: 5px;
+}
+
+.list-container .card .description {
+    max-height: 5rem;
+    overflow-y: auto;
+}
+
+.list-container .accordion-item {
+    display: block;
+    min-height: 70px;
+    position: relative;
+    border-bottom: 1px solid #d4d3d3;
+    margin-top: 5px;
+}
+
+.list-container .accordion-item .action-container {
+    display: flex;
+    right: 0;
+    top: 5px;
+}
+
+.list-container .action-container form {
+    margin-inline: 1px;
+}
+
+.form-container {
+    display: flex;
+    justify-content: space-between;
+}
+
+.form-container>div.filters {
+    display: flex;
+    max-width: 25vw;
+    align-content: flex-start;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+.filters label {
+    padding: 3px 7px;
+    font-size: 0.8rem;
+    margin: 2px;
+}
+
+.search-container {
+    width: 30%;
+}

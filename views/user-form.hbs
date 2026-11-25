@@ -1,0 +1,22 @@
+<div class="row">
+  <div class="col-lg-8 mx-auto">
+    <div class="container">
+      <form action="{{action}}" method="post">
+        {{#if user}}
+        <h2>Edit user [<span style="color:#1e1e80; text-decoration: underline">{{user.name}}]</span></h2>
+        {{else}}
+        <h2>Create a new user:</h2>
+        {{/if}}
+        <div class="mb-3">
+          {{#if list}}
+          <input type="text" name="id" value="{{list.id}}" hidden>
+          {{/if}}
+          <label for="username" class="form-label">Username</label>
+          <input type="text" class="form-control" name="username" id="username" placeholder="Nome de Utilizador"
+            value="{{#if user}}{{user.username}}{{/if}}">
+        </div>
+        <button type="submit" class="btn btn-primary mb-3">Finish</button>
+      </form>
+    </div>
+  </div>
+</div>
