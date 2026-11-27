@@ -30,7 +30,7 @@ export default function (gamesServices, usersServices) {
         const genres = await gamesServices.fetchRawgAllGenres();
 
         try {
-            res.render('game-page', { layout: "layouts/main", action: "/games/search", genres, platforms, user: req.user });
+            res.render('game-page', { layout: "layouts/main", action: "/games/search", genres, platforms, currPage: 1, user: req.user });
         } catch (err) {
             res.status(500).render('error', { message: 'Error loading home page', status: 500 });
         }
@@ -39,12 +39,28 @@ export default function (gamesServices, usersServices) {
     async function handleGetRawgGames(req, res) {
         const { search, genres, platforms, page, pageSize } = req.query;
 
-        const games = await gamesServices.fetchRawgGameWithFilters(search, genres, platforms, page, pageSize);
+        const { next, previous, results } = await gamesServices.fetchRawgGameWithFilters(search, genres, platforms, page, pageSize);
 
         const cachedPlatforms = await gamesServices.fetchRawgAllPlatforms();
         const cachedGenres = await gamesServices.fetchRawgAllGenres();
+
+        const currPage = Number(page) ?? 1;
+        const nextPage = currPage + 1;
+        const prevPage = Math.max(currPage - 1, 1);
+        console.log(previous, next)
         try {
-            res.render('game-page', { layout: "layouts/main", games: games, genres: cachedGenres, platforms: cachedPlatforms, user: req.user });
+            res.render('game-page', {
+                layout: "layouts/main",
+                games: results,
+                genres: cachedGenres,
+                selectedGenres: genres,
+                platforms: cachedPlatforms,
+                selectedPlatforms: platforms,
+                currPage: currPage,
+                next: next ? nextPage : undefined,
+                prev: previous ? prevPage : undefined,
+                user: req.user
+            });
         } catch (err) {
             res.status(500).render('error', { message: 'Error loading home page', status: 500 });
         }

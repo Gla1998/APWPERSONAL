@@ -35,13 +35,14 @@ export async function getGameById(gameId) {
  * @param {string[]} [queryParams] - RAWG query fragments.
  * @returns {Promise<Object[]>} Retrieved games.
  */
-export function fetchRawgGameWithFilters(queryParams = []) {
+export async function fetchRawgGameWithFilters(queryParams = []) {
     let query = "";
     if (queryParams.length > 0) {
         query += `&${queryParams.join("&")}`;
     }
-    return fetchRawgGames(`${API_BASE_PATH}/games?key=${API_KEY}${query.toLocaleLowerCase()}`)
-        .then(storeRawgGamesToCache);
+    const reply = await fetchRawgGames(`${API_BASE_PATH}/games?key=${API_KEY}${query.toLocaleLowerCase()}`)
+    await storeRawgGamesToCache(reply.results)
+    return reply;
 }
 
 /**
@@ -97,7 +98,7 @@ export function fetchRawgGenres() {
         })
 }
 
-function storeRawgGamesToCache(games) {
+async function storeRawgGamesToCache(games) {
     if ("count" in games) { // its a collection of games
         const gamePromises = games.results.map(game =>
             addGameToMem(mapGamesResultsToList(game))

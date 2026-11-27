@@ -1,6 +1,5 @@
-<input type="checkbox" class="btn-check" name="{{group}}" value="{{item.id}}" id="{{group}}-{{item.id}}"
-    autocomplete="off" {{#if item.selected}}checked{{/if}}>
-
+<input type="checkbox" class="btn-check" name="{{group}}" value="{{item.id}}" id="{{group}}-{{item.id}}" {{#if
+    selected}}checked{{/if}}>
 <label class="btn btn-outline-secondary btn-sm" for="{{group}}-{{item.id}}">
     {{item.name}}
 </label>

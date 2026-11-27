@@ -1,31 +1,34 @@
 <nav aria-label="Search results pagination">
     <ul class="pagination justify-content-center">
 
-        {{#if hasPrevious}}
+        {{#if prev}}
         <li class="page-item">
-            <a class="page-link" href="{{previousUrl}}">
+            <button type="submit"
+                    class="page-link"
+                    name="page"
+                    value="{{prev}}"
+                    {{#unless prev}}disabled{{/unless}}>
                 &laquo; Previous
-            </a>
         </li>
         {{else}}
+        
         <li class="page-item disabled">
             <span class="page-link">&laquo; Previous</span>
         </li>
         {{/if}}
-
-        {{#each pages}}
-        <li class="page-item {{#if active}}active{{/if}}">
-            <a class="page-link" href="{{url}}">
-                {{number}}
+        <li class="page-item active">
+            <a class="page-link">
+                {{currPage}}
             </a>
         </li>
-        {{/each}}
-
-        {{#if hasNext}}
+        {{#if next}}
         <li class="page-item">
-            <a class="page-link" href="{{nextUrl}}">
+            <button type="submit"
+                class="page-link"
+                name="page"
+                value="{{next}}"
+                {{#unless next}}disabled{{/unless}}>
                 Next &raquo;
-            </a>
         </li>
         {{else}}
         <li class="page-item disabled">

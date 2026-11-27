@@ -1,7 +1,7 @@
 <div class="input-group input-group-lg mb-4">
   <input type="search" name="search" class="form-control" placeholder="Search for a game..." value="{{search}}">
 
-  <button class="btn btn-primary" type="submit">
+  <button class="btn btn-primary" type="submit" name="page" value="1">
     Search
   </button>
 </div>
@@ -16,14 +16,17 @@
     {{> filterGroup
     title="Genres"
     name="genres"
-    items=genres}}
+    items=genres
+    selectedItems=selectedGenres
+    }}
 
     <hr>
 
     {{> filterGroup
     title="Platforms"
     name="platforms"
-    items=platforms}}
+    items=platforms
+    selectedItems=selectedPlatforms}}
 
   </div>
 </div>
