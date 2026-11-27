@@ -2,14 +2,9 @@ import express from 'express';
 import { createAuthenticationMiddleWareFunc, simualteAuthenticationMiddleware } from "../../middleware/middlewares.mjs";
 
 const RESOURCES = {
-    LISTS: '/',
-    LIST: '/:id',
-    CREATE_LIST: '/lists/create',
-    EDIT_LIST: '/lists/edit',
-    LIST_CREATOR: '/create-list',
-    LIST_DELETER: '/delete-list',
-    LIST_EDITOR: '/edit-list',
-    LIST_GAME: '/:id/game/:game_id',
+    BASE: '/',
+    REGISTER: '/register',
+    LOGIN: '/register',
 }
 
 /**
@@ -25,14 +20,23 @@ export default function (usersServices) {
     const router = express.Router();
     router.use(express.urlencoded());
     router.use(simualteAuthenticationMiddleware());
-    router.use('/', authMiddleware);
-    router.get('/', handleGetHome);
+    router.use(RESOURCES.BASE, authMiddleware);
+    router.get(RESOURCES.BASE, handleGetHome);
+    router.get(RESOURCES.REGISTER, handleGetRegister);
 
     return router;
 
     async function handleGetHome(req, res) {
         try {
             res.render('home', { layout: "layouts/main", user: req.user });
+        } catch (err) {
+            res.status(500).render('error', { message: 'Error loading home page', status: 500 });
+        }
+    }
+
+    async function handleGetRegister(req, res) {
+        try {
+            res.render('register', { layout: "layouts/main" });
         } catch (err) {
             res.status(500).render('error', { message: 'Error loading home page', status: 500 });
         }

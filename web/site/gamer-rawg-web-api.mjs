@@ -4,6 +4,7 @@ import { createAuthenticationMiddleWareFunc, simualteAuthenticationMiddleware } 
 const RESOURCES = {
     GAMES: '/',
     SEARCH_GAME: '/search',
+    LIST_GAMES: '/list/:id',
 }
 
 /**
@@ -22,6 +23,7 @@ export default function (gamesServices, usersServices) {
     router.use(RESOURCES.LISTS, authMiddleware);
     router.get(RESOURCES.GAMES, handleGetRawgSearchPage);
     router.get(RESOURCES.SEARCH_GAME, handleGetRawgGames);
+    router.get(RESOURCES.LIST_GAMES, handleGetRawgGames);
 
     return router;
 
@@ -30,14 +32,21 @@ export default function (gamesServices, usersServices) {
         const genres = await gamesServices.fetchRawgAllGenres();
 
         try {
-            res.render('game-page', { layout: "layouts/main", action: "/games/search", genres, platforms, currPage: 1, user: req.user });
+            res.render('game-page', {
+                layout: "layouts/main",
+                action: "/games/search",
+                genres, platforms,
+                currPage: 1,
+                user: req.user
+            });
         } catch (err) {
             res.status(500).render('error', { message: 'Error loading home page', status: 500 });
         }
     }
 
     async function handleGetRawgGames(req, res) {
-        const { search, genres, platforms, page, pageSize } = req.query;
+
+        const { id, search, genres, platforms, page, pageSize } = req.query;
 
         const { next, previous, results } = await gamesServices.fetchRawgGameWithFilters(search, genres, platforms, page, pageSize);
 
@@ -47,20 +56,28 @@ export default function (gamesServices, usersServices) {
         const currPage = Number(page) ?? 1;
         const nextPage = currPage + 1;
         const prevPage = Math.max(currPage - 1, 1);
-        console.log(previous, next)
+
+        const viewBody = {
+            layout: "layouts/main",
+            games: results,
+            genres: cachedGenres,
+            selectedGenres: genres,
+            platforms: cachedPlatforms,
+            selectedPlatforms: platforms,
+            currPage: currPage,
+            next: next ? nextPage : undefined,
+            prev: previous ? prevPage : undefined,
+            user: req.user
+        }
+        const listId = req?.params?.id
+
+
+        if (listId) {
+            viewBody.listId = listId
+        }
+
         try {
-            res.render('game-page', {
-                layout: "layouts/main",
-                games: results,
-                genres: cachedGenres,
-                selectedGenres: genres,
-                platforms: cachedPlatforms,
-                selectedPlatforms: platforms,
-                currPage: currPage,
-                next: next ? nextPage : undefined,
-                prev: previous ? prevPage : undefined,
-                user: req.user
-            });
+            res.render('game-page', viewBody);
         } catch (err) {
             res.status(500).render('error', { message: 'Error loading home page', status: 500 });
         }

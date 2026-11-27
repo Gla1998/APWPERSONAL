@@ -110,8 +110,7 @@ export default function (listData, userData, rawgGamesData) {
      */
     async function getUsersList(userId) {
         const lists = await listData.fetchUserListsFromMem(userId);
-        if (lists == undefined) throw Errors.ITEM_NOT_FOUND_CODE("Not Found", "Lista")
-        return lists
+        return lists ?? [];
     }
 
     /**

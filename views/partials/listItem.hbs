@@ -31,7 +31,7 @@
                     {{/each}}
                 </div>
                 {{#unless (isListFull games)}} {{!-- Uses the helper function to check if the object already has 10 entries --}}
-                    <a href="/lists/add" class="btn btn-success" role="button" aria-disabled="true">Add Game to the list</a>
+                    <a href="/games/list/{{id}}" class="btn btn-success" role="button" aria-disabled="true">Add Game to the list</a>
                 {{/unless}}
             </div>
         </div>

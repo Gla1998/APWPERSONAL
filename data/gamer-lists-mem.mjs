@@ -62,8 +62,6 @@ async function fetchListByIdFromMem(userId, listId) {
  */
 async function fetchUserListsFromMem(userId) {
     const foundUserLists = lists.filter(list => list.userId == userId);
-    if (foundUserLists.length == 0) throw errors.FORBIDDEN("User does not have a valid list")
-
     return foundUserLists;
 }
 

@@ -21,4 +21,15 @@
             <small class="text-body-secondary">Released at {{released}}</small>
         </p>
     </div>
+
+    {{#if listId}}
+    <div style="margin: 5px;">
+        <form action="./add" method="GET">
+            <input type="text" name="gameId" value="{{id}}" hidden>
+            <button type="submit" name="page" value="1" class="btn btn-success w-100">
+                Add to list
+            </button>
+        </form>
+    </div>
+    {{/if}}
 </div>

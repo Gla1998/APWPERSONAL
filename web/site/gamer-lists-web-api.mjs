@@ -8,6 +8,7 @@ const RESOURCES = {
     LIST_CREATOR: '/create-list',
     LIST_DELETER: '/delete-list',
     LIST_EDITOR: '/edit-list',
+    LIST_ADD_GAME: '/add/',
 }
 
 /**
@@ -30,13 +31,14 @@ export default function (listServices, usersServices) {
     router.get(RESOURCES.CREATE_LIST, handleCreateUserList);
     router.get(RESOURCES.LIST_DELETER, handleRemoveUserList);
     router.get(RESOURCES.EDIT_LIST, handleEditUserList);
+    router.post(RESOURCES.LIST_ADD_GAME, handlePostAddGameToList);
 
     return router;
 
     async function handleGetUserLists(req, res) {
         const lists = await listServices.getUsersList(req.user.id);
         try {
-            res.render('lists', { layout: "layouts/main", user: req.user, lists: lists });
+            res.render('lists', { layout: "layouts/main", user: req.user, lists: lists ?? [] });
         } catch (err) {
             res.status(500).render('error', { message: 'Error loading home page', status: 500 });
         }
@@ -84,6 +86,21 @@ export default function (listServices, usersServices) {
     async function handlePostUpdateUserList(req, res) {
         const { name, description, id } = req.body;
         await listServices.updateUserList(req.user.id, id, name, description)
+        const lists = await listServices.getUsersList(req.user.id);
+        try {
+            res.render('lists', { layout: "layouts/main", user: req.user, lists: lists });
+        } catch (err) {
+            res.status(500).render('error', { message: 'Error loading home page', status: 500 });
+        }
+    }
+
+    async function handlePostAddGameToList(req, res) {
+
+        const { id } = req.params;
+        const { gameId } = req.body;
+        
+        console.log(id, gameId);
+        await listServices.addGameToUserList(req.user.id, id, gameId)
         const lists = await listServices.getUsersList(req.user.id);
         try {
             res.render('lists', { layout: "layouts/main", user: req.user, lists: lists });
