@@ -3,6 +3,7 @@ import { createAuthenticationMiddleWareFunc, simualteAuthenticationMiddleware } 
 
 const RESOURCES = {
     GAMES: '/',
+    GAME: '/:id',
     SEARCH_GAME: '/search',
     LIST_GAMES: '/list/:id',
 }
@@ -20,12 +21,22 @@ export default function (gamesServices, usersServices) {
     const router = express.Router();
     router.use(express.urlencoded());
     router.use(simualteAuthenticationMiddleware());
-    router.use(RESOURCES.LISTS, authMiddleware);
+    router.use(RESOURCES.GAMES, authMiddleware);
     router.get(RESOURCES.GAMES, handleGetRawgSearchPage);
     router.get(RESOURCES.SEARCH_GAME, handleGetRawgGames);
     router.get(RESOURCES.LIST_GAMES, handleGetRawgGames);
+    router.get(RESOURCES.GAME, handleGetGameDetails);
 
     return router;
+
+    async function handleGetGameDetails(req, res) {
+        const game = await gamesServices.fetchRawgGameById(Number(req.params.id), { refresh: true });
+        const description = game.description_raw || game.description;
+        
+        const website = game.website ? game.website : undefined;
+
+        res.render('game-details', { layout: 'layouts/main', game, description, website, user: req.user });
+    }
 
     async function handleGetRawgSearchPage(req, res) {
         const platforms = await gamesServices.fetchRawgAllPlatforms();
@@ -46,14 +57,14 @@ export default function (gamesServices, usersServices) {
 
     async function handleGetRawgGames(req, res) {
 
-        const { id, search, genres, platforms, page, pageSize } = req.query;
+        const { search, genres, platforms, page, pageSize } = req.query;
 
         const { next, previous, results } = await gamesServices.fetchRawgGameWithFilters(search, genres, platforms, page, pageSize);
 
         const cachedPlatforms = await gamesServices.fetchRawgAllPlatforms();
         const cachedGenres = await gamesServices.fetchRawgAllGenres();
 
-        const currPage = Number(page) ?? 1;
+        const currPage = Number(page ?? 1);
         const nextPage = currPage + 1;
         const prevPage = Math.max(currPage - 1, 1);
 

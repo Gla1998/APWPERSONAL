@@ -1,16 +1,19 @@
+<style>
+	.game-information {
+		display: flex;
+		justify-content: space-between;
+	}
+</style>
 <div class="row">
 	<div class="col-lg-11 mx-auto">
 		<h1 class="mb-4">RAWG Gamer Lists Management System</h1>
-		<div class="card mb-4 mt-4">
-			<div class="card-header">My Lists:</div>
-			<div class="card-body">
-				{{#if lists}}
-				{{> listItem this}}
-				{{else}}
-				<span>Sem listas</span>
-				{{/if}}
-			</div>
+		{{#each lists}}
+		<div class="accordion list-container" id="accordionExample">
+			{{> listItem this}}
 		</div>
+		{{else}}
+		<span>Sem listas</span>
+		{{/each}}
 		<a href="/lists/create" class="btn btn-primary" role="button" aria-disabled="true">New List</a>
 	</div>
 </div>

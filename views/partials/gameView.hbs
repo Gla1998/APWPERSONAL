@@ -1,13 +1,11 @@
 <section class="game-view mt-4">
     {{>pagination currPage=currPage prev=prev next=next}}
-    <div class="games mt-2">
-        {{#each items}}
-        {{> gameItem this listId=../listId}}
-        {{else}}
-        <h5>No Games</h5>
-        {{/each}}
-    </div>
+        <div class="row row-cols-1 row-cols-md-5 g-4">
+            {{#each items}}
+            {{> gameItem this listId=../listId deletable=false}}
+            {{else}}
+            <h5>No Games</h5>
+            {{/each}}
+        </div>
     {{>pagination currPage=currPage prev=prev next=next}}
 </section>
-
-

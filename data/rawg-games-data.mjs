@@ -135,6 +135,7 @@ function mapGamesResultsToList(gamesResult) {
         id: gamesResult.id,
         name: gamesResult.name,
         description: gamesResult.description,
+        description_raw: gamesResult.description_raw,
         platforms: gamesResult.platforms,
         genres: gamesResult.genres,
         developers: gamesResult.developers,

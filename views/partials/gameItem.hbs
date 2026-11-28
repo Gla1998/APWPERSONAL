@@ -1,35 +1,50 @@
-<div class="card mb-3" style="max-width: 15rem;">
-    <img src="{{background_image}}" class="card-img-top" alt="...">
-    <div class="card-body">
-        <h5 class="card-title">{{name}}</h5>
-        {{!-- <p class="card-text description">{{description}}</p> --}}
-        {{#if website}}
-        <p class="card-text">
-            <small class="text-body-secondary">More info at <a href="{{website}}">{{name}}</a></small>
-        </p>
-        {{/if}}
-        {{#each platforms}}
-        <span class="badge text-bg-secondary">{{platform.name}}</span>
-        {{/each}}
-        {{#each genres}}
-        <span class="badge text-bg-info">{{name}}</span>
-        {{/each}}
-        {{#each developers}}
-        <span class="badge text-bg-dark">{{name}}</span>
-        {{/each}}
-        <p class="card-text">
-            <small class="text-body-secondary">Released at {{released}}</small>
-        </p>
-    </div>
+<div class="col">
+    <div class="card mb-3 border-success h-100" style="max-width: 15rem;">
+        {{#if deletable}}
+        {{#if listId}}
+        <form class="position-absolute top-0 end-0 m-2" method="POST" action="/lists/{{listId}}/games/{{id}}/remove">
 
-    {{#if listId}}
-    <div style="margin: 5px;">
-        <form action="./add" method="GET">
-            <input type="text" name="gameId" value="{{id}}" hidden>
-            <button type="submit" name="page" value="1" class="btn btn-success w-100">
-                Add to list
+            <button type="sub mit" class="btn btn-danger btn-sm" aria-label="Remove game">
+                <i class="bi bi-trash"></i>
             </button>
         </form>
+        {{/if}}
+        {{/if}}
+
+        <img src="{{background_image}}" class="card-img-top" alt="...">
+        <div class="card-body">
+            <h5 class="card-title">{{name}}</h5>
+            {{!-- <p class="card-text description">{{description}}</p> --}}
+            {{#if website}}
+            <p class="card-text">
+                <small class="text-body-secondary">More info at <a href="{{website}}">{{name}}</a></small>
+            </p>
+            {{/if}}
+            {{#each platforms}}
+            <span class="badge text-bg-secondary">{{platform.name}}</span>
+            {{/each}}
+            {{#each genres}}
+            <span class="badge text-bg-info">{{name}}</span>
+            {{/each}}
+            {{#each developers}}
+            <span class="badge text-bg-dark">{{name}}</span>
+            {{/each}}
+            <p class="card-text">
+                <small class="text-body-secondary">Released at {{released}}</small>
+            </p>
+        </div>
+
+        <div style="margin: 5px;">
+            {{#if listId}}
+            {{#unless deletable}}
+            <button type="submit" formaction="/lists/{{listId}}/add?gameId={{id}}" formmethod="post"
+                class="btn btn-success w-100">
+                Add to List
+            </button>
+            {{/unless}}
+            {{else}}
+            <a href="/games/{{id}}" class="btn btn-outline-primary w-100">View Details</a>
+            {{/if}}
+        </div>
     </div>
-    {{/if}}
 </div>

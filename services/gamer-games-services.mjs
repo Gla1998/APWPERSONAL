@@ -70,11 +70,13 @@ export default function (gameData) {
      * @param {number} gameId - Game ID.
      * @returns {Promise<Object>} Resulting game or list.
      */
-    async function fetchRawgGameById(gameId) {
+    async function fetchRawgGameById(gameId, { refresh = false } = {}) {
         validateNumber(gameId, "gameId");
 
-        const game = await gameData.getGameById(gameId); // Object | undefined
-        if (game) return game
+        if (!refresh) {
+            const game = await gameData.getGameById(gameId);
+            if (game) return game;
+        }
 
         return gameData.fetchRawgGameById(gameId)
     }

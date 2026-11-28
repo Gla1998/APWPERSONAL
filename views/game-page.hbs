@@ -15,17 +15,17 @@
               </p>
               {{/if}}
             </div>
-
             {{> gameSearch genres=genres platforms=platforms selectedGenres=selectedGenres
             selectedPlatforms=selectedPlatforms}}
-
           </div>
         </div>
+        {{#if games}}
         <div class="row">
           <div class="col-lg-12 mx-auto">
             {{> gameView items=games currPage=currPage next=next prev=prev listId=listId}}
           </div>
         </div>
+        {{/if}}
       </form>
     </div>
   </div>

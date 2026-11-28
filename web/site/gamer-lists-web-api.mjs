@@ -8,7 +8,7 @@ const RESOURCES = {
     LIST_CREATOR: '/create-list',
     LIST_DELETER: '/delete-list',
     LIST_EDITOR: '/edit-list',
-    LIST_ADD_GAME: '/add/',
+    LIST_ADD_GAME: '/:id/add',
 }
 
 /**
@@ -95,18 +95,10 @@ export default function (listServices, usersServices) {
     }
 
     async function handlePostAddGameToList(req, res) {
-
         const { id } = req.params;
-        const { gameId } = req.body;
-        
-        console.log(id, gameId);
-        await listServices.addGameToUserList(req.user.id, id, gameId)
-        const lists = await listServices.getUsersList(req.user.id);
-        try {
-            res.render('lists', { layout: "layouts/main", user: req.user, lists: lists });
-        } catch (err) {
-            res.status(500).render('error', { message: 'Error loading home page', status: 500 });
-        }
+        const { gameId } = req.query;
+        await listServices.addGameToUserList(req.user.id, id, Number(gameId));
+        res.redirect(303, '/lists');
     }
 
 }

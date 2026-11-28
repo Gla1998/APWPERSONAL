@@ -1,0 +1,59 @@
+<article class="container">
+    <a href="/games" class="btn btn-outline-secondary btn-sm mb-4">Browse Games</a>
+    <h1 class="mb-4">{{game.name}}</h1>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            {{#if game.background_image}}
+            <img src="{{game.background_image}}" alt="{{game.name}}" class="img-fluid rounded mb-4">
+            {{/if}}
+
+            {{#if description}}
+            <section>
+                <h2 class="h4">About the game</h2>
+                <div style="white-space: pre-line">{{description}}</div>
+            </section>
+            {{/if}}
+        </div>
+
+        <div class="col-lg-5">
+            <section class="card">
+                <div class="card-body">
+                    <h2 class="h4 card-title">Game information</h2>
+                    <dl class="mb-0">
+                        <dt>RAWG ID</dt>
+                        <dd>{{game.id}}</dd>
+                        {{#if game.released}}
+                        <dt>Release date</dt>
+                        <dd>{{game.released}}</dd>
+                        {{/if}}
+                        {{#if game.rating includeZero=true}}
+                        <dt>RAWG rating</dt>
+                        <dd>{{game.rating}} / 5</dd>
+                        {{/if}}
+                        {{#if game.platforms}}
+                        <dt>Platforms</dt>
+                        <dd>{{#each game.platforms}}{{platform.name}}{{#unless @last}}, {{/unless}}{{/each}}</dd>
+                        {{/if}}
+                        {{#if game.genres}}
+                        <dt>Genres</dt>
+                        <dd>{{#each game.genres}}{{name}}{{#unless @last}}, {{/unless}}{{/each}}</dd>
+                        {{/if}}
+                        {{#if game.developers}}
+                        <dt>Developers</dt>
+                        <dd>{{#each game.developers}}{{name}}{{#unless @last}}, {{/unless}}{{/each}}</dd>
+                        {{/if}}
+                        {{#if game.publishers}}
+                        <dt>Publishers</dt>
+                        <dd>{{#each game.publishers}}{{name}}{{#unless @last}}, {{/unless}}{{/each}}</dd>
+                        {{/if}}
+                        {{#if website}}
+                        <dt>Website</dt>
+                        <dd><a href="{{website}}" class="text-break">{{website}}</a></dd>
+                        {{/if}}
+                    </dl>
+                </div>
+            </section>
+        </div>
+    </div>
+</article>
