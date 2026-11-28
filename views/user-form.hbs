@@ -1,22 +1,22 @@
-<div class="row">
-  <div class="col-lg-8 mx-auto">
-    <div class="container">
-      <form action="{{action}}" method="post">
-        {{#if user}}
-        <h2>Edit user [<span style="color:#1e1e80; text-decoration: underline">{{user.username}}]</span></h2>
-        {{else}}
-        <h2>Create a new user:</h2>
-        {{/if}}
-        <div class="mb-3">
-          {{#if list}}
-          <input type="text" name="id" value="{{user.id}}" hidden>
-          {{/if}}
+<div class="container">
+  <section class="card col-lg-8 mx-auto" aria-labelledby="profile-edit-title">
+    <div class="card-body p-4 p-md-5">
+      <h1 id="profile-edit-title" class="h2 mb-4">Edit profile</h1>
+      <form action="/users/edit-user" method="post">
+        <div class="mb-4">
           <label for="username" class="form-label">Username</label>
-          <input type="text" class="form-control" name="username" id="username" placeholder="Nome de Utilizador"
-            value="{{#if user}}{{user.username}}{{/if}}">
+          <input type="text" name="username" id="username" value="{{username}}" required
+            class="form-control{{#if usernameError}} is-invalid{{/if}}" {{#if usernameError}}aria-invalid="true"
+            aria-describedby="username-error" {{/if}}>
+          {{#if usernameError}}
+          <div class="invalid-feedback" id="username-error">{{usernameError}}</div>
+          {{/if}}
         </div>
-        <button type="submit" class="btn btn-primary mb-3">Finish</button>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="submit" class="btn btn-success">Save changes</button>
+          <a href="/users" class="btn btn-outline-secondary">Cancel</a>
+        </div>
       </form>
     </div>
-  </div>
+  </section>
 </div>

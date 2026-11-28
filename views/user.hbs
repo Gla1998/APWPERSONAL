@@ -1,13 +1,22 @@
-<div class="row">
-  <div class="col-lg-8 mx-auto">
-    <div class="container">
-      <div class="mb-3">
-        <p>ID: <strong>{{user.id}}</strong></p>
-        <p>Username: <strong>{{user.username}}</strong></p>
-        <p>Token: <strong>{{user.token}}</strong></p>
+<div class="container">
+  <section class="card col-lg-8 mx-auto" aria-labelledby="profile-title">
+    <div class="card-body p-4 p-md-5">
+      {{#if accountDeleted}}
+      <h1 id="profile-title" class="h2 mb-0">Account deleted</h1>
+      {{else}}
+      <h1 id="profile-title" class="h2 mb-4">My profile</h1>
+      <dl class="mb-4">
+        <dt class="text-body-secondary">Username</dt>
+        <dd class="fs-4 mb-0">{{user.username}}</dd>
+      </dl>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="/users/edit" class="btn btn-success">Edit profile</a>
+        <form action="/users/delete-user" method="post"
+          onsubmit="return window.confirm('Permanently delete your account?');">
+          <button type="submit" class="btn btn-outline-danger">Delete account</button>
+        </form>
       </div>
-      <a class="btn btn-primary mb-3" href="/users/{{user.id}}/edit" role="button">Editar</a>
-      </form>
+      {{/if}}
     </div>
-  </div>
+  </section>
 </div>

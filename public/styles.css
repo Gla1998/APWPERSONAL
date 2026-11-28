@@ -4,6 +4,10 @@ body {
     flex-direction: column;
 }
 
+.text-title {
+    font-variant: small-caps;
+}
+
 .home-hero {
     color: #fff;
     background: linear-gradient(125deg, #102a23, #185645);
