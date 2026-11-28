@@ -9,6 +9,7 @@ const RESOURCES = {
     LIST_DELETER: '/delete-list',
     LIST_EDITOR: '/edit-list',
     LIST_ADD_GAME: '/:id/add',
+    LIST_REMOVE_GAME: '/:id/games/:gameId/remove',
 }
 
 /**
@@ -32,6 +33,7 @@ export default function (listServices, usersServices) {
     router.get(RESOURCES.LIST_DELETER, handleRemoveUserList);
     router.get(RESOURCES.EDIT_LIST, handleEditUserList);
     router.post(RESOURCES.LIST_ADD_GAME, handlePostAddGameToList);
+    router.post(RESOURCES.LIST_REMOVE_GAME, handlePostRemoveGameToList);
 
     return router;
 
@@ -98,6 +100,13 @@ export default function (listServices, usersServices) {
         const { id } = req.params;
         const { gameId } = req.query;
         await listServices.addGameToUserList(req.user.id, id, Number(gameId));
+        res.redirect(303, '/lists');
+    }
+
+    async function handlePostRemoveGameToList(req, res) {
+        const { id, gameId } = req.params;
+
+        await listServices.removeGameFromUserList(req.user.id, id, Number(gameId));
         res.redirect(303, '/lists');
     }
 

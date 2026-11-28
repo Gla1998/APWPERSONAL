@@ -4,6 +4,31 @@ body {
     flex-direction: column;
 }
 
+.home-hero {
+    color: #fff;
+    background: linear-gradient(125deg, #102a23, #185645);
+}
+
+.home-greeting {
+    color: #bdebd5;
+}
+
+.home-intro {
+    max-width: 38rem;
+    color: #d5eae2;
+}
+
+.home-art {
+    width: 11rem;
+    aspect-ratio: 1;
+    place-items: center;
+    border: 1px solid #ffffff40;
+    background: #ffffff12;
+    color: #bdebd5;
+    font-size: 5rem;
+    line-height: 1;
+}
+
 
 .games {
     display: grid;
@@ -12,6 +37,13 @@ body {
 
 .games .card {
     margin-inline: 5px;
+}
+
+.game-card .card-img-top {
+    height: 9rem;
+    max-height: 10rem;
+    object-fit: cover;
+    flex-shrink: 0;
 }
 
 .list-container .card .description {

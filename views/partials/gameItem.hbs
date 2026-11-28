@@ -1,10 +1,10 @@
 <div class="col">
-    <div class="card mb-3 border-success h-100" style="max-width: 15rem;">
+    <div class="card game-card mb-3 h-100 border-success">
         {{#if deletable}}
         {{#if listId}}
         <form class="position-absolute top-0 end-0 m-2" method="POST" action="/lists/{{listId}}/games/{{id}}/remove">
 
-            <button type="sub mit" class="btn btn-danger btn-sm" aria-label="Remove game">
+            <button type="submit" class="btn btn-danger btn-sm" aria-label="Remove game">
                 <i class="bi bi-trash"></i>
             </button>
         </form>
@@ -34,17 +34,17 @@
             </p>
         </div>
 
-        <div style="margin: 5px;">
-            {{#if listId}}
+        <div class="flex-shrink-0" style="margin: 5px;">
             {{#unless deletable}}
+            {{#if listId}}
             <button type="submit" formaction="/lists/{{listId}}/add?gameId={{id}}" formmethod="post"
                 class="btn btn-success w-100">
                 Add to List
             </button>
-            {{/unless}}
             {{else}}
             <a href="/games/{{id}}" class="btn btn-outline-primary w-100">View Details</a>
             {{/if}}
+            {{/unless}}
         </div>
     </div>
 </div>
