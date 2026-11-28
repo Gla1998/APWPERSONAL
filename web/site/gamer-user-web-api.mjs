@@ -1,7 +1,9 @@
 import express from "express"
 import { createAuthenticationMiddleWareFunc } from "../../middleware/middlewares.mjs";
 import { ERROR_CODES } from "../errors/errors.mjs";
-import { validateText } from "../utils/utils.mjs";
+import { HTTP_CODES, HEADER_FIELDS, validateHeaderMethodParams } from "../utils/utils.mjs";
+
+const usernameRequest = { POST: { body: ["username"] } };
 
 const RESOURCES = {
     USERS: '/',
@@ -42,30 +44,30 @@ export default function (usersServices) {
     }
 
     async function handlePostUserUpdate(req, res) {
-        const username = req.body?.username;
+        validateHeaderMethodParams(usernameRequest, req, HEADER_FIELDS.BODY);
         try {
-            validateText(username, 'username');
-            await usersServices.partialUpdateUser(req.user.id, username.trim());
+            const username = req.body?.username;
+            await usersServices.partialUpdateUser(req.user.id, typeof username === 'string' ? username.trim() : username);
         } catch (err) {
             if (err.code !== ERROR_CODES.INVALID_PARAMETER_CODE) throw err;
-            return res.status(400).render('user-form', {
+            return res.status(HTTP_CODES.BAD_REQUEST).render('user-form', {
                 layout: 'layouts/main',
                 user: req.user,
                 username,
                 usernameError: err.description
             });
         }
-        res.redirect(303, '/users');
+        res.redirect(HTTP_CODES.SEE_OTHER, '/users');
     }
 
     async function handlePostUserCreate(req, res) {
-
-        const { username } = req.body
+        validateHeaderMethodParams(usernameRequest, req, HEADER_FIELDS.BODY);
+        const { username } = req.body;
         const token = crypto.randomUUID()
 
         await usersServices.saveUser(username, token);
 
-        res.redirect(303, '/users');
+        res.redirect(HTTP_CODES.SEE_OTHER, '/users');
     }
 
     async function handlePostUserDelete(req, res) {

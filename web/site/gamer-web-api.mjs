@@ -1,5 +1,6 @@
 import express from 'express';
 import { createAuthenticationMiddleWareFunc, simualteAuthenticationMiddleware } from "../../middleware/middlewares.mjs";
+import { HTTP_CODES } from "../utils/utils.mjs";
 
 const RESOURCES = {
     BASE: '/',
@@ -30,7 +31,7 @@ export default function (usersServices) {
         try {
             res.render('home', { layout: "layouts/main", user: req.user });
         } catch (err) {
-            res.status(500).render('error', { message: 'Error loading home page', status: 500 });
+            res.status(HTTP_CODES.INTERNAL_SERVER_ERROR).render('error', { message: 'Error loading home page', status: HTTP_CODES.INTERNAL_SERVER_ERROR });
         }
     }
 
@@ -38,7 +39,7 @@ export default function (usersServices) {
         try {
             res.render('register', { layout: "layouts/main" });
         } catch (err) {
-            res.status(500).render('error', { message: 'Error loading home page', status: 500 });
+            res.status(HTTP_CODES.INTERNAL_SERVER_ERROR).render('error', { message: 'Error loading home page', status: HTTP_CODES.INTERNAL_SERVER_ERROR });
         }
     }
 }

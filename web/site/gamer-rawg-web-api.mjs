@@ -1,5 +1,6 @@
 import express from 'express';
 import { createAuthenticationMiddleWareFunc, simualteAuthenticationMiddleware } from "../../middleware/middlewares.mjs";
+import { HTTP_CODES, validateIfAllFieldsArePresent } from "../utils/utils.mjs";
 
 const RESOURCES = {
     GAMES: '/',
@@ -30,6 +31,7 @@ export default function (gamesServices, usersServices) {
     return router;
 
     async function handleGetGameDetails(req, res) {
+        validateIfAllFieldsArePresent(req.params, ["id"]);
         const game = await gamesServices.fetchRawgGameById(Number(req.params.id));
         const description = game.description_raw || game.description;
         
@@ -52,12 +54,11 @@ export default function (gamesServices, usersServices) {
                 user: req.user
             });
         } catch (err) {
-            res.status(500).render('error', { message: 'Error loading home page', status: 500 });
+            res.status(HTTP_CODES.INTERNAL_SERVER_ERROR).render('error', { message: 'Error loading home page', status: HTTP_CODES.INTERNAL_SERVER_ERROR });
         }
     }
 
     async function handleGetRawgGames(req, res) {
-
         const { search, genres, platforms, page, pageSize } = req.query;
 
         const { next, previous, results } = await gamesServices.fetchRawgGameWithFilters(search, genres, platforms, page, pageSize);
@@ -88,7 +89,7 @@ export default function (gamesServices, usersServices) {
         try {
             res.render('game-page', viewBody);
         } catch (err) {
-            res.status(500).render('error', { message: 'Error loading home page', status: 500 });
+            res.status(HTTP_CODES.INTERNAL_SERVER_ERROR).render('error', { message: 'Error loading home page', status: HTTP_CODES.INTERNAL_SERVER_ERROR });
         }
     }
 
