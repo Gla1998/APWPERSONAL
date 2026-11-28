@@ -4,9 +4,9 @@ import { createAuthenticationMiddleWareFunc, simualteAuthenticationMiddleware } 
 const RESOURCES = {
     LISTS: '/',
     CREATE_LIST: '/create',
-    EDIT_LIST: '/edit',
+    EDIT_LIST: '/:id/edit',
     LIST_CREATOR: '/create-list',
-    LIST_DELETER: '/delete-list',
+    LIST_DELETER: '/:id/remove',
     LIST_EDITOR: '/edit-list',
     LIST_ADD_GAME: '/:id/add',
     LIST_REMOVE_GAME: '/:id/games/:gameId/remove',
@@ -30,8 +30,8 @@ export default function (listServices, usersServices) {
     router.post(RESOURCES.LIST_CREATOR, handlePostCreateUserList);
     router.post(RESOURCES.LIST_EDITOR, handlePostUpdateUserList);
     router.get(RESOURCES.CREATE_LIST, handleCreateUserList);
-    router.get(RESOURCES.LIST_DELETER, handleRemoveUserList);
-    router.get(RESOURCES.EDIT_LIST, handleEditUserList);
+    router.post(RESOURCES.LIST_DELETER, handleRemoveUserList);
+    router.post(RESOURCES.EDIT_LIST, handleEditUserList);
     router.post(RESOURCES.LIST_ADD_GAME, handlePostAddGameToList);
     router.post(RESOURCES.LIST_REMOVE_GAME, handlePostRemoveGameToList);
 
@@ -46,29 +46,24 @@ export default function (listServices, usersServices) {
         }
     }
     async function handleRemoveUserList(req, res) {
-        const { id } = req.query;
+        const { id } = req.params;
         await listServices.removeUserListById(req.user.id, id)
-        const lists = await listServices.getUsersList(req.user.id);
-        try {
-            res.render('lists', { layout: "layouts/main", user: req.user, lists: lists });
-        } catch (err) {
-            res.status(500).render('error', { message: 'Error loading home page', status: 500 });
-        }
+        res.redirect(303, '/lists');
     }
 
     async function handleCreateUserList(req, res) {
         try {
-            res.render('list-form', { layout: "layouts/main", action: '/create-list', user: req.user });
+            res.render('list-form', { layout: "layouts/main", action: '/lists/create-list', user: req.user });
         } catch (err) {
             res.status(500).render('error', { message: 'Error loading home page', status: 500 });
         }
     }
 
     async function handleEditUserList(req, res) {
-        const { id } = req.query;
+        const { id } = req.params;
         const list = await listServices.getUserListById(req.user.id, id);
         try {
-            res.render('list-form', { layout: "layouts/main", action: '/edit-list', user: req.user, list: list });
+            res.render('list-form', { layout: "layouts/main", action: '/lists/edit-list', user: req.user, list: list });
         } catch (err) {
             res.status(500).render('error', { message: 'Error loading home page', status: 500 });
         }
@@ -77,23 +72,13 @@ export default function (listServices, usersServices) {
     async function handlePostCreateUserList(req, res) {
         const { name, description } = req.body;
         await listServices.createUserList(req.user.id, name, description)
-        const lists = await listServices.getUsersList(req.user.id);
-        try {
-            res.render('lists', { layout: "layouts/main", user: req.user, lists: lists });
-        } catch (err) {
-            res.status(500).render('error', { message: 'Error loading home page', status: 500 });
-        }
+        res.redirect(303, '/lists');
     }
 
     async function handlePostUpdateUserList(req, res) {
         const { name, description, id } = req.body;
         await listServices.updateUserList(req.user.id, id, name, description)
-        const lists = await listServices.getUsersList(req.user.id);
-        try {
-            res.render('lists', { layout: "layouts/main", user: req.user, lists: lists });
-        } catch (err) {
-            res.status(500).render('error', { message: 'Error loading home page', status: 500 });
-        }
+        res.redirect(303, '/lists');
     }
 
     async function handlePostAddGameToList(req, res) {
@@ -105,7 +90,6 @@ export default function (listServices, usersServices) {
 
     async function handlePostRemoveGameToList(req, res) {
         const { id, gameId } = req.params;
-
         await listServices.removeGameFromUserList(req.user.id, id, Number(gameId));
         res.redirect(303, '/lists');
     }

@@ -3,7 +3,7 @@ import { createAuthenticationMiddleWareFunc } from "../../middleware/middlewares
 
 const RESOURCES = {
     USERS: '/',
-    EDIT_USER: '/edit',
+    EDIT_USER: '/:id/edit',
     USER_EDITOR: '/edit-user',
     USER_CREATOR: '/create-user',
 }
@@ -22,7 +22,7 @@ export default function (usersServices) {
     router.use(RESOURCES.USERS, authMiddleware);
     router.get(RESOURCES.USERS, handleGetUserInformation);
     router.get(RESOURCES.EDIT_USER, handleGetUserUpdateInformation);
-    router.get(RESOURCES.USER_EDITOR, handlePostUserUpdate);
+    router.post(RESOURCES.USER_EDITOR, handlePostUserUpdate);
     router.post(RESOURCES.USER_CREATOR, handlePostUserCreate);
     return router;
 
@@ -38,10 +38,10 @@ export default function (usersServices) {
     }
 
     async function handleGetUserUpdateInformation(req, res) {
-
+        
         const user = await usersServices.fetchUser(req.user.id)
         try {
-            res.render('user-form', { layout: "layouts/main", action: '/edit-user', user: user });
+            res.render('user-form', { layout: "layouts/main", action: '/users/edit-user', user: user });
         } catch (err) {
             res.status(500).render('error', { message: 'Error loading home page', status: 500 });
         }
@@ -51,27 +51,17 @@ export default function (usersServices) {
         const { username } = req.body;
 
         await usersServices.partialUpdateUser(req.user.id, username);
-        const user = await usersServices.fetchUser(req.user.id)
-
-        try {
-            res.render('user', { layout: "layouts/main", user: user });
-        } catch (err) {
-            res.status(500).render('error', { message: 'Error loading home page', status: 500 });
-        }
+        res.redirect(303, '/users');
     }
 
     async function handlePostUserCreate(req, res) {
-        
+
         const { username } = req.body
         const token = crypto.randomUUID()
 
-        const user = await usersServices.saveUser(username, token);
+        await usersServices.saveUser(username, token);
 
-        try {
-            res.render('user', { layout: "layouts/main", user: user });
-        } catch (err) {
-            res.status(500).render('error', { message: 'Error loading home page', status: 500 });
-        }
+        res.redirect(303, '/users');
     }
 
 }

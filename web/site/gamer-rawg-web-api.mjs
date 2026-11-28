@@ -30,7 +30,7 @@ export default function (gamesServices, usersServices) {
     return router;
 
     async function handleGetGameDetails(req, res) {
-        const game = await gamesServices.fetchRawgGameById(Number(req.params.id), { refresh: true });
+        const game = await gamesServices.fetchRawgGameById(Number(req.params.id));
         const description = game.description_raw || game.description;
         
         const website = game.website ? game.website : undefined;
