@@ -46,6 +46,7 @@ export default function (gamesServices, usersServices) {
             res.render('game-page', {
                 layout: "layouts/main",
                 action: "/games/search",
+                showDetails: true,
                 genres, platforms,
                 currPage: 1,
                 user: req.user
@@ -68,9 +69,13 @@ export default function (gamesServices, usersServices) {
         const nextPage = currPage + 1;
         const prevPage = Math.max(currPage - 1, 1);
 
+        const { id: listId } = req.params;
         const viewBody = {
             layout: "layouts/main",
             games: results,
+            listId,
+            showDetails: !listId,
+            search,
             genres: cachedGenres,
             selectedGenres: genres,
             platforms: cachedPlatforms,
@@ -80,13 +85,6 @@ export default function (gamesServices, usersServices) {
             prev: previous ? prevPage : undefined,
             user: req.user
         }
-        const listId = req?.params?.id
-
-
-        if (listId) {
-            viewBody.listId = listId
-        }
-
         try {
             res.render('game-page', viewBody);
         } catch (err) {

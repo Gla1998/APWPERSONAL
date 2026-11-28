@@ -14,7 +14,9 @@
         <img src="{{background_image}}" class="card-img-top" alt="...">
         <div class="card-body">
             <h5 class="card-title">{{name}}</h5>
-            {{!-- <p class="card-text description">{{description}}</p> --}}
+            {{#if rating}}
+            <p class="card-text small text-body-secondary">Rating: <span class="text-success fw-bold">{{rating}}</span> / 5</p>
+            {{/if}}
             {{#if website}}
             <p class="card-text">
                 <small class="text-body-secondary">More info at <a href="{{website}}">{{name}}</a></small>
@@ -35,16 +37,14 @@
         </div>
 
         <div class="flex-shrink-0" style="margin: 5px;">
-            {{#unless deletable}}
-            {{#if listId}}
+            {{#if showDetails}}
+            <a href="/games/{{id}}" class="btn btn-outline-primary w-100">View Details</a>
+            {{else if listId}}
             <button type="submit" formaction="/lists/{{listId}}/add?gameId={{id}}" formmethod="post"
                 class="btn btn-success w-100">
                 Add to List
             </button>
-            {{else}}
-            <a href="/games/{{id}}" class="btn btn-outline-primary w-100">View Details</a>
             {{/if}}
-            {{/unless}}
         </div>
     </div>
 </div>

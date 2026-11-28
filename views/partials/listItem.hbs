@@ -13,7 +13,7 @@
             </div>
             <div class="row row-cols-1 row-cols-md-5 g-4">
                 {{#each games}}
-                {{> gameItem this listId=../id deletable=true}}
+                {{> gameItem this listId=../id deletable=true showDetails=true}}
                 {{else}}
                 <h5>No Games</h5>
                 {{/each}}

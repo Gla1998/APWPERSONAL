@@ -2,7 +2,7 @@
     {{>pagination currPage=currPage prev=prev next=next}}
         <div class="row row-cols-1 row-cols-md-5 g-4">
             {{#each items}}
-            {{> gameItem this listId=../listId deletable=false}}
+            {{> gameItem this listId=../listId deletable=../deletable showDetails=../showDetails}}
             {{else}}
             <h5>No Games</h5>
             {{/each}}
