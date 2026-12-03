@@ -1,6 +1,6 @@
 import express from 'express';
 import { createAuthenticationMiddleWareFunc, simualteAuthenticationMiddleware } from "../../middleware/middlewares.mjs";
-import { HTTP_CODES } from "../utils/utils.mjs";
+import { handleRequest } from './gamer-rawg-web-api.mjs';
 
 const RESOURCES = {
     BASE: '/',
@@ -21,25 +21,17 @@ export default function (usersServices) {
     const router = express.Router();
     router.use(express.urlencoded());
     router.use(simualteAuthenticationMiddleware());
-    router.use(RESOURCES.BASE, authMiddleware);
-    router.get(RESOURCES.BASE, handleGetHome);
-    router.get(RESOURCES.REGISTER, handleGetRegister);
+    router.get(RESOURCES.BASE, authMiddleware, handleRequest(handleGetHome));
+    router.get(RESOURCES.REGISTER, handleRequest(handleGetRegister));
+
 
     return router;
 
     async function handleGetHome(req, res) {
-        try {
-            res.render('home', { layout: "layouts/main", user: req.user });
-        } catch (err) {
-            res.status(HTTP_CODES.INTERNAL_SERVER_ERROR).render('error', { message: 'Error loading home page', status: HTTP_CODES.INTERNAL_SERVER_ERROR });
-        }
+        res.render('home', { layout: "layouts/main", user: req.user });
     }
 
     async function handleGetRegister(req, res) {
-        try {
-            res.render('register', { layout: "layouts/main" });
-        } catch (err) {
-            res.status(HTTP_CODES.INTERNAL_SERVER_ERROR).render('error', { message: 'Error loading home page', status: HTTP_CODES.INTERNAL_SERVER_ERROR });
-        }
+        res.render('register', { layout: "layouts/main" });
     }
 }

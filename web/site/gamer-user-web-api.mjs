@@ -2,6 +2,7 @@ import express from "express"
 import { createAuthenticationMiddleWareFunc } from "../../middleware/middlewares.mjs";
 import { ERROR_CODES } from "../errors/errors.mjs";
 import { HTTP_CODES, HEADER_FIELDS, validateHeaderMethodParams } from "../utils/utils.mjs";
+import { handleRequest } from "./gamer-rawg-web-api.mjs";
 
 const usernameRequest = { POST: { body: ["username"] } };
 
@@ -25,11 +26,11 @@ export default function (usersServices) {
     const router = express.Router();
     router.use(express.urlencoded({ extended: false }));
     router.use(RESOURCES.USERS, authMiddleware);
-    router.get(RESOURCES.USERS, handleGetUserInformation);
-    router.get(RESOURCES.EDIT_USER, handleGetUserUpdateInformation);
-    router.post(RESOURCES.USER_EDITOR, handlePostUserUpdate);
-    router.post(RESOURCES.USER_CREATOR, handlePostUserCreate);
-    router.post(RESOURCES.USER_DELETER, handlePostUserDelete);
+    router.get(RESOURCES.USERS, handleRequest(handleGetUserInformation));
+    router.get(RESOURCES.EDIT_USER, handleRequest(handleGetUserUpdateInformation));
+    router.post(RESOURCES.USER_EDITOR, handleRequest(handlePostUserUpdate));
+    router.post(RESOURCES.USER_CREATOR, handleRequest(handlePostUserCreate));
+    router.post(RESOURCES.USER_DELETER, handleRequest(handlePostUserDelete));
     return router;
 
 
@@ -45,19 +46,11 @@ export default function (usersServices) {
 
     async function handlePostUserUpdate(req, res) {
         validateHeaderMethodParams(usernameRequest, req, HEADER_FIELDS.BODY);
-        try {
-            const username = req.body?.username;
-            await usersServices.partialUpdateUser(req.user.id, typeof username === 'string' ? username.trim() : username);
-        } catch (err) {
-            if (err.code !== ERROR_CODES.INVALID_PARAMETER_CODE) throw err;
-            return res.status(HTTP_CODES.BAD_REQUEST).render('user-form', {
-                layout: 'layouts/main',
-                user: req.user,
-                username,
-                usernameError: err.description
-            });
-        }
-        res.redirect(HTTP_CODES.SEE_OTHER, '/users');
+
+        const username = req.body?.username;
+        await usersServices.partialUpdateUser(req.user.id, typeof username === 'string' ? username.trim() : username);
+
+        res.redirect(HTTP_CODES.FOUND, '/users');
     }
 
     async function handlePostUserCreate(req, res) {
@@ -67,7 +60,7 @@ export default function (usersServices) {
 
         await usersServices.saveUser(username, token);
 
-        res.redirect(HTTP_CODES.SEE_OTHER, '/users');
+        res.redirect(HTTP_CODES.FOUND, '/users');
     }
 
     async function handlePostUserDelete(req, res) {

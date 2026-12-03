@@ -8,10 +8,16 @@ body {
     font-variant: small-caps;
 }
 
-.home-hero {
+.home-container {
     color: #fff;
     background: linear-gradient(125deg, #102a23, #185645);
 }
+
+.error-container {
+    color: #fff;
+    background: linear-gradient(125deg, #521818, #561818);
+}
+
 
 .home-greeting {
     color: #bdebd5;
@@ -33,6 +39,9 @@ body {
     line-height: 1;
 }
 
+.error-art {
+    color: #fff;
+}
 
 .games {
     display: grid;

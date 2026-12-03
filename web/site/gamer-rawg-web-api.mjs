@@ -23,10 +23,10 @@ export default function (gamesServices, usersServices) {
     router.use(express.urlencoded());
     router.use(simualteAuthenticationMiddleware());
     router.use(RESOURCES.GAMES, authMiddleware);
-    router.get(RESOURCES.GAMES, handleGetRawgSearchPage);
-    router.get(RESOURCES.SEARCH_GAME, handleGetRawgGames);
-    router.get(RESOURCES.LIST_GAMES, handleGetRawgGames);
-    router.get(RESOURCES.GAME, handleGetGameDetails);
+    router.get(RESOURCES.GAMES, handleRequest(handleGetRawgSearchPage));
+    router.get(RESOURCES.SEARCH_GAME, handleRequest(handleGetRawgGames));
+    router.get(RESOURCES.LIST_GAMES, handleRequest(handleGetRawgGames));
+    router.get(RESOURCES.GAME, handleRequest(handleGetGameDetails));
 
     return router;
 
@@ -34,7 +34,7 @@ export default function (gamesServices, usersServices) {
         validateIfAllFieldsArePresent(req.params, ["id"]);
         const game = await gamesServices.fetchRawgGameById(Number(req.params.id));
         const description = game.description_raw || game.description;
-        
+
         const website = game.website ? game.website : undefined;
 
         res.render('game-details', { layout: 'layouts/main', game, description, website, user: req.user });
@@ -44,18 +44,14 @@ export default function (gamesServices, usersServices) {
         const platforms = await gamesServices.fetchRawgAllPlatforms();
         const genres = await gamesServices.fetchRawgAllGenres();
 
-        try {
-            res.render('game-page', {
-                layout: "layouts/main",
-                action: "/games/search",
-                showDetails: true,
-                genres, platforms,
-                currPage: 1,
-                user: req.user
-            });
-        } catch (err) {
-            res.status(HTTP_CODES.INTERNAL_SERVER_ERROR).render('error', { message: 'Error loading home page', status: HTTP_CODES.INTERNAL_SERVER_ERROR });
-        }
+        res.render('game-page', {
+            layout: "layouts/main",
+            action: "/games/search",
+            showDetails: true,
+            genres, platforms,
+            currPage: 1,
+            user: req.user
+        });
     }
 
     async function handleGetRawgGames(req, res) {
@@ -86,11 +82,19 @@ export default function (gamesServices, usersServices) {
             prev: previous ? prevPage : undefined,
             user: req.user
         }
-        try {
-            res.render('game-page', viewBody);
-        } catch (err) {
-            res.status(HTTP_CODES.INTERNAL_SERVER_ERROR).render('error', { message: 'Error loading home page', status: HTTP_CODES.INTERNAL_SERVER_ERROR });
-        }
+        res.render('game-page', viewBody);
     }
 
+}
+
+export function handleRequest(requestAction, status = HTTP_CODES.INTERNAL_SERVER_ERROR) {
+    return async function (req, res) {
+        try {
+            await requestAction(req, res)
+        } catch (error) {
+            console.log("Error catched");
+            res.status(status)
+                .render('error', error);
+        }
+    }
 }

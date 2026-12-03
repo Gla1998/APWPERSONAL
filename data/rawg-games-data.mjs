@@ -92,7 +92,8 @@ export function fetchRawgPlatforms() {
  */
 export function fetchRawgGenres() {
     return fetchRawgGames(`${API_BASE_PATH}/genres?key=${API_KEY}`)
-        .then(data => data.results).then(fetchedGenres => {
+        .then(data => data.results)
+        .then(fetchedGenres => {
             genres = fetchedGenres;
             return fetchedGenres
         })
@@ -118,8 +119,11 @@ async function storeRawgGamesToCache(games) {
 function fetchRawgGames(fullPath) {
     return fetch(fullPath)
         .then(resp => {
-            if (resp.status != 200) throw errors.RAWG_API_ERROR("Error connection to Rawg API")
+            if (resp.status != 200) throw errors.RAWG_API_ERROR("Rawg API request failed.")
             return resp.json()
+        })
+        .catch(err => {
+            throw errors.RAWG_API_ERROR("Error connecting to RAWG API");
         })
 }
 

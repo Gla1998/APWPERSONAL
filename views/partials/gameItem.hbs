@@ -1,5 +1,5 @@
 <div class="col">
-    <div class="card game-card mb-3 h-100 border-success">
+    <div class="card game-card mb-3 h-100 border-primary">
         {{#if deletable}}
         {{#if listId}}
         <form class="position-absolute top-0 end-0 m-2" method="POST" action="/lists/{{listId}}/games/{{id}}/remove">
@@ -11,11 +11,16 @@
         {{/if}}
         {{/if}}
 
+        {{#if background_image}}
         <img src="{{background_image}}" class="card-img-top" alt="...">
+        {{else }}
+        <img src="/no-image-found.png" class="card-img-top" alt="...">
+        {{/if}}
         <div class="card-body">
             <h5 class="card-title">{{name}}</h5>
             {{#if rating}}
-            <p class="card-text small text-body-secondary">Rating: <span class="text-success fw-bold">{{rating}}</span> / 5</p>
+            <p class="card-text small text-body-secondary">Rating: <span class="text-success fw-bold">{{rating}}</span>
+                / 5</p>
             {{/if}}
             {{#if website}}
             <p class="card-text">

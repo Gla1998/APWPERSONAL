@@ -1,6 +1,7 @@
 import express from 'express';
 import { createAuthenticationMiddleWareFunc, simualteAuthenticationMiddleware } from "../../middleware/middlewares.mjs";
 import { HTTP_CODES, HEADER_FIELDS, validateHeaderMethodParams } from "../utils/utils.mjs";
+import { handleRequest } from './gamer-rawg-web-api.mjs';
 
 const createListFields = ["name", "description"];
 const editListFields = ["id", ...createListFields];
@@ -36,63 +37,52 @@ export default function (listServices, usersServices) {
     router.use(express.urlencoded());
     router.use(simualteAuthenticationMiddleware());
     router.use(RESOURCES.LISTS, authMiddleware);
-    router.get(RESOURCES.LISTS, handleGetUserLists);
-    router.post(RESOURCES.LIST_CREATOR, handlePostCreateUserList);
-    router.post(RESOURCES.LIST_EDITOR, handlePostUpdateUserList);
-    router.get(RESOURCES.CREATE_LIST, handleCreateUserList);
-    router.post(RESOURCES.LIST_DELETER, handleRemoveUserList);
-    router.post(RESOURCES.EDIT_LIST, handleEditUserList);
-    router.post(RESOURCES.LIST_ADD_GAME, handlePostAddGameToList);
-    router.post(RESOURCES.LIST_REMOVE_GAME, handlePostRemoveGameToList);
+    router.get(RESOURCES.LISTS, handleRequest(handleGetUserLists));
+    router.post(RESOURCES.LIST_CREATOR, handleRequest(handlePostCreateUserList));
+    router.post(RESOURCES.LIST_EDITOR, handleRequest(handlePostUpdateUserList));
+    router.get(RESOURCES.CREATE_LIST, handleRequest(handleCreateUserList));
+    router.post(RESOURCES.LIST_DELETER, handleRequest(handleRemoveUserList));
+    router.post(RESOURCES.EDIT_LIST, handleRequest(handleEditUserList));
+    router.post(RESOURCES.LIST_ADD_GAME, handleRequest(handlePostAddGameToList));
+    router.post(RESOURCES.LIST_REMOVE_GAME, handleRequest(handlePostRemoveGameToList));
 
     return router;
 
     async function handleGetUserLists(req, res) {
         const lists = await listServices.getUsersList(req.user.id);
-        try {
-            res.render('lists', { layout: "layouts/main", user: req.user, lists: lists ?? [] });
-        } catch (err) {
-            res.status(HTTP_CODES.INTERNAL_SERVER_ERROR).render('error', { message: 'Error loading home page', status: HTTP_CODES.INTERNAL_SERVER_ERROR });
-        }
+        res.render('lists', { layout: "layouts/main", user: req.user, lists: lists ?? [] });
+
     }
     async function handleRemoveUserList(req, res) {
         validateHeaderMethodParams(listParams, req, HEADER_FIELDS.PARAM);
         const { id } = req.params;
         await listServices.removeUserListById(req.user.id, id)
-        res.redirect(HTTP_CODES.SEE_OTHER, '/lists');
+        res.redirect(HTTP_CODES.FOUND, '/lists');
     }
 
     async function handleCreateUserList(req, res) {
-        try {
-            res.render('list-form', { layout: "layouts/main", action: '/lists/create-list', user: req.user });
-        } catch (err) {
-            res.status(HTTP_CODES.INTERNAL_SERVER_ERROR).render('error', { message: 'Error loading home page', status: HTTP_CODES.INTERNAL_SERVER_ERROR });
-        }
+        res.render('list-form', { layout: "layouts/main", action: '/lists/create-list', user: req.user });
     }
 
     async function handleEditUserList(req, res) {
         validateHeaderMethodParams(listParams, req, HEADER_FIELDS.PARAM);
         const { id } = req.params;
         const list = await listServices.getUserListById(req.user.id, id);
-        try {
-            res.render('list-form', { layout: "layouts/main", action: '/lists/edit-list', user: req.user, list: list });
-        } catch (err) {
-            res.status(HTTP_CODES.INTERNAL_SERVER_ERROR).render('error', { message: 'Error loading home page', status: HTTP_CODES.INTERNAL_SERVER_ERROR });
-        }
+        res.render('list-form', { layout: "layouts/main", action: '/lists/edit-list', user: req.user, list: list });
     }
 
     async function handlePostCreateUserList(req, res) {
         validateHeaderMethodParams(createListRequest, req, HEADER_FIELDS.BODY);
         const { name, description } = req.body;
         await listServices.createUserList(req.user.id, name, description)
-        res.redirect(HTTP_CODES.SEE_OTHER, '/lists');
+        res.redirect(HTTP_CODES.FOUND, '/lists');
     }
 
     async function handlePostUpdateUserList(req, res) {
         validateHeaderMethodParams(editListRequest, req, HEADER_FIELDS.BODY);
         const { name, description, id } = req.body;
         await listServices.updateUserList(req.user.id, id, name, description)
-        res.redirect(HTTP_CODES.SEE_OTHER, '/lists');
+        res.redirect(HTTP_CODES.FOUND, '/lists');
     }
 
     async function handlePostAddGameToList(req, res) {
@@ -100,14 +90,13 @@ export default function (listServices, usersServices) {
         const { id } = req.params;
         const { gameId } = req.query;
         await listServices.addGameToUserList(req.user.id, id, Number(gameId));
-        res.redirect(HTTP_CODES.SEE_OTHER, '/lists');
+        res.redirect(HTTP_CODES.FOUND, '/lists');
     }
 
     async function handlePostRemoveGameToList(req, res) {
         validateHeaderMethodParams(removeGameRequest, req, HEADER_FIELDS.PARAM);
         const { id, gameId } = req.params;
         await listServices.removeGameFromUserList(req.user.id, id, Number(gameId));
-        res.redirect(HTTP_CODES.SEE_OTHER, '/lists');
+        res.redirect(HTTP_CODES.FOUND, '/lists');
     }
-
 }
