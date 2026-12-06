@@ -39,7 +39,7 @@ export default function (listServices, usersServices) {
     router.use(RESOURCES.LISTS, authMiddleware);
     router.get(RESOURCES.LISTS, handleRequest(handleGetUserLists));
     router.post(RESOURCES.LIST_CREATOR, handleRequest(handlePostCreateUserList));
-    router.post(RESOURCES.LIST_EDITOR, handleRequest(handlePostUpdateUserList));
+    router.get(RESOURCES.LIST_EDITOR, handleRequest(handlePostUpdateUserList));
     router.get(RESOURCES.CREATE_LIST, handleRequest(handleCreateUserList));
     router.post(RESOURCES.LIST_DELETER, handleRequest(handleRemoveUserList));
     router.post(RESOURCES.EDIT_LIST, handleRequest(handleEditUserList));

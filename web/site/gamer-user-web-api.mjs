@@ -1,6 +1,5 @@
 import express from "express"
 import { createAuthenticationMiddleWareFunc } from "../../middleware/middlewares.mjs";
-import { ERROR_CODES } from "../errors/errors.mjs";
 import { HTTP_CODES, HEADER_FIELDS, validateHeaderMethodParams } from "../utils/utils.mjs";
 import { handleRequest } from "./gamer-rawg-web-api.mjs";
 
@@ -48,6 +47,7 @@ export default function (usersServices) {
         validateHeaderMethodParams(usernameRequest, req, HEADER_FIELDS.BODY);
 
         const username = req.body?.username;
+        console.log("username", username);
         await usersServices.partialUpdateUser(req.user.id, typeof username === 'string' ? username.trim() : username);
 
         res.redirect(HTTP_CODES.FOUND, '/users');

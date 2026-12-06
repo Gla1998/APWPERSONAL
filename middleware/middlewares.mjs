@@ -45,7 +45,7 @@ export function loggerMiddleware(req, res, next) {
  */
 export function simualteAuthenticationMiddleware() {
     return async function (req, res, next) {
-        req.headers.authorization = "Bearer 8c984977-bcf2-47e4-a5b0-bddf4f576a35";
+        req.headers.authorization = "Bearer 97b8d0db-791d-4f2f-99ff-8df1e27b5910";
 
         next();
     }

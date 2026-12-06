@@ -10,7 +10,7 @@ let users = [];
  * @returns {Promise<Object>} Created user.
  */
 export async function addUserToMem(userObj) {
-    const newUser = { id: crypto.randomUUID(), ...userObj }
+    const newUser = { ...userObj }
     const usersClone = [...users, newUser]
     users = [...usersClone]
     return newUser

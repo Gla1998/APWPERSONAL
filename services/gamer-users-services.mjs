@@ -59,7 +59,7 @@ export default function (userData) {
         validateText(userName, "username");
         validateText(token, "token");
 
-        const userObj = { username: userName, token };
+        const userObj = { id: crypto.randomUUID(), username: userName, token };
         return userData.addUserToMem(userObj)
     }
 
@@ -87,7 +87,7 @@ export default function (userData) {
      */
     async function partialUpdateUser(userId, username, token) {
         validateText(userId, "userId");
-        
+
         const user = await userData.getUserById(userId)
         if (!user) {
             throw errors.ITEM_NOT_FOUND_CODE(`User does not exist.`,

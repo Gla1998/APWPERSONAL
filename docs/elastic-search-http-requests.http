@@ -1,0 +1,23 @@
+@baseUrl = http://localhost:9200
+@userId = 83e15206-8e4d-464d-b85f-39dc9c32db62
+
+### GET all Users
+GET {{baseUrl}}/users/_search
+
+### GET User
+GET {{baseUrl}}/users/_doc/{{userId}}
+
+### GET User
+POST {{baseUrl}}/users/_update/{{userId}}
+Content-Type: application/json
+
+{
+  "doc": {
+    "id": "02eef992-44ba-4a04-ae2b-af354b6dcaee",
+    "username": "ze",
+    "token": "bd1e502a-99f5-4de3-ab40-3b8a4d771c57"
+  }
+}
+
+### GET User
+DELETE {{baseUrl}}/users/_doc/{{userId}}

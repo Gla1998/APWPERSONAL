@@ -1,4 +1,4 @@
-import errors from "../web/errors/errors.mjs";
+import errors from "../../web/errors/errors.mjs";
 import { readJSONFromFile, writeJSONInFile } from "./storage-utils-funcs.mjs";
 
 const rawgStorageFileName = "games.json";

@@ -12,6 +12,11 @@ export default {
         message: `Invalid argument ${name}`,
         description
     }),
+    UNSUPPORTED_DATA_STORE: (name, description) => ({
+        code: ERROR_CODES.INVALID_PARAMETER_CODE,
+        message: `Unsupported DATA_STORE enviroment entry ${name}`,
+        description
+    }),
     ITEM_NOT_FOUND_CODE: (description, item) => ({
         code: ERROR_CODES.ITEM_NOT_FOUND_CODE,
         message: `${item} not found`,
@@ -20,6 +25,11 @@ export default {
     UNAUTHENTICATED: (description) => ({
         code: ERROR_CODES.UNAUTHENTICATED_CODE,
         message: "Authentication required",
+        description
+    }),
+    ELASTIC_ERROR: (description) => ({
+        code: ERROR_CODES.FORBIDDEN_CODE,
+        message: "Elastic Search fetch failed",
         description
     }),
     FORBIDDEN: (description) => ({

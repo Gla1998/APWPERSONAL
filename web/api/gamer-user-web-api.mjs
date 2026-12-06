@@ -30,11 +30,11 @@ export default function (usersServices) {
 
     const router = express.Router();
     router.use(express.json());
-    router.post(RESOURCES.USERS, createUser);
     router.get(RESOURCES.USER, authMiddleware, getUserById);
     router.put(RESOURCES.USER, authMiddleware, modifyUser);
     router.patch(RESOURCES.USER, authMiddleware, patchUser);
     router.delete(RESOURCES.USER, authMiddleware, removeUser);
+    router.post(RESOURCES.USERS, createUser);
 
     return router;
 
@@ -46,6 +46,7 @@ export default function (usersServices) {
      * @returns {Promise<void>} Resolves after sending the response.
      */
     async function createUser(req, res) {
+        console.log("TESTE");
         validateHeaderMethodParams(userObjectMethodInfo, req, HEADER_FIELDS.BODY);
         const { username } = req.body
         const token = crypto.randomUUID()

@@ -3,9 +3,12 @@ import hbs from 'hbs';
 import path from 'node:path';
 
 import { errorMiddleware, loggerMiddleware } from '../middleware/middlewares.mjs';
-import * as usersData from '../data/gamer-users-mem.mjs';
-import * as listsData from '../data/gamer-lists-mem.mjs';
-import * as gamesData from '../data/rawg-games-data.mjs';
+import * as memoryUsersData from '../data/memory/gamer-users-mem.mjs';
+import * as memoryListsData from '../data/memory/gamer-lists-mem.mjs';
+import * as memoryGamesData from '../data/memory/rawg-games-data.mjs';
+import * as elasticUsersData from '../data/elastic/gamer-users-elastic.mjs';
+import * as elasticListsData from '../data/elastic/gamer-lists-elastic.mjs';
+import * as elasticGamesData from '../data/elastic/gamer-rawg-elastic.mjs';
 import usersService from '../services/gamer-users-services.mjs'
 import listsService from '../services/gamer-lists-services.mjs'
 import rawgGamesService from '../services/gamer-games-services.mjs'
@@ -17,11 +20,23 @@ import baseWebsiteRoutes from '../web/site/gamer-web-api.mjs'
 import usersApiRoutes from '../web/api/gamer-user-web-api.mjs'
 import rawgApiRoutes from '../web/api/gamer-rawg-api.mjs'
 import { registerHelpers } from '../views/helpers/index.mjs';
+import errors from '../web/errors/errors.mjs';
 
 const app = express();
 
 const SAVE_INTERVAL_MILIS = 1 * 60 * 1000;
 
+const dataImplementations = {
+    memory: { lists: memoryListsData, users: memoryUsersData, games: memoryGamesData },
+    elastic: { lists: elasticListsData, users: elasticUsersData }
+};
+
+const dataImplementationName = process.env.DATA_STORE || 'memory';
+const data = dataImplementations[dataImplementationName];
+
+if (!data) {
+    throw errors.UNSUPPORTED_DATA_STORE(`Unsupported DATA_STORE "${dataImplementationName}". Use "memory" or "elastic".`);
+}
 // app.use(loggerMiddleware)
 
 const port = 3000;
@@ -32,9 +47,9 @@ const RESOURCES = {
     USERS: 'users',
 }
 
-const usersServices = usersService(usersData);
-const gamesServices = rawgGamesService(gamesData);
-const listServices = listsService(listsData, usersData, gamesData);
+const usersServices = usersService(data.users);
+const gamesServices = rawgGamesService(data.games);
+const listServices = listsService(data.lists, data.users, data.games);
 
 app.use(`/api/${RESOURCES.LISTS}`, listsApiRoutes(listServices, usersServices))
 app.use(`/api/${RESOURCES.USERS}`, usersApiRoutes(usersServices))
@@ -64,24 +79,28 @@ app.listen(port, async (err) => {
         console.log("Error starting server", err)
         return
     }
-    await Promise.all([
-        usersData.loadUsersFromFileSystem(),
-        listsData.loadListsFromFileSystem(),
-        gamesData.loadGamesFromFileSystem()
-    ]);
+    if (dataImplementationName == "memory") {
+        await Promise.all([
+            data.users.loadUsersFromFileSystem(),
+            data.lists.loadListsFromFileSystem(),
+            data.games.loadGamesFromFileSystem()
+        ]);
+    }
 
-    setInterval(async () => {
-        try {
-            Promise.all([
-                usersData.saveUsersToFileSystem(),
-                listsData.saveListsToFileSystem(),
-                gamesData.saveGamesToFileSystem()
-            ]);
-            console.log("Lists and users have been stored in the filesystem");
-        } catch (error) {
-            console.error("Failed to save data:", error);
-        }
-    }, SAVE_INTERVAL_MILIS);
+    if (dataImplementationName == "memory") {
+        setInterval(async () => {
+            try {
+                Promise.all([
+                    data.users.saveUsersToFileSystem(),
+                    data.lists.saveListsToFileSystem(),
+                    data.games.saveGamesToFileSystem()
+                ]);
+                console.log("Lists and users have been stored in the filesystem");
+            } catch (error) {
+                console.error("Failed to save data:", error);
+            }
+        }, SAVE_INTERVAL_MILIS);
+    }
 
     console.log(`Example app listening on port ${port}`);
 });
