@@ -24,11 +24,11 @@ export default function (usersServices) {
 
     const router = express.Router();
     router.use(express.urlencoded({ extended: false }));
+    router.post(RESOURCES.USER_CREATOR, handleRequest(handlePostUserCreate));
     router.use(RESOURCES.USERS, authMiddleware);
     router.get(RESOURCES.USERS, handleRequest(handleGetUserInformation));
     router.get(RESOURCES.EDIT_USER, handleRequest(handleGetUserUpdateInformation));
     router.post(RESOURCES.USER_EDITOR, handleRequest(handlePostUserUpdate));
-    router.post(RESOURCES.USER_CREATOR, handleRequest(handlePostUserCreate));
     router.post(RESOURCES.USER_DELETER, handleRequest(handlePostUserDelete));
     return router;
 
@@ -56,11 +56,11 @@ export default function (usersServices) {
     async function handlePostUserCreate(req, res) {
         validateHeaderMethodParams(usernameRequest, req, HEADER_FIELDS.BODY);
         const { username } = req.body;
-        const token = crypto.randomUUID()
+        const token = crypto.randomUUID();
 
-        await usersServices.saveUser(username, token);
+        await usersServices.saveUser(typeof username === 'string' ? username.trim() : username, token);
 
-        res.redirect(HTTP_CODES.FOUND, '/users');
+        res.set('Cache-Control', 'no-store').render('register', { layout: 'layouts/main', newToken: token });
     }
 
     async function handlePostUserDelete(req, res) {

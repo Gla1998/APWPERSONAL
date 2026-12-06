@@ -1,5 +1,5 @@
 import express from 'express';
-import { createAuthenticationMiddleWareFunc, simualteAuthenticationMiddleware } from "../../middleware/middlewares.mjs";
+import { createAuthenticationMiddleWareFunc, cookiesAuthenticationMiddleware } from "../../middleware/middlewares.mjs";
 import { HTTP_CODES, validateIfAllFieldsArePresent } from "../utils/utils.mjs";
 
 const RESOURCES = {
@@ -21,7 +21,7 @@ export default function (gamesServices, usersServices) {
 
     const router = express.Router();
     router.use(express.urlencoded());
-    router.use(simualteAuthenticationMiddleware());
+    router.use(cookiesAuthenticationMiddleware());
     router.use(RESOURCES.GAMES, authMiddleware);
     router.get(RESOURCES.GAMES, handleRequest(handleGetRawgSearchPage));
     router.get(RESOURCES.SEARCH_GAME, handleRequest(handleGetRawgGames));

@@ -21,6 +21,7 @@ import usersApiRoutes from '../web/api/gamer-user-web-api.mjs'
 import rawgApiRoutes from '../web/api/gamer-rawg-api.mjs'
 import { registerHelpers } from '../views/helpers/index.mjs';
 import errors from '../web/errors/errors.mjs';
+import cookieParser from 'cookie-parser';
 
 const app = express();
 
@@ -37,6 +38,8 @@ const data = dataImplementations[dataImplementationName];
 if (!data) {
     throw errors.UNSUPPORTED_DATA_STORE(`Unsupported DATA_STORE "${dataImplementationName}". Use "memory" or "elastic".`);
 }
+
+app.use(cookieParser())
 // app.use(loggerMiddleware)
 
 const port = 3000;

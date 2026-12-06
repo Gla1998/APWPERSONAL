@@ -43,9 +43,17 @@ export function loggerMiddleware(req, res, next) {
  * @param {Object} usersService - User service used to validate tokens.
  * @returns {Function} Async authentication middleware.
  */
-export function simualteAuthenticationMiddleware() {
+export function cookiesAuthenticationMiddleware() {
     return async function (req, res, next) {
-        req.headers.authorization = "Bearer 97b8d0db-791d-4f2f-99ff-8df1e27b5910";
+
+        console.log(req.cookies.user);
+        
+        if (!req.cookies.user) throw dataErrors.UNAUTHENTICATED("Authorization Header not found")
+
+
+        const { id, token } = JSON.parse(req.cookies.user);
+
+        req.headers.authorization = `Bearer ${token}`;
 
         next();
     }
@@ -97,7 +105,7 @@ export function errorMiddleware(err, req, res, next) {
             res.set("WWW-Authenticate", "Bearer");
         }
 
-        return createErrorObject(res, req.originalUrl, problem.status, problem.title, `${err.description}: ${err.message}`);
+        return createErrorObject(res, req.originalUrl, problem.status, problem.title, `${err.description}: ${err.message} `);
     }
 
     return next(err);

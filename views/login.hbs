@@ -1,0 +1,32 @@
+<div class="container">
+  <div class="row">
+    <div class="col-lg-6 mx-auto">
+      <h1 class="mb-4">Sign in to RAWG Gamer</h1>
+      <div class="card">
+        <div class="card-body">
+          {{#if credentialsVerified}}
+          <p class="alert alert-success mb-0" role="status">Credentials verified.</p>
+          {{else}}
+          {{#if loginError}}
+          <p class="alert alert-danger" role="alert">{{loginError}}</p>
+          {{/if}}
+          <form action="/login" method="post">
+            <div class="mb-3">
+              <label for="username" class="form-label">Username</label>
+              <input type="text" class="form-control" name="username" id="username"
+                value="{{username}}" autocomplete="username" required>
+            </div>
+            <div class="mb-3">
+              <label for="token" class="form-label">Token</label>
+              <input type="password" class="form-control" name="token" id="token"
+                autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="btn btn-success">Sign in</button>
+            <a href="/register" class="btn btn-outline-secondary">Register</a>
+          </form>
+          {{/if}}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

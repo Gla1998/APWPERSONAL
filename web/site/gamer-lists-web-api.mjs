@@ -1,5 +1,5 @@
 import express from 'express';
-import { createAuthenticationMiddleWareFunc, simualteAuthenticationMiddleware } from "../../middleware/middlewares.mjs";
+import { createAuthenticationMiddleWareFunc, cookiesAuthenticationMiddleware } from "../../middleware/middlewares.mjs";
 import { HTTP_CODES, HEADER_FIELDS, validateHeaderMethodParams } from "../utils/utils.mjs";
 import { handleRequest } from './gamer-rawg-web-api.mjs';
 
@@ -35,7 +35,7 @@ export default function (listServices, usersServices) {
 
     const router = express.Router();
     router.use(express.urlencoded());
-    router.use(simualteAuthenticationMiddleware());
+    router.use(cookiesAuthenticationMiddleware());
     router.use(RESOURCES.LISTS, authMiddleware);
     router.get(RESOURCES.LISTS, handleRequest(handleGetUserLists));
     router.post(RESOURCES.LIST_CREATOR, handleRequest(handlePostCreateUserList));

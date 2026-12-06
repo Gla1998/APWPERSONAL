@@ -6,7 +6,7 @@ GET {{baseUrl}}/users/_search
 
 ### GET User
 GET {{baseUrl}}/users/_doc/{{userId}}
-
+  
 ### GET User
 POST {{baseUrl}}/users/_update/{{userId}}
 Content-Type: application/json
