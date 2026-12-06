@@ -45,15 +45,14 @@ export function loggerMiddleware(req, res, next) {
  */
 export function cookiesAuthenticationMiddleware() {
     return async function (req, res, next) {
+        let token;
 
-        console.log(req.cookies.user);
-        
-        if (!req.cookies.user) throw dataErrors.UNAUTHENTICATED("Authorization Header not found")
+        token = JSON.parse(req.cookies?.user ?? 'null')?.token;
 
-
-        const { id, token } = JSON.parse(req.cookies.user);
-
+        //If there isnt a valid token, jump to next middleware to handle the missing auth
+        if (!token) next();
         req.headers.authorization = `Bearer ${token}`;
+        console.log("token", token)
 
         next();
     }
@@ -81,9 +80,8 @@ export function createAuthenticationMiddleWareFunc(usersService) {
         console.log("Authenticated");
 
         const { id, username } = validationResult;
-        const userId = typeof id === "number" ? String(id) : id;
 
-        req.user = { id: userId, username };
+        req.user = { id, username };
 
         next();
     }

@@ -1,5 +1,5 @@
 import express from "express"
-import { createAuthenticationMiddleWareFunc } from "../../middleware/middlewares.mjs";
+import { createAuthenticationMiddleWareFunc, cookiesAuthenticationMiddleware } from "../../middleware/middlewares.mjs";
 import { HTTP_CODES, HEADER_FIELDS, validateHeaderMethodParams } from "../utils/utils.mjs";
 import { handleRequest } from "./gamer-rawg-web-api.mjs";
 
@@ -25,7 +25,7 @@ export default function (usersServices) {
     const router = express.Router();
     router.use(express.urlencoded({ extended: false }));
     router.post(RESOURCES.USER_CREATOR, handleRequest(handlePostUserCreate));
-    router.use(RESOURCES.USERS, authMiddleware);
+    router.use(RESOURCES.USERS, cookiesAuthenticationMiddleware(), authMiddleware);
     router.get(RESOURCES.USERS, handleRequest(handleGetUserInformation));
     router.get(RESOURCES.EDIT_USER, handleRequest(handleGetUserUpdateInformation));
     router.post(RESOURCES.USER_EDITOR, handleRequest(handlePostUserUpdate));

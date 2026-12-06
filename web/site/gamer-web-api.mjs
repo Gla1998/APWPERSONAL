@@ -1,9 +1,9 @@
 import express from 'express';
-import { createAuthenticationMiddleWareFunc, cookiesAuthenticationMiddleware as simulateAuthenticationMiddleware } from "../../middleware/middlewares.mjs";
+import { createAuthenticationMiddleWareFunc, cookiesAuthenticationMiddleware } from "../../middleware/middlewares.mjs";
 import { ERROR_CODES } from '../errors/errors.mjs';
 import { HEADER_FIELDS, HTTP_CODES, validateHeaderMethodParams } from '../utils/utils.mjs';
 import { handleRequest } from './gamer-rawg-web-api.mjs';
-import { setAuthenticationCookies } from '../auth/auth.mjs';
+import { clearAuthenticationCookies, setAuthenticationCookies } from '../auth/auth.mjs';
 
 const loginRequest = { POST: { body: ["username", "token"] } };
 const registerRequest = { POST: { body: ["username"] } };
@@ -12,6 +12,7 @@ const RESOURCES = {
     BASE: '/',
     REGISTER: '/register',
     LOGIN: '/login',
+    LOGOUT: '/logout',
 }
 
 /**
@@ -22,28 +23,48 @@ const RESOURCES = {
  */
 export default function (usersServices) {
 
+    ;
     const authMiddleware = createAuthenticationMiddleWareFunc(usersServices);
-
     const router = express.Router();
+
     router.use(express.urlencoded());
     router.get(RESOURCES.REGISTER, handleRequest(handleGetRegister));
     router.get(RESOURCES.LOGIN, handleRequest(handleGetLogin));
     router.post(RESOURCES.LOGIN, handlePostLogin);
-    router.get(RESOURCES.BASE, handleRequest(handleGetHome));
+    router.post(RESOURCES.LOGOUT, handlePostLogout);
+    router.get(RESOURCES.BASE, cookiesAuthenticationMiddleware(), optionalAuthentication, handleRequest(handleGetHome));
 
 
     return router;
 
+    async function optionalAuthentication(req, res, next) {
+
+        if (!req.headers.authorization) return next();
+
+        try {
+            await authMiddleware(req, res, next);
+        } catch (err) {
+            clearAuthenticationCookies(res);
+            next();
+        }
+    }
+
+    function handlePostLogout(req, res) {
+        clearAuthenticationCookies(res);
+        res.redirect(HTTP_CODES.FOUND, RESOURCES.LOGIN);
+    }
+
     async function handleGetHome(req, res) {
+        console.log("home");
         res.render('home', { layout: "layouts/main", user: req.user });
     }
 
     async function handleGetRegister(req, res) {
-        res.render('register', { layout: "layouts/main" });
+        res.render('register', { layout: "layouts/main", user: req.user });
     }
 
     async function handleGetLogin(req, res) {
-        res.render('login', { layout: "layouts/main" });
+        res.render('login', { layout: "layouts/main", user: req.user });
     }
 
     async function handlePostLogin(req, res) {

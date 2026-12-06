@@ -25,9 +25,7 @@ async function fetchInternal(uri, options = {}, body) {
     if (process.env.ELASTICSEARCH_API_KEY) {
         headers.Authorization = `ApiKey ${process.env.ELASTICSEARCH_API_KEY}`;
     }
-    console.log("uri", uri);
     const response = await fetch(uri, { ...options, headers });
-    console.log("body", body);
     const responseBody = await response.json().catch(() => ({}));
     if (!response.ok) {
         const error = errors.ELASTIC_ERROR(`Elasticsearch request failed (${response.status})`);
