@@ -7,8 +7,7 @@ const API_BASE_PATH = process.env.API_BASE_PATH;
  * @param {string} fullPath - Complete RAWG URL.
  * @returns {Promise<Object|Object[]>} Stored game or games.
  */
-export function fetchRawgGames(fullPath) {
-    console.log("RAWG FETCH", fullPath);
+export function fetchRawgGamesAPI(fullPath) {
     return fetch(fullPath)
         .then(resp => {
             if (resp.status != 200) throw errors.RAWG_API_ERROR("Rawg API request failed.")
@@ -20,11 +19,11 @@ export function fetchRawgGames(fullPath) {
 }
 
 export async function fetchRawgPlatforms() {
-    return fetchRawgGames(`${API_BASE_PATH}/platforms?key=${API_KEY}`);
+    return fetchRawgGamesAPI(`${API_BASE_PATH}/platforms?key=${API_KEY}`);
 }
 
 export async function fetchRawgGenres() {
-    return fetchRawgGames(`${API_BASE_PATH}/genres?key=${API_KEY}`)
+    return fetchRawgGamesAPI(`${API_BASE_PATH}/genres?key=${API_KEY}`)
 }
 
 
@@ -38,7 +37,7 @@ export async function fetchRawgGameWithFilters(queryParams = []) {
     if (queryParams.length > 0) {
         query += `&${queryParams.join("&")}`;
     }
-    return fetchRawgGames(`${API_BASE_PATH}/games?key=${API_KEY}${query.toLocaleLowerCase()}`)
+    return fetchRawgGamesAPI(`${API_BASE_PATH}/games?key=${API_KEY}${query.toLocaleLowerCase()}`)
 }
 
 /**
@@ -47,7 +46,7 @@ export async function fetchRawgGameWithFilters(queryParams = []) {
  * @returns {Promise<Object>} Resulting game or list.
  */
 export function fetchRawgGameById(gameId) {
-    return fetchRawgGames(`${API_BASE_PATH}/games/${gameId}?key=${API_KEY}`)
+    return fetchRawgGamesAPI(`${API_BASE_PATH}/games/${gameId}?key=${API_KEY}`)
 }
 
 /**
@@ -55,7 +54,7 @@ export function fetchRawgGameById(gameId) {
  * @param {Object} gamesResult - RAWG game data.
  * @returns {Object} Mapped game.
  */
-function mapGamesResultsToList(gamesResult) {
+export function mapGamesResultsToList(gamesResult) {
     return {
         id: gamesResult.id,
         name: gamesResult.name,

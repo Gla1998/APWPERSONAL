@@ -33,7 +33,6 @@ export async function fetchUserListsFromMem(userId) {
 export async function fetchListByIdFromMem(userId, listId) {
     await ensureIndex();
     const list = await readList(userId, listId);
-    console.log("fetchListByIdFromMem", list);
     return list;
 }
 

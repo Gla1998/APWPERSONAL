@@ -12,6 +12,9 @@ GET {{baseUrl}}/lists/_search
 GET {{baseUrl}}/platforms/_search
 
 ### GET all Users
+GET {{baseUrl}}/rawg-games/_search
+
+### GET all Users
 GET {{baseUrl}}/genres/_search
 
 ### GET List

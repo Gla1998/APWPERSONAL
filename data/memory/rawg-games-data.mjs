@@ -1,5 +1,4 @@
-import errors from "../../web/errors/errors.mjs";
-import { fetchRawgGameById, fetchRawgGenres, fetchRawgPlatforms } from "../rawg-api.mjs";
+import { fetchRawgGameById, fetchRawgGenres, fetchRawgPlatforms, mapGamesResultsToList } from "../rawg-api.mjs";
 import { readJSONFromFile, writeJSONInFile } from "./storage-utils-funcs.mjs";
 
 const rawgStorageFileName = "games.json";
@@ -108,32 +107,6 @@ async function storeRawgGamesToCache(games) {
         return addGameToMem(mapGamesResultsToList(games))
     }
 }
-
-
-
-
-/**
- * Selects the game fields used by the application.
- * @param {Object} gamesResult - RAWG game data.
- * @returns {Object} Mapped game.
- */
-function mapGamesResultsToList(gamesResult) {
-    return {
-        id: gamesResult.id,
-        name: gamesResult.name,
-        description: gamesResult.description,
-        description_raw: gamesResult.description_raw,
-        platforms: gamesResult.platforms,
-        genres: gamesResult.genres,
-        developers: gamesResult.developers,
-        publishers: gamesResult.publishers,
-        released: gamesResult.released,
-        background_image: gamesResult.background_image,
-        website: gamesResult.website,
-        rating: gamesResult.rating,
-    }
-}
-
 
 /**
  * Removes a game from memory.

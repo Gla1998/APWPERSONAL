@@ -62,7 +62,7 @@ export default function (gameData) {
         if (page) queryParams.push(`page=${page ?? defaultPage}`)
         if (pageSize) queryParams.push(`page_size=${pageSize ?? defaultPageSize}`)
 
-        return gameData.fetchRawgGameWithFilters(queryParams)
+        return gameData.fetchGameWithFilters(queryParams)
     }
 
     /**
@@ -70,13 +70,11 @@ export default function (gameData) {
      * @param {number} gameId - Game ID.
      * @returns {Promise<Object>} Resulting game or list.
      */
-    async function fetchRawgGameById(gameId, { refresh = false } = {}) {
+    async function fetchRawgGameById(gameId) {
         validateNumber(gameId, "gameId");
 
-        if (!refresh) {
-            const game = await gameData.getGameById(gameId);
-            if (game) return game;
-        }
+        const game = await gameData.getGameById(gameId);
+        if (game) return game;
 
         return gameData.fetchRawgGameById(gameId)
     }
@@ -87,6 +85,7 @@ export default function (gameData) {
      */
     async function fetchRawgAllPlatforms() {
         const platforms = await gameData.getCachedPlatforms(); // Object | undefined
+
         if (platforms) return platforms
 
         return gameData.fetchPlatforms()

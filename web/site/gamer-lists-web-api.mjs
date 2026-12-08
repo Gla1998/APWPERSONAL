@@ -71,7 +71,6 @@ export default function (listServices, usersServices) {
         validateHeaderMethodParams(listParams, req, HEADER_FIELDS.PARAM);
         const { id } = req.params;
         const list = await listServices.getUserListById(req.user.id, id);
-        console.log("edit", list)
         res.render('list-form', { layout: "layouts/main", action: '/lists/edit-list', user: req.user, list: list });
     }
 

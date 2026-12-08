@@ -47,7 +47,6 @@ export default function (usersServices) {
         validateHeaderMethodParams(usernameRequest, req, HEADER_FIELDS.BODY);
 
         const username = req.body?.username;
-        console.log("username", username);
         await usersServices.partialUpdateUser(req.user.id, typeof username === 'string' ? username.trim() : username);
 
         res.redirect(HTTP_CODES.FOUND, '/users');

@@ -55,7 +55,6 @@ export default function (usersServices) {
     }
 
     async function handleGetHome(req, res) {
-        console.log("home");
         res.render('home', { layout: "layouts/main", user: req.user });
     }
 
