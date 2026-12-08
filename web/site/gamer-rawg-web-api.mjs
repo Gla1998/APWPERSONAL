@@ -92,7 +92,7 @@ export function handleRequest(requestAction, status = HTTP_CODES.INTERNAL_SERVER
         try {
             await requestAction(req, res)
         } catch (error) {
-            console.log("Error catched");
+            console.log("Error catched", error);
             res.status(status)
                 .render('error', error);
         }

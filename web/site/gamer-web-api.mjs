@@ -75,11 +75,12 @@ export default function (usersServices) {
         const user = await usersServices.fetchUserIdByToken(token);
 
         if (!user || user.username !== username) {
-            return res.status(HTTP_CODES.UNATHORIZED).render('login', {
-                layout: 'layouts/main',
-                username,
-                loginError: 'The username or token is incorrect.'
-            });
+            return res.status(HTTP_CODES.UNATHORIZED)
+                .render('login', {
+                    layout: 'layouts/main',
+                    username,
+                    loginError: 'The username or token is incorrect.'
+                });
         }
 
         await setAuthenticationCookies(req, res, user);

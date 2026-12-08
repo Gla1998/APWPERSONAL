@@ -63,6 +63,8 @@ app.use(`/${RESOURCES.LISTS}`, listsWebsiteRoutes(listServices, usersServices))
 app.use(`/${RESOURCES.USERS}`, usersWebsiteRoutes(usersServices))
 app.use(`/${RESOURCES.GAMES}`, gamesWebsiteRoutes(gamesServices, usersServices))
 
+
+
 app.set('view engine', 'hbs');
 const viewsDir = path.join(process.cwd(), 'views');
 app.set('views', viewsDir);
@@ -107,3 +109,4 @@ app.listen(port, async (err) => {
 
     console.log(`Example app listening on port ${port}`);
 });
+

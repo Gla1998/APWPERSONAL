@@ -45,12 +45,11 @@ export function loggerMiddleware(req, res, next) {
  */
 export function cookiesAuthenticationMiddleware() {
     return async function (req, res, next) {
-        let token;
-
-        token = JSON.parse(req.cookies?.user ?? 'null')?.token;
+        console.log(req.cookies)
+        const token = JSON.parse(req.cookies?.user ?? 'null')?.token;
 
         //If there isnt a valid token, jump to next middleware to handle the missing auth
-        if (!token) next();
+        if (!token) return next();
         req.headers.authorization = `Bearer ${token}`;
         console.log("token", token)
 

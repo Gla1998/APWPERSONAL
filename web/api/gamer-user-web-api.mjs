@@ -46,7 +46,6 @@ export default function (usersServices) {
      * @returns {Promise<void>} Resolves after sending the response.
      */
     async function createUser(req, res) {
-        console.log("TESTE");
         validateHeaderMethodParams(userObjectMethodInfo, req, HEADER_FIELDS.BODY);
         const { username } = req.body
         const token = crypto.randomUUID()

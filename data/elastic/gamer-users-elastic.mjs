@@ -17,14 +17,6 @@ async function ensureIndex() {
     return indexReady;
 }
 
-
-//addUserToMem
-
-//updateUserInMem
-//deleteUserInMem
-//validatesTokenFromUser
-//validatesUserID
-
 export async function getUserById(userId) {
     const user = await findUser({ id: userId });
     if (!user) throw errors.ITEM_NOT_FOUND_CODE('User Not found', "user");
@@ -35,6 +27,10 @@ export async function updateUserInMem(id, userObj) {
     await ensureIndex();
     await post(uri.patch(id), { doc: { ...userObj } });
     return userObj;
+}
+
+export async function validatesUserID(id) {
+    return getUserById(id);
 }
 
 export async function deleteUserInMem(id) {

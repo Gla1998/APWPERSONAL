@@ -27,7 +27,7 @@ async function readList(userId, listId) {
         throw error;
     }
     if (!document.found || document._source?.userId !== userId) {
-        throw Errors.LIST_NOT_FOUND(listId);
+        throw errors.ITEM_NOT_FOUND_CODE(listId, "list");
     }
     return document._source;
 }
@@ -36,13 +36,21 @@ function toPublicList({ userId, ...list }) {
     return list;
 }
 
+
+async function addListToMem(list) {
+    await ensureIndex();
+    await put(uri.get(list.id), { ...list });
+    return list;
+}
+
+
 async function saveList(list) {
     await ensureIndex();
     await put(uri.update(list.id), list);
     return list;
 }
 
-async function getAllLists(userId) {
+async function fetchUserListsFromMem(userId) {
     await ensureIndex();
     const result = await post(uri.getAll(), {
         size: 10000,
@@ -83,15 +91,6 @@ async function addItem(userId, listId, itemData) {
     return item;
 }
 
-async function toggleBought(userId, listId, itemId) {
-    const list = await readList(userId, listId);
-    const item = list.items.find(candidate => candidate.id === Number(itemId));
-    if (!item) throw errors.ITEM_NOT_FOUND_CODE(itemId, "list");
-    item.bought = !item.bought;
-    await saveList(list);
-    return item;
-}
-
 async function deleteItem(userId, listId, itemId) {
     const list = await readList(userId, listId);
     const index = list.items.findIndex(item => item.id === Number(itemId));
@@ -101,4 +100,4 @@ async function deleteItem(userId, listId, itemId) {
     return { success: true };
 }
 
-export { getAllLists, getListById, createList, updateList, deleteList, addItem, toggleBought, deleteItem };
+export { addListToMem, fetchUserListsFromMem, getListById, createList, updateList, deleteList, addItem, deleteItem };

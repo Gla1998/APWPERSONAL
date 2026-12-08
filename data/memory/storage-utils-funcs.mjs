@@ -1,3 +1,4 @@
+import process from 'node:process';
 import { readFile, writeFile } from 'node:fs/promises';
 
 /**
@@ -20,3 +21,12 @@ export async function readJSONFromFile(filename) {
         data.length > 0 ? JSON.parse(data) : []
     )
 }
+
+
+// process.on('exit', () => {
+//     Promise.all([
+//         data.users.saveUsersToFileSystem(),
+//         data.lists.saveListsToFileSystem(),
+//         data.games.saveGamesToFileSystem()
+//     ]);
+// });

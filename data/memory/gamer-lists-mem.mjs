@@ -10,8 +10,7 @@ let lists = [];
  * @param {Object} listObj - List fields.
  * @returns {Promise<Object>} Created list.
  */
-async function addListToMem(userId, listObj) {
-    const newListObj = { id: crypto.randomUUID(), userId, games: {}, ...listObj };
+async function addListToMem(newListObj) {
     lists = [...lists, newListObj]
     return newListObj;
 }

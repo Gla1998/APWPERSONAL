@@ -118,8 +118,7 @@ export default function (userData) {
 
         const user = await userData.getUserById(userId)
         if (!user) {
-            throw errors.ITEM_NOT_FOUND_CODE(`User does not exist.`,
-                "User")
+            throw errors.ITEM_NOT_FOUND_CODE(`User does not exist.`, "User")
         }
         return userData.deleteUserInMem(userId)
     }
