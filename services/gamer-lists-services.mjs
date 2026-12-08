@@ -33,7 +33,7 @@ export default function (listData, userData, rawgGamesData) {
 
         const newList = { id: crypto.randomUUID(), userId, games: {}, name: listName, description: listDescription }
 
-        return listData.addListToMem(userId, newList);
+        return listData.addListToMem(newList);
     }
 
     /**

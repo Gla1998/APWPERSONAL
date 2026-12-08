@@ -29,7 +29,7 @@ const SAVE_INTERVAL_MILIS = 1 * 60 * 1000;
 
 const dataImplementations = {
     memory: { lists: memoryListsData, users: memoryUsersData, games: memoryGamesData },
-    elastic: { lists: elasticListsData, users: elasticUsersData }
+    elastic: { lists: elasticListsData, users: elasticUsersData, games: elasticGamesData }
 };
 
 const dataImplementationName = process.env.DATA_STORE || 'memory';

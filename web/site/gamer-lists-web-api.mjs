@@ -6,7 +6,10 @@ import { handleRequest } from './gamer-rawg-web-api.mjs';
 const createListFields = ["name", "description"];
 const editListFields = ["id", ...createListFields];
 
-const listParams = { POST: { params: ["id"] } };
+const listParams = {
+    POST: { params: ["id"] },
+    GET: { params: ["id"] }
+};
 const createListRequest = { POST: { body: createListFields } };
 const editListRequest = { POST: { body: editListFields } };
 const removeGameRequest = { POST: { params: ["id", "gameId"] } };
@@ -38,11 +41,11 @@ export default function (listServices, usersServices) {
     router.use(cookiesAuthenticationMiddleware());
     router.use(RESOURCES.LISTS, authMiddleware);
     router.get(RESOURCES.LISTS, handleRequest(handleGetUserLists));
-    router.post(RESOURCES.LIST_CREATOR, handleRequest(handlePostCreateUserList));
-    router.get(RESOURCES.LIST_EDITOR, handleRequest(handlePostUpdateUserList));
     router.get(RESOURCES.CREATE_LIST, handleRequest(handleCreateUserList));
-    router.post(RESOURCES.LIST_DELETER, handleRequest(handleRemoveUserList));
-    router.post(RESOURCES.EDIT_LIST, handleRequest(handleEditUserList));
+    router.get(RESOURCES.EDIT_LIST, handleRequest(handleEditUserList));
+    router.get(RESOURCES.LIST_DELETER, handleRequest(handleRemoveUserList));
+    router.post(RESOURCES.LIST_EDITOR, handleRequest(handlePostUpdateUserList));
+    router.post(RESOURCES.LIST_CREATOR, handleRequest(handlePostCreateUserList));
     router.post(RESOURCES.LIST_ADD_GAME, handleRequest(handlePostAddGameToList));
     router.post(RESOURCES.LIST_REMOVE_GAME, handleRequest(handlePostRemoveGameToList));
 
@@ -68,13 +71,16 @@ export default function (listServices, usersServices) {
         validateHeaderMethodParams(listParams, req, HEADER_FIELDS.PARAM);
         const { id } = req.params;
         const list = await listServices.getUserListById(req.user.id, id);
+        console.log("edit", list)
         res.render('list-form', { layout: "layouts/main", action: '/lists/edit-list', user: req.user, list: list });
     }
 
     async function handlePostCreateUserList(req, res) {
         validateHeaderMethodParams(createListRequest, req, HEADER_FIELDS.BODY);
         const { name, description } = req.body;
-        await listServices.createUserList(req.user.id, name, description)
+
+        const rest = await listServices.createUserList(req.user.id, name, description)
+
         res.redirect(HTTP_CODES.FOUND, '/lists');
     }
 

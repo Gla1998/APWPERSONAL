@@ -1,10 +1,8 @@
 import errors from "../../web/errors/errors.mjs";
+import { fetchRawgGameById, fetchRawgGenres, fetchRawgPlatforms } from "../rawg-api.mjs";
 import { readJSONFromFile, writeJSONInFile } from "./storage-utils-funcs.mjs";
 
 const rawgStorageFileName = "games.json";
-
-const API_KEY = process.env.API_KEY;
-const API_BASE_PATH = process.env.API_BASE_PATH;
 
 let games = {};
 let platforms = [];
@@ -35,12 +33,12 @@ export async function getGameById(gameId) {
  * @param {string[]} [queryParams] - RAWG query fragments.
  * @returns {Promise<Object[]>} Retrieved games.
  */
-export async function fetchRawgGameWithFilters(queryParams = []) {
+export async function fetchGameWithFilters(queryParams = []) {
     let query = "";
     if (queryParams.length > 0) {
         query += `&${queryParams.join("&")}`;
     }
-    const reply = await fetchRawgGames(`${API_BASE_PATH}/games?key=${API_KEY}${query.toLocaleLowerCase()}`)
+    const reply = await fetchRawgGameWithFilters(queryParams)
     await storeRawgGamesToCache(reply.results)
     return reply;
 }
@@ -50,8 +48,8 @@ export async function fetchRawgGameWithFilters(queryParams = []) {
  * @param {number} gameId - Game ID.
  * @returns {Promise<Object>} Resulting game or list.
  */
-export function fetchRawgGameById(gameId) {
-    return fetchRawgGames(`${API_BASE_PATH}/games/${gameId}?key=${API_KEY}`)
+export function fetchGameById(gameId) {
+    return fetchRawgGameById(gameId)
         .then(storeRawgGamesToCache);
 }
 
@@ -77,8 +75,8 @@ export function getCachedGenres() {
  * @param {number} gameId - Game ID.
  * @returns {Promise<Object>} Resulting game or list.
  */
-export function fetchRawgPlatforms() {
-    return fetchRawgGames(`${API_BASE_PATH}/platforms?key=${API_KEY}`)
+export function fetchPlatforms() {
+    return fetchRawgPlatforms()
         .then(data => data.results).then(fetchedPlatform => {
             platforms = fetchedPlatform;
             return fetchedPlatform
@@ -90,8 +88,8 @@ export function fetchRawgPlatforms() {
  * @param {number} gameId - Game ID.
  * @returns {Promise<Object>} Resulting game or list.
  */
-export function fetchRawgGenres() {
-    return fetchRawgGames(`${API_BASE_PATH}/genres?key=${API_KEY}`)
+export function fetchGenres() {
+    return fetchRawgGenres()
         .then(data => data.results)
         .then(fetchedGenres => {
             genres = fetchedGenres;
@@ -111,21 +109,6 @@ async function storeRawgGamesToCache(games) {
     }
 }
 
-/**
- * Fetches RAWG data and stores mapped games.
- * @param {string} fullPath - Complete RAWG URL.
- * @returns {Promise<Object|Object[]>} Stored game or games.
- */
-function fetchRawgGames(fullPath) {
-    return fetch(fullPath)
-        .then(resp => {
-            if (resp.status != 200) throw errors.RAWG_API_ERROR("Rawg API request failed.")
-            return resp.json()
-        })
-        .catch(err => {
-            throw errors.RAWG_API_ERROR("Error connecting to RAWG API");
-        })
-}
 
 
 

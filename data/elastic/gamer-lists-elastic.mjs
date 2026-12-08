@@ -17,6 +17,45 @@ async function ensureIndex() {
     return indexReady;
 }
 
+
+export async function addListToMem(list) {
+    await ensureIndex();
+    await put(uri.get(list.id), { ...list });
+    return list;
+}
+
+export async function fetchUserListsFromMem(userId) {
+    await ensureIndex();
+    const lists = await findList({ userId: userId });
+    return lists;
+}
+
+export async function fetchListByIdFromMem(userId, listId) {
+    await ensureIndex();
+    const list = await readList(userId, listId);
+    console.log("fetchListByIdFromMem", list);
+    return list;
+}
+
+export async function updateListInMem(userId, listId, listValuesObj) {
+    await ensureIndex();
+
+    const list = await readList(userId, listId);
+    if (!list) throw errors.ITEM_NOT_FOUND_CODE("Unable to find resource", "list");
+    await post(uri.patch(listId), { doc: { ...listValuesObj } });
+    return listValuesObj;
+}
+
+export async function deleteListInMem(userId, listId) {
+    await ensureIndex();
+
+    const list = await readList(userId, listId);
+    if (!list) throw errors.ITEM_NOT_FOUND_CODE("Unable to find resource", "list");
+    await del(uri.delete(listId));
+    return;
+}
+
+
 async function readList(userId, listId) {
     await ensureIndex();
     let document;
@@ -37,12 +76,6 @@ function toPublicList({ userId, ...list }) {
 }
 
 
-async function addListToMem(list) {
-    await ensureIndex();
-    await put(uri.get(list.id), { ...list });
-    return list;
-}
-
 
 async function saveList(list) {
     await ensureIndex();
@@ -50,13 +83,16 @@ async function saveList(list) {
     return list;
 }
 
-async function fetchUserListsFromMem(userId) {
+
+async function findList(term) {
     await ensureIndex();
-    const result = await post(uri.getAll(), {
-        size: 10000,
-        query: { term: { userId } }
-    });
-    return result.hits.hits.map(hit => toPublicList(hit._source));
+    const filters = Object.entries(term).map(([field, value]) => (`${field}:${value}`));
+    const result = await get(`${uri.getAll()}?q=${filters.join("&")}`);
+
+    if (result.hits.total.value > 0) {
+        return result.hits.hits.map(hit => hit._source);
+    }
+    return undefined;
 }
 
 async function getListById(userId, listId) {
@@ -99,5 +135,3 @@ async function deleteItem(userId, listId, itemId) {
     await saveList(list);
     return { success: true };
 }
-
-export { addListToMem, fetchUserListsFromMem, getListById, createList, updateList, deleteList, addItem, deleteItem };

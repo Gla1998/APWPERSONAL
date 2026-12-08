@@ -86,11 +86,10 @@ export default function (gameData) {
      * @returns {Promise<Object>} Resulting game or list.
      */
     async function fetchRawgAllPlatforms() {
-
         const platforms = await gameData.getCachedPlatforms(); // Object | undefined
         if (platforms) return platforms
 
-        return gameData.fetchRawgPlatforms()
+        return gameData.fetchPlatforms()
     }
 
     /**
@@ -102,7 +101,7 @@ export default function (gameData) {
         const genres = await gameData.getCachedGenres(); // Object | undefined
         if (genres) return genres
 
-        return gameData.fetchRawgGenres()
+        return gameData.fetchGenres()
     }
 
 

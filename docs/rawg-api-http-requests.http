@@ -10,3 +10,6 @@ GET {{baseUrl}}/games?search=need&page=1&pageSize=15
 
 ### Game
 GET {{baseUrl}}/games/{{gameId}}
+
+### Game
+GET {{baseUrl}}/platforms

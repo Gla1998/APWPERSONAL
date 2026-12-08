@@ -1,8 +1,21 @@
 @baseUrl = http://localhost:9200
 @userId = 83e15206-8e4d-464d-b85f-39dc9c32db62
+@listId = a7624d92-9a4e-415f-b9d2-4d9ac7747aeb
 
 ### GET all Users
 GET {{baseUrl}}/users/_search
+
+### GET all Users
+GET {{baseUrl}}/lists/_search
+
+### GET all Users
+GET {{baseUrl}}/platforms/_search
+
+### GET all Users
+GET {{baseUrl}}/genres/_search
+
+### GET List
+GET {{baseUrl}}/lists/_doc/{{listId}}
 
 ### GET User
 GET {{baseUrl}}/users/_doc/{{userId}}
@@ -21,3 +34,10 @@ Content-Type: application/json
 
 ### GET User
 DELETE {{baseUrl}}/users/_doc/{{userId}}
+
+
+
+### GET User
+DELETE {{baseUrl}}/platforms
+### GET User
+DELETE {{baseUrl}}/genres

@@ -1,12 +1,8 @@
 <div class="action-container">
-    <form action="/lists/{{id}}/edit" method="POST">
-        <button type="submit" class="btn btn-secondary" aria-label="Delete">
-            <i class="bi bi-pencil-fill"></i>
-        </button>
-    </form>
-    <form action="/lists/{{id}}/remove" method="POST">
-        <button type="submit" class="btn btn-danger" aria-label="Delete">
-            <i class="bi bi-trash-fill"></i>
-        </button>
-    </form>
+    <a href="/lists/{{id}}/edit" class="btn btn-secondary" aria-label="Delete">
+        <i class="bi bi-pencil-fill"></i>
+    </a>
+    <a href="/lists/{{id}}/remove" class="btn btn-danger" aria-label="Delete">
+        <i class="bi bi-trash-fill"></i>
+    </a>
 </div>

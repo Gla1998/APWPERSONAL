@@ -1,7 +1,8 @@
 import errors from "../../web/errors/errors.mjs";
 
-export async function get(uri) {
-    return fetchInternal(uri);
+export async function get(uri, limit = undefined) {
+    const url = limit ? `${uri}?size=${limit}` : uri;
+    return fetchInternal(url);
 }
 
 export async function del(uri) {
@@ -25,6 +26,7 @@ async function fetchInternal(uri, options = {}, body) {
     if (process.env.ELASTICSEARCH_API_KEY) {
         headers.Authorization = `ApiKey ${process.env.ELASTICSEARCH_API_KEY}`;
     }
+    console.log(uri);
     const response = await fetch(uri, { ...options, headers });
     const responseBody = await response.json().catch(() => ({}));
     if (!response.ok) {
