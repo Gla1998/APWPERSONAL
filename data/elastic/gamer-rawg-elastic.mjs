@@ -31,7 +31,6 @@ async function readValue(uri, id) {
     } catch (error) {
         return [];
     }
-    console.log(document)
     return document._source;
 }
 
@@ -46,11 +45,7 @@ async function readValues(uri) {
     return document.hits.hits.map(hits => hits._source);
 }
 
-/**
- * Retrieves a game by ID.
- * @param {number} gameId - Game ID.
- * @returns {Promise<Object>} Resulting game or list.
- */
+
 export async function saveValue(uri, object) {
     await ensureIndex(uri);
     await put(uri.get(object.id), { ...object })
@@ -115,6 +110,8 @@ export async function getCachedGenres() {
 export async function getGameById(gameId) {
     return await readValue(gamesUri, gameId)
 }
+
+
 export async function fetchGameWithFilters(queryParams = []) {
     let query = "";
     if (queryParams.length > 0) {

@@ -1,4 +1,5 @@
 import errors from '../../web/errors/errors.mjs';
+import { mapGamesResultsToList } from '../rawg-api.mjs';
 import { get, post, del, put } from './fetch-wrapper.mjs';
 import createUriManager from './uri-manager.mjs';
 
@@ -95,18 +96,22 @@ export async function addNewGameToUserList(userId, listId, gameData) {
     if (!userList) throw errors.ITEM_NOT_FOUND_CODE("No user list found", "listId")
 
     let userGames = userList.games;
-    if (Object.keys(userGames).length >= 10) throw errors.FORBIDDEN("List already has 10 games")
+    if (userGames.length >= 10) throw errors.FORBIDDEN("List already has 10 games")
 
-    userGames[gameData.id] = gameData;
+    const gameFound = userGames.find(game => game.id == gameData.id)
+    if (gameFound) throw errors.FORBIDDEN("Game already in the List")
+
+    userGames = [...userGames, mapGamesResultsToList(gameData)];
     return updateListInMem(userId, listId, { games: userGames })
 }
 
 export async function removeNewGameToUserList(userId, listId, gameId) {
     const list = await readList(userId, listId);
 
-    if (!Object.hasOwn(list.games, gameId)) throw errors.FORBIDDEN("Game not on the list");
+    const gameToRemove = list.games.find(game => game.id == gameId)
+    if (!gameToRemove) throw errors.FORBIDDEN("Game not on the list");
 
-    delete list.games[gameId];
+    list.games = list.games.filter(game => game.id != gameToRemove.id);
 
     await put(`${uri.put(listId)}`, list);
     return list;

@@ -66,7 +66,6 @@ body {
 
 .list-container .accordion-item {
     display: block;
-    min-height: 70px;
     position: relative;
     border-bottom: 1px solid #d4d3d3;
     margin-top: 5px;
@@ -74,6 +73,7 @@ body {
 
 .list-container .accordion-item .action-container {
     display: flex;
+    gap: 5px;
     right: 0;
     top: 5px;
 }
