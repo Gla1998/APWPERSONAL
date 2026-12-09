@@ -8,10 +8,25 @@
             <img src="{{game.background_image}}" alt="{{game.name}}" class="img-fluid rounded mb-4">
             {{/if}}
 
-            {{#if game.description}}
+            {{#if description}}
             <section>
                 <h2 class="h4">About the game</h2>
                 <div style="white-space: pre-line">{{description}}</div>
+            </section>
+            {{/if}}
+            {{#if screenshots}}
+            <section class="mt-4">
+                <h2 class="h4">Screenshots</h2>
+                <div class="row row-cols-sm-2 g-3">
+                    {{#each screenshots}}
+                    <div class="col">
+                        <a href="{{image}}">
+                            <img src="{{image}}" alt="{{../game.name}} screenshot"
+                                class="w-100 rounded object-fit-cover" loading="lazy">
+                        </a>
+                    </div>
+                    {{/each}}
+                </div>
             </section>
             {{/if}}
         </div>
@@ -26,10 +41,25 @@
                         {{#if game.released}}
                         <dt>Release date</dt>
                         <dd>{{game.released}}</dd>
+                        {{else if game.tba}}
+                        <dt>Release date</dt>
+                        <dd>To be announced</dd>
                         {{/if}}
-                        {{#if game.rating includeZero=true}}
+                        {{#if game.rating}}
                         <dt>RAWG rating</dt>
-                        <dd>{{game.rating}} / 5</dd>
+                        <dd>{{game.rating}} / 5{{#if game.ratings_count}} · {{game.ratings_count}} ratings{{/if}}</dd>
+                        {{/if}}
+                        {{#if game.metacritic}}
+                        <dt>Metacritic</dt>
+                        <dd>{{game.metacritic}} / 100</dd>
+                        {{/if}}
+                        {{#if game.playtime}}
+                        <dt>Average playtime</dt>
+                        <dd>{{game.playtime}} hours</dd>
+                        {{/if}}
+                        {{#if game.esrb_rating.name}}
+                        <dt>ESRB rating</dt>
+                        <dd>{{game.esrb_rating.name}}</dd>
                         {{/if}}
                         {{#if game.platforms}}
                         <dt>Platforms</dt>
@@ -47,6 +77,10 @@
                         <dt>Publishers</dt>
                         <dd>{{#each game.publishers}}{{name}}{{#unless @last}}, {{/unless}}{{/each}}</dd>
                         {{/if}}
+                        {{#if game.stores}}
+                        <dt>Stores</dt>
+                        <dd>{{#each game.stores}}{{store.name}}{{#unless @last}}, {{/unless}}{{/each}}</dd>
+                        {{/if}}
                         {{#if website}}
                         <dt>Website</dt>
                         <dd><a href="{{website}}" class="text-break">{{website}}</a></dd>
@@ -54,6 +88,31 @@
                     </dl>
                 </div>
             </section>
+            {{#if game.ratings}}
+            <section class="card mt-4">
+                <div class="card-body">
+                    <h2 class="h4 card-title">Community ratings</h2>
+                    <ul class="list-group list-group-flush">
+                        {{#each game.ratings}}
+                        <li class="list-group-item px-0 d-flex flex-wrap justify-content-between gap-2">
+                            <span class="text-capitalize">{{title}}</span>
+                            <span>{{percent}}% <span class="text-body-secondary">({{count}} votes)</span></span>
+                        </li>
+                        {{/each}}
+                    </ul>
+                </div>
+            </section>
+            {{/if}}
+            {{#if tags}}
+            <section class="mt-4">
+                <h2 class="h4">Tags</h2>
+                <div class="d-flex flex-wrap gap-2">
+                    {{#each tags}}
+                    <span class="badge text-bg-secondary">{{name}}</span>
+                    {{/each}}
+                </div>
+            </section>
+            {{/if}}
         </div>
     </div>
 </article>

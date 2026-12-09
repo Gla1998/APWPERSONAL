@@ -35,9 +35,12 @@ export default function (gamesServices, usersServices) {
         const game = await gamesServices.fetchRawgGameById(Number(req.params.id));
         const description = game.description_raw || game.description;
 
-        const website = game.website ? game.website : undefined;
+        const website = /^https?:\/\//i.test(game.website) ? game.website : undefined;
+        const screenshots = game.short_screenshots?.filter(({ image }) =>
+            /^https?:\/\//i.test(image) && image !== game.background_image);
+        const tags = game.tags?.filter(({ language }) => !language || language === 'eng').slice(0, 12);
 
-        res.render('game-details', { layout: 'layouts/main', game, description, website, user: req.user });
+        res.render('game-details', { layout: 'layouts/main', game, description, website, screenshots, tags, user: req.user });
     }
 
     async function handleGetRawgSearchPage(req, res) {

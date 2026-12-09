@@ -41,7 +41,7 @@ export async function updateListInMem(userId, listId, listValuesObj) {
 
     const list = await readList(userId, listId);
     if (!list) throw errors.ITEM_NOT_FOUND_CODE("Unable to find resource", "list");
-    await post(uri.patch(listId), { doc: { ...listValuesObj } });
+    const response = await post(uri.patch(listId), { doc: { ...listValuesObj } });
     return listValuesObj;
 }
 
@@ -56,6 +56,11 @@ export async function deleteListInMem(userId, listId) {
 
 
 async function readList(userId, listId) {
+    const document = await readListDocument(userId, listId);
+    return document._source;
+}
+
+async function readListDocument(userId, listId) {
     await ensureIndex();
     let document;
     try {
@@ -67,21 +72,12 @@ async function readList(userId, listId) {
     if (!document.found || document._source?.userId !== userId) {
         throw errors.ITEM_NOT_FOUND_CODE(listId, "list");
     }
-    return document._source;
+    return document;
 }
 
 function toPublicList({ userId, ...list }) {
     return list;
 }
-
-
-
-async function saveList(list) {
-    await ensureIndex();
-    await put(uri.update(list.id), list);
-    return list;
-}
-
 
 async function findList(term) {
     await ensureIndex();
@@ -94,43 +90,24 @@ async function findList(term) {
     return undefined;
 }
 
-async function getListById(userId, listId) {
-    return toPublicList(await readList(userId, listId));
+export async function addNewGameToUserList(userId, listId, gameData) {
+    const userList = await fetchListByIdFromMem(userId, listId)
+    if (!userList) throw errors.ITEM_NOT_FOUND_CODE("No user list found", "listId")
+
+    let userGames = userList.games;
+    if (Object.keys(userGames).length >= 10) throw errors.FORBIDDEN("List already has 10 games")
+
+    userGames[gameData.id] = gameData;
+    return updateListInMem(userId, listId, { games: userGames })
 }
 
-async function createList(userId, name) {
-    const list = { id: Date.now(), userId, name, items: [] };
-    await ensureIndex();
-    await put(uri.create(list.id), list);
-    return toPublicList(list);
-}
-
-async function updateList(userId, listId, patch) {
+export async function removeNewGameToUserList(userId, listId, gameId) {
     const list = await readList(userId, listId);
-    if (patch?.name) list.name = String(patch.name);
-    await saveList(list);
-    return toPublicList(list);
-}
 
-async function deleteList(userId, listId) {
-    await readList(userId, listId);
-    await del(uri.delete(listId));
-    return { success: true };
-}
+    if (!Object.hasOwn(list.games, gameId)) throw errors.FORBIDDEN("Game not on the list");
 
-async function addItem(userId, listId, itemData) {
-    const list = await readList(userId, listId);
-    const item = { id: Date.now(), name: itemData.name, quantity: itemData.quantity, bought: false };
-    list.items.push(item);
-    await saveList(list);
-    return item;
-}
+    delete list.games[gameId];
 
-async function deleteItem(userId, listId, itemId) {
-    const list = await readList(userId, listId);
-    const index = list.items.findIndex(item => item.id === Number(itemId));
-    if (index === -1) throw errors.ITEM_NOT_FOUND_CODE(itemId, "list");
-    list.items.splice(index, 1);
-    await saveList(list);
-    return { success: true };
+    await put(`${uri.put(listId)}`, list);
+    return list;
 }

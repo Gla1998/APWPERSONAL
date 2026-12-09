@@ -26,7 +26,7 @@ async function fetchInternal(uri, options = {}, body) {
     if (process.env.ELASTICSEARCH_API_KEY) {
         headers.Authorization = `ApiKey ${process.env.ELASTICSEARCH_API_KEY}`;
     }
-    console.log(uri);
+    console.log(uri, body);
     const response = await fetch(uri, { ...options, headers });
     const responseBody = await response.json().catch(() => ({}));
     if (!response.ok) {

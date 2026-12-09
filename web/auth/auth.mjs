@@ -8,7 +8,7 @@ const cookieOptions = {
 export async function setAuthenticationCookies(req, res, user) {
     res.cookie('user', JSON.stringify(user), {
         ...cookieOptions,
-        maxAge: 60 * 60 * 1000
+        maxAge: 10 * 60 * 60 * 1000
     })
 }
 
