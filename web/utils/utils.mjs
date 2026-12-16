@@ -75,6 +75,7 @@ export const HTTP_CODES = {
     OK_CREATED: 201,
     OK_NO_CONTENT: 204,
     FOUND: 302,
+    SEE_OTHER: 303,
     BAD_REQUEST: 400,
     NOT_FOUND: 404,
     FORBIDDEN: 403,

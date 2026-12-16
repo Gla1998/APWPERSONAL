@@ -1,6 +1,6 @@
 import express from 'express';
 import { createAuthenticationMiddleWareFunc, cookiesAuthenticationMiddleware } from "../../middleware/middlewares.mjs";
-import { HTTP_CODES, validateIfAllFieldsArePresent } from "../utils/utils.mjs";
+import { validateIfAllFieldsArePresent } from "../utils/utils.mjs";
 
 const RESOURCES = {
     GAMES: '/',
@@ -23,10 +23,10 @@ export default function (gamesServices, usersServices) {
     router.use(express.urlencoded());
     router.use(cookiesAuthenticationMiddleware());
     router.use(RESOURCES.GAMES, authMiddleware);
-    router.get(RESOURCES.GAMES, handleRequest(handleGetRawgSearchPage));
-    router.get(RESOURCES.SEARCH_GAME, handleRequest(handleGetRawgGames));
-    router.get(RESOURCES.LIST_GAMES, handleRequest(handleGetRawgGames));
-    router.get(RESOURCES.GAME, handleRequest(handleGetGameDetails));
+    router.get(RESOURCES.GAMES, handleGetRawgSearchPage);
+    router.get(RESOURCES.SEARCH_GAME, handleGetRawgGames);
+    router.get(RESOURCES.LIST_GAMES, handleGetRawgGames);
+    router.get(RESOURCES.GAME, handleGetGameDetails);
 
     return router;
 
@@ -88,16 +88,4 @@ export default function (gamesServices, usersServices) {
         res.render('game-page', viewBody);
     }
 
-}
-
-export function handleRequest(requestAction, status = HTTP_CODES.INTERNAL_SERVER_ERROR) {
-    return async function (req, res) {
-        try {
-            await requestAction(req, res)
-        } catch (error) {
-            console.log("Error catched", error);
-            res.status(status)
-                .render('error', error);
-        }
-    }
 }

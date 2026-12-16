@@ -11,14 +11,31 @@
           {{#if list}}
           <input type="text" name="id" value="{{list.id}}" hidden>
           {{/if}}
+          {{#if listError}}
+          <p class="alert alert-danger" role="alert">{{listError}}</p>
+          {{/if}}
           <label for="name" class="form-label">Name</label>
-          <input type="text" class="form-control" name="name" id="name" placeholder="Nome da lista"
-            value="{{#if list}}{{list.name}}{{/if}}">
+          <input type="text" 
+            class="form-control{{#if listError}} is-invalid{{/if}}" 
+            name="name" id="name"
+            placeholder="Nome da lista"
+            value="{{list.name}}" 
+            required {{#if listError}}
+            aria-invalid="true"
+            aria-describedby="list-create-error" 
+            {{/if}}>
         </div>
         <div class="mb-3">
           <label for="description" class="form-label">Description</label>
-          <input type="text" class="form-control" name="description" id="description" placeholder="Descrição da lista"
-            value="{{#if list}}{{list.description}}{{/if}}">
+          <input type="text" 
+            class="form-control{{#if listError}} is-invalid{{/if}}" 
+            name="description" id="description"
+            placeholder="Descrição da lista"
+            value="{{list.description}}" 
+            required {{#if listError}}
+            aria-invalid="true"
+            aria-describedby="list-create-error" 
+            {{/if}}>
         </div>
         <button type="submit" class="btn btn-primary mb-3">Finish</button>
       </form>

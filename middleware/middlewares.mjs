@@ -107,3 +107,18 @@ export function errorMiddleware(err, req, res, next) {
 
     return next(err);
 }
+
+export function websiteErrorHandler(err, req, res, next) {
+    if (res.headersSent) return next(err);
+
+    const problem = applicationProblems[err?.code];
+    if (problem?.status === HTTP_CODES.UNATHORIZED) {
+        return res.redirect(HTTP_CODES.SEE_OTHER, '/login');
+    }
+
+    if (!problem) console.error(err);
+    return res.status(problem?.status ?? HTTP_CODES.INTERNAL_SERVER_ERROR).render('error', {
+        layout: false,
+        message: problem ? (err.description ?? problem.title) : 'Something went wrong. Please try again.'
+    });
+}

@@ -1,7 +1,7 @@
 import express from "express"
 import { createAuthenticationMiddleWareFunc, cookiesAuthenticationMiddleware } from "../../middleware/middlewares.mjs";
 import { HTTP_CODES, HEADER_FIELDS, validateHeaderMethodParams } from "../utils/utils.mjs";
-import { handleRequest } from "./gamer-rawg-web-api.mjs";
+import { ERROR_CODES } from "../errors/errors.mjs";
 
 const usernameRequest = { POST: { body: ["username"] } };
 
@@ -24,12 +24,12 @@ export default function (usersServices) {
 
     const router = express.Router();
     router.use(express.urlencoded({ extended: false }));
-    router.post(RESOURCES.USER_CREATOR, handleRequest(handlePostUserCreate));
+    router.post(RESOURCES.USER_CREATOR, handlePostUserCreate, handleRegisterError);
     router.use(RESOURCES.USERS, cookiesAuthenticationMiddleware(), authMiddleware);
-    router.get(RESOURCES.USERS, handleRequest(handleGetUserInformation));
-    router.get(RESOURCES.EDIT_USER, handleRequest(handleGetUserUpdateInformation));
-    router.post(RESOURCES.USER_EDITOR, handleRequest(handlePostUserUpdate));
-    router.post(RESOURCES.USER_DELETER, handleRequest(handlePostUserDelete));
+    router.get(RESOURCES.USERS, handleGetUserInformation);
+    router.get(RESOURCES.EDIT_USER, handleGetUserUpdateInformation);
+    router.post(RESOURCES.USER_EDITOR, handlePostUserUpdate, handleEditProfileError);
+    router.post(RESOURCES.USER_DELETER, handlePostUserDelete);
     return router;
 
 
@@ -52,6 +52,17 @@ export default function (usersServices) {
         res.redirect(HTTP_CODES.FOUND, '/users');
     }
 
+    function handleEditProfileError(err, req, res, next) {
+        if (res.headersSent || err?.code !== ERROR_CODES.INVALID_PARAMETER_CODE) return next(err);
+
+        return res.status(HTTP_CODES.BAD_REQUEST).render('user-form', {
+            layout: 'layouts/main',
+            user: req.user,
+            username: req.body?.username,
+            usernameError: err.description ?? err.message
+        });
+    }
+
     async function handlePostUserCreate(req, res) {
         validateHeaderMethodParams(usernameRequest, req, HEADER_FIELDS.BODY);
         const { username } = req.body;
@@ -65,6 +76,16 @@ export default function (usersServices) {
     async function handlePostUserDelete(req, res) {
         await usersServices.deleteUser(req.user.id);
         res.render('user', { layout: 'layouts/main', accountDeleted: true });
+    }
+
+    function handleRegisterError(err, req, res, next) {
+        if (res.headersSent || err?.code !== ERROR_CODES.INVALID_PARAMETER_CODE) return next(err);
+
+        return res.status(HTTP_CODES.BAD_REQUEST).render('register', {
+            layout: 'layouts/main',
+            username: req.body?.username,
+            usernameError: err.description ?? err.message
+        });
     }
 
 }

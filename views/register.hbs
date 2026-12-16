@@ -14,7 +14,17 @@
         <form action="/users/create-user" method="POST">
           <div class="mb-3">
             <label for="username" class="form-label">Username</label>
-            <input type="text" class="form-control" name="username" id="username">
+            <input type="text" 
+              class="form-control{{#if usernameError}} is-invalid{{/if}}" 
+              name="username" id="username"
+              value="{{username}}" 
+              autocomplete="username" required {{#if usernameError}}
+              aria-invalid="true"
+              aria-describedby="register-username-error" 
+              {{/if}}>
+            {{#if usernameError}}
+            <div class="invalid-feedback" id="register-username-error">{{usernameError}}</div>
+            {{/if}}
           </div>
           <button type="submit" class="btn btn-primary">Create</button>
           <a href="/login" class="btn btn-outline-secondary">Back to login</a>

@@ -1,8 +1,7 @@
 import express from 'express';
 import { createAuthenticationMiddleWareFunc, cookiesAuthenticationMiddleware } from "../../middleware/middlewares.mjs";
-import { ERROR_CODES } from '../errors/errors.mjs';
+import errors, { ERROR_CODES } from '../errors/errors.mjs';
 import { HEADER_FIELDS, HTTP_CODES, validateHeaderMethodParams } from '../utils/utils.mjs';
-import { handleRequest } from './gamer-rawg-web-api.mjs';
 import { clearAuthenticationCookies, setAuthenticationCookies } from '../auth/auth.mjs';
 
 const loginRequest = { POST: { body: ["username", "token"] } };
@@ -28,11 +27,11 @@ export default function (usersServices) {
     const router = express.Router();
 
     router.use(express.urlencoded());
-    router.get(RESOURCES.REGISTER, handleRequest(handleGetRegister));
-    router.get(RESOURCES.LOGIN, handleRequest(handleGetLogin));
-    router.post(RESOURCES.LOGIN, handlePostLogin);
+    router.get(RESOURCES.REGISTER, handleGetRegister);
+    router.get(RESOURCES.LOGIN, handleGetLogin);
+    router.post(RESOURCES.LOGIN, handlePostLogin, handleLoginError);
     router.post(RESOURCES.LOGOUT, handlePostLogout);
-    router.get(RESOURCES.BASE, cookiesAuthenticationMiddleware(), optionalAuthentication, handleRequest(handleGetHome));
+    router.get(RESOURCES.BASE, cookiesAuthenticationMiddleware(), optionalAuthentication, handleGetHome);
 
 
     return router;
@@ -74,16 +73,24 @@ export default function (usersServices) {
         const user = await usersServices.fetchUserIdByToken(token);
 
         if (!user || user.username !== username) {
-            return res.status(HTTP_CODES.UNATHORIZED)
-                .render('login', {
-                    layout: 'layouts/main',
-                    username,
-                    loginError: 'The username or token is incorrect.'
-                });
+            throw errors.UNAUTHENTICATED('The username or token is incorrect.');
         }
 
         await setAuthenticationCookies(req, res, user);
 
         res.redirect('/');
+    }
+
+    function handleLoginError(err, req, res, next) {
+        const invalidInput = err?.code === ERROR_CODES.INVALID_PARAMETER_CODE;
+        const invalidCredentials = err?.code === ERROR_CODES.UNAUTHENTICATED_CODE ||
+            err?.code === ERROR_CODES.ITEM_NOT_FOUND_CODE;
+        if (res.headersSent || (!invalidInput && !invalidCredentials)) return next(err);
+
+        return res.status(invalidInput ? HTTP_CODES.BAD_REQUEST : HTTP_CODES.UNATHORIZED).render('login', {
+            layout: 'layouts/main',
+            username: req.body?.username,
+            loginError: invalidInput ? 'Enter a valid username and token.' : 'The username or token is incorrect.'
+        });
     }
 }
