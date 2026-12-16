@@ -2,52 +2,24 @@ import express from 'express';
 import hbs from 'hbs';
 import path from 'node:path';
 
-import { errorMiddleware, loggerMiddleware } from '../middleware/middlewares.mjs';
-import usersService from '../services/gamer-users-services.mjs'
-import listsService from '../services/gamer-lists-services.mjs'
-import rawgGamesService from '../services/gamer-games-services.mjs'
-import listsApiRoutes from '../web/api/gamer-lists-web-api.mjs'
-import listsWebsiteRoutes from '../web/site/gamer-lists-web-api.mjs'
-import usersWebsiteRoutes from '../web/site/gamer-user-web-api.mjs'
-import gamesWebsiteRoutes from '../web/site/gamer-rawg-web-api.mjs'
-import baseWebsiteRoutes from '../web/site/gamer-web-api.mjs'
-import usersApiRoutes from '../web/api/gamer-user-web-api.mjs'
-import rawgApiRoutes from '../web/api/gamer-rawg-api.mjs'
-import { registerHelpers } from '../views/helpers/index.mjs';
-import errors from '../web/errors/errors.mjs';
 import cookieParser from 'cookie-parser';
+import { errorMiddleware } from '../middleware/middlewares.mjs';
+import { registerHelpers } from '../views/helpers/index.mjs';
 
 import data from '../data/data-module.mjs';
 
+import createServices from '../services/index.mjs';
+import createApiRouter from '../web/api/index.mjs';
+import createWebsiteRouter from '../web/site/index.mjs';
+
 const app = express();
-
-
-
-app.use(cookieParser())
-// app.use(loggerMiddleware)
+app.use(cookieParser());
 
 const port = 3000;
 
-const RESOURCES = {
-    GAMES: 'games',
-    LISTS: 'lists',
-    USERS: 'users',
-}
-
-const usersServices = usersService(data.users);
-const gamesServices = rawgGamesService(data.games);
-const listServices = listsService(data.lists, data.users, data.games);
-
-app.use(`/api/${RESOURCES.LISTS}`, listsApiRoutes(listServices, usersServices))
-app.use(`/api/${RESOURCES.USERS}`, usersApiRoutes(usersServices))
-app.use(`/api/${RESOURCES.GAMES}`, rawgApiRoutes(gamesServices))
-
-app.use("/", baseWebsiteRoutes(usersServices))
-app.use(`/${RESOURCES.LISTS}`, listsWebsiteRoutes(listServices, usersServices))
-app.use(`/${RESOURCES.USERS}`, usersWebsiteRoutes(usersServices))
-app.use(`/${RESOURCES.GAMES}`, gamesWebsiteRoutes(gamesServices, usersServices))
-
-
+const services = createServices(data);
+app.use('/api', createApiRouter(services));
+app.use('/', createWebsiteRouter(services));
 
 app.set('view engine', 'hbs');
 const viewsDir = path.join(process.cwd(), 'views');

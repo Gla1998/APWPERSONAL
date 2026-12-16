@@ -1,3 +1,5 @@
+import errors from "../web/errors/errors.mjs";
+
 const dataImplementationName = process.env.DATA_STORE || "memory";
 
 const implementations = {
