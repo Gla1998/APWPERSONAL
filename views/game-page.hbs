@@ -10,6 +10,9 @@
                 Explore the RAWG games database
               </p>
             </div>
+            {{#if searchError}}
+            <p class="alert alert-danger" role="alert">{{searchError}}</p>
+            {{/if}}
             {{> gameSearch search=search genres=genres platforms=platforms selectedGenres=selectedGenres
             selectedPlatforms=selectedPlatforms}}
           </div>

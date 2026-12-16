@@ -1,7 +1,7 @@
 <div class="accordion-item">
     <h2 class="accordion-header">
-        <button class="accordion-button text-title" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{id}}"
-            aria-expanded="false" aria-controls="collapseOne">{{name}}</button>
+        <button class="accordion-button text-title" type="button" data-bs-toggle="collapse"
+            data-bs-target="#collapse{{id}}" aria-expanded="false" aria-controls="collapseOne">{{name}}</button>
     </h2>
     <div id="collapse{{id}}" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
         <div class="accordion-body">
@@ -15,7 +15,12 @@
                 {{#each games}}
                 {{> gameItem this listId=../id deletable=true showDetails=true}}
                 {{else}}
-                <h5>No Games</h5>
+                <div class="rounded-3 border bg-body-tertiary p-4 text-center">
+                    <p class="fw-semibold mb-1">No games yet</p>
+                    <p class="small text-body-secondary mb-0">
+                        Add a game to get this list started.
+                    </p>
+                </div>
                 {{/each}}
             </div>
             {{#unless (isListFull games)}} {{!-- Uses the helper function to check if the object already has 10 entries

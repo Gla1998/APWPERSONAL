@@ -1,6 +1,7 @@
 import express from 'express';
 import { createAuthenticationMiddleWareFunc, cookiesAuthenticationMiddleware } from "../../middleware/middlewares.mjs";
-import { validateIfAllFieldsArePresent } from "../utils/utils.mjs";
+import { HTTP_CODES, validateIfAllFieldsArePresent } from "../utils/utils.mjs";
+import { ERROR_CODES } from '../errors/errors.mjs';
 
 const RESOURCES = {
     GAMES: '/',
@@ -24,7 +25,7 @@ export default function (gamesServices, usersServices) {
     router.use(cookiesAuthenticationMiddleware());
     router.use(RESOURCES.GAMES, authMiddleware);
     router.get(RESOURCES.GAMES, handleGetRawgSearchPage);
-    router.get(RESOURCES.SEARCH_GAME, handleGetRawgGames);
+    router.get(RESOURCES.SEARCH_GAME, handleGetRawgGames, handleSearchError);
     router.get(RESOURCES.LIST_GAMES, handleGetRawgGames);
     router.get(RESOURCES.GAME, handleGetGameDetails);
 
@@ -35,9 +36,8 @@ export default function (gamesServices, usersServices) {
         const game = await gamesServices.fetchRawgGameById(Number(req.params.id));
         const description = game.description_raw || game.description;
 
-        const website = /^https?:\/\//i.test(game.website) ? game.website : undefined;
-        const screenshots = game.short_screenshots?.filter(({ image }) =>
-            /^https?:\/\//i.test(image) && image !== game.background_image);
+        const website = game.website;
+        const screenshots = game.short_screenshots?.filter(({ image }) => image !== game.background_image);
         const tags = game.tags?.filter(({ language }) => !language || language === 'eng').slice(0, 12);
 
         res.render('game-details', { layout: 'layouts/main', game, description, website, screenshots, tags, user: req.user });
@@ -51,7 +51,8 @@ export default function (gamesServices, usersServices) {
             layout: "layouts/main",
             action: "/games/search",
             showDetails: true,
-            genres, platforms,
+            genres,
+            platforms,
             currPage: 1,
             user: req.user
         });
@@ -86,6 +87,27 @@ export default function (gamesServices, usersServices) {
             user: req.user
         }
         res.render('game-page', viewBody);
+    }
+
+    async function handleSearchError(err, req, res, next) {
+        console.log(err);
+        if (res.headersSent || err?.code !== ERROR_CODES.INVALID_PARAMETER_CODE) return next(err);
+
+        const platforms = await gamesServices.fetchRawgAllPlatforms();
+        const genres = await gamesServices.fetchRawgAllGenres();
+
+        return res.status(HTTP_CODES.BAD_REQUEST)
+            .render('game-page', {
+                layout: "layouts/main",
+                action: "/games/search",
+                showDetails: true,
+                genres,
+                platforms,
+                currPage: 1,
+                user: req.user,
+                searchError: err.description ?? err.message
+            });
+
     }
 
 }

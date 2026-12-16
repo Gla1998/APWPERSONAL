@@ -44,3 +44,6 @@ DELETE {{baseUrl}}/users/_doc/{{userId}}
 DELETE {{baseUrl}}/platforms
 ### GET User
 DELETE {{baseUrl}}/genres
+
+### 
+DELETE {{baseUrl}}/lists

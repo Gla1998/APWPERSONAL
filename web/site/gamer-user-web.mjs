@@ -29,6 +29,7 @@ export default function (usersServices) {
     router.get(RESOURCES.USERS, handleGetUserInformation);
     router.get(RESOURCES.EDIT_USER, handleGetUserUpdateInformation);
     router.post(RESOURCES.USER_EDITOR, handlePostUserUpdate, handleEditProfileError);
+    router.get(RESOURCES.USER_DELETER, handleConfirmUserDelete);
     router.post(RESOURCES.USER_DELETER, handlePostUserDelete);
     return router;
 
@@ -71,6 +72,17 @@ export default function (usersServices) {
         await usersServices.saveUser(typeof username === 'string' ? username.trim() : username, token);
 
         res.set('Cache-Control', 'no-store').render('register', { layout: 'layouts/main', newToken: token });
+    }
+
+    function handleConfirmUserDelete(req, res) {
+        res.render('confirm-delete', {
+            layout: 'layouts/main',
+            user: req.user,
+            title: 'Delete User',
+            message: 'Permanently delete your user account?',
+            action: '/users/delete-user',
+            cancelUrl: '/users'
+        });
     }
 
     async function handlePostUserDelete(req, res) {

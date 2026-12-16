@@ -1,7 +1,7 @@
 import express from 'express';
 import { createAuthenticationMiddleWareFunc, cookiesAuthenticationMiddleware } from "../../middleware/middlewares.mjs";
 import { HTTP_CODES, HEADER_FIELDS, validateHeaderMethodParams } from "../utils/utils.mjs";
-import { ERROR_CODES } from '../errors/errors.mjs';
+import errors, { ERROR_CODES } from '../errors/errors.mjs';
 
 const createListFields = ["name", "description"];
 const editListFields = ["id", ...createListFields];
@@ -43,10 +43,12 @@ export default function (listServices, usersServices) {
     router.get(RESOURCES.LISTS, handleGetUserLists);
     router.get(RESOURCES.CREATE_LIST, handleCreateUserList);
     router.get(RESOURCES.EDIT_LIST, handleEditUserList);
-    router.get(RESOURCES.LIST_DELETER, handleRemoveUserList);
+    router.get(RESOURCES.LIST_DELETER, handleConfirmListRemoval);
+    router.post(RESOURCES.LIST_DELETER, handleRemoveUserList);
     router.post(RESOURCES.LIST_EDITOR, handlePostUpdateUserList, createHandleListFormError('edit-list'));
     router.post(RESOURCES.LIST_CREATOR, handlePostCreateUserList, createHandleListFormError('create-list'));
     router.post(RESOURCES.LIST_ADD_GAME, handlePostAddGameToList);
+    router.get(RESOURCES.LIST_REMOVE_GAME, handleConfirmGameRemoval);
     router.post(RESOURCES.LIST_REMOVE_GAME, handlePostRemoveGameToList);
 
     return router;
@@ -56,6 +58,20 @@ export default function (listServices, usersServices) {
         res.render('lists', { layout: "layouts/main", user: req.user, lists: lists ?? [] });
 
     }
+    async function handleConfirmListRemoval(req, res) {
+        const { id } = req.params;
+        const list = await listServices.getUserListById(req.user.id, id);
+
+        res.render('confirm-delete', {
+            layout: 'layouts/main',
+            user: req.user,
+            title: 'Delete list',
+            message: `Permanently delete “${list.name}” and its saved games?`,
+            action: `/lists/${encodeURIComponent(id)}/remove`,
+            cancelUrl: '/lists'
+        });
+    }
+
     async function handleRemoveUserList(req, res) {
         validateHeaderMethodParams(listParams, req, HEADER_FIELDS.PARAM);
         const { id } = req.params;
@@ -96,6 +112,22 @@ export default function (listServices, usersServices) {
         const { gameId } = req.query;
         await listServices.addGameToUserList(req.user.id, id, Number(gameId));
         res.redirect(HTTP_CODES.FOUND, '/lists');
+    }
+
+    async function handleConfirmGameRemoval(req, res) {
+        const { id, gameId } = req.params;
+        const list = await listServices.getUserListById(req.user.id, id);
+        const game = Object.values(list.games ?? {}).find(game => String(game?.id) === gameId);
+        if (!game) throw errors.ITEM_NOT_FOUND_CODE('Game is missing from this list.', 'Game');
+
+        res.render('confirm-delete', {
+            layout: 'layouts/main',
+            user: req.user,
+            title: 'Remove game',
+            message: `Remove “${game.name}” from “${list.name}”?`,
+            action: `/lists/${encodeURIComponent(id)}/games/${encodeURIComponent(gameId)}/remove`,
+            cancelUrl: '/lists'
+        });
     }
 
     async function handlePostRemoveGameToList(req, res) {

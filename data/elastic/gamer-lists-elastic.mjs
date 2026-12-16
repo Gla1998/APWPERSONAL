@@ -21,7 +21,7 @@ async function ensureIndex() {
 
 export async function addListToMem(list) {
     await ensureIndex();
-    await put(uri.get(list.id), { ...list });
+    await put(uri.create(list.id), { ...list });
     return list;
 }
 
@@ -42,7 +42,7 @@ export async function updateListInMem(userId, listId, listValuesObj) {
 
     const list = await readList(userId, listId);
     if (!list) throw errors.ITEM_NOT_FOUND_CODE("Unable to find resource", "list");
-    const response = await post(uri.patch(listId), { doc: { ...listValuesObj } });
+    const response = await post(uri.patch(listId), { doc: listValuesObj });
     return listValuesObj;
 }
 
@@ -107,7 +107,6 @@ export async function addNewGameToUserList(userId, listId, gameData) {
 
 export async function removeNewGameToUserList(userId, listId, gameId) {
     const list = await readList(userId, listId);
-
     const gameToRemove = list.games.find(game => game.id == gameId)
     if (!gameToRemove) throw errors.FORBIDDEN("Game not on the list");
 
