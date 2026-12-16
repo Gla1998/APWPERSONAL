@@ -1,6 +1,6 @@
 @baseUrl = http://localhost:9200
 @userId = 83e15206-8e4d-464d-b85f-39dc9c32db62
-@listId = a7624d92-9a4e-415f-b9d2-4d9ac7747aeb
+@listId = 7683468e-40e5-4294-85be-4a6e6c880fc8
 
 ### GET all Users
 GET {{baseUrl}}/users/_search
