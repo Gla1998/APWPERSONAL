@@ -1,1 +1,22 @@
-[{"id":"48583b29-200f-45ed-a101-941123554726","username":"Ze pedros","token":"8c984977-bcf2-47e4-a5b0-bddf4f576a35"},{"id":"87636fa0-cd04-47c5-9e09-4f3d0df45f17","username":"manual-test-user","token":"1b8b3e98-f446-42f2-a4cb-7553b83b8073"},{"id":"4408dab9-f8a3-47b2-999b-d3ad3cb5c79b","username":"zezito","token":"d58998f9-90c7-4c93-9d0a-08e261ddac1d"},{"id":"bd512ad5-4b0f-4fb5-b16c-7506cff05ca9","username":"ze","token":"0172cd99-6a76-4488-928b-cd3618ef1598"}]
+[
+    {
+        "id": "48583b29-200f-45ed-a101-941123554726",
+        "username": "Ze pedros",
+        "token": "8c984977-bcf2-47e4-a5b0-bddf4f576a35"
+    },
+    {
+        "id": "87636fa0-cd04-47c5-9e09-4f3d0df45f17",
+        "username": "manual-test-user",
+        "token": "1b8b3e98-f446-42f2-a4cb-7553b83b8073"
+    },
+    {
+        "id": "4408dab9-f8a3-47b2-999b-d3ad3cb5c79b",
+        "username": "zezito",
+        "token": "d58998f9-90c7-4c93-9d0a-08e261ddac1d"
+    },
+    {
+        "id": "bd512ad5-4b0f-4fb5-b16c-7506cff05ca9",
+        "username": "ze",
+        "token": "0172cd99-6a76-4488-928b-cd3618ef1598"
+    }
+]

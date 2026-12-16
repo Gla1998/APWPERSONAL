@@ -23,10 +23,3 @@ export async function readJSONFromFile(filename) {
 }
 
 
-// process.on('exit', () => {
-//     Promise.all([
-//         data.users.saveUsersToFileSystem(),
-//         data.lists.saveListsToFileSystem(),
-//         data.games.saveGamesToFileSystem()
-//     ]);
-// });

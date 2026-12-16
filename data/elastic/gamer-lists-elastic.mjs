@@ -1,4 +1,5 @@
 import errors from '../../web/errors/errors.mjs';
+import { mapGamesResultsToList } from '../rawg-api.mjs';
 import { get, post, del, put } from './fetch-wrapper.mjs';
 import createUriManager from './uri-manager.mjs';
 
@@ -97,7 +98,8 @@ export async function addNewGameToUserList(userId, listId, gameData) {
     let userGames = userList.games;
     if (Object.keys(userGames).length >= 10) throw errors.FORBIDDEN("List already has 10 games")
 
-    userGames[gameData.id] = gameData;
+    const compactGame = mapGamesResultsToList(gameData);
+    userGames[gameData.id] = compactGame;
     return updateListInMem(userId, listId, { games: userGames })
 }
 

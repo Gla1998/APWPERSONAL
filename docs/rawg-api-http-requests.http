@@ -13,3 +13,6 @@ GET {{baseUrl}}/games/{{gameId}}
 
 ### Game
 GET {{baseUrl}}/platforms
+
+###
+GET https://api.rawg.io/api/games/13537?key=1887a3da73ed4aa0aa7bff01c0562f16

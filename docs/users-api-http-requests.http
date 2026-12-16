@@ -10,6 +10,10 @@ Content-Type: application/json
     "username": "manual-test-user"
 }
 
+### GET Users
+GET {{baseUrl}}/users/
+Authorization: Bearer 59dbd1fc-5480-4b98-a4fe-920442d52282
+
 ### GET User
 GET {{baseUrl}}/users/{{userId}}
 Authorization: Bearer 59dbd1fc-5480-4b98-a4fe-920442d52282

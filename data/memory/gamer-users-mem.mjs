@@ -87,6 +87,7 @@ export async function validatesUserID(userId) {
 export async function loadUsersFromFileSystem() {
     const loadedUsers = await readJSONFromFile(usersStorageFileName) ?? []
     users = loadedUsers
+    console.log(users);
     return users
 }
 

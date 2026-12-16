@@ -58,8 +58,6 @@ export function mapGamesResultsToList(gamesResult) {
     return {
         id: gamesResult.id,
         name: gamesResult.name,
-        description: gamesResult.description,
-        description_raw: gamesResult.description_raw,
         platforms: gamesResult.platforms,
         genres: gamesResult.genres,
         developers: gamesResult.developers,
@@ -67,6 +65,5 @@ export function mapGamesResultsToList(gamesResult) {
         released: gamesResult.released,
         background_image: gamesResult.background_image,
         website: gamesResult.website,
-        rating: gamesResult.rating,
     }
 }

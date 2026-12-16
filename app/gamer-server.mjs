@@ -3,12 +3,6 @@ import hbs from 'hbs';
 import path from 'node:path';
 
 import { errorMiddleware, loggerMiddleware } from '../middleware/middlewares.mjs';
-import * as memoryUsersData from '../data/memory/gamer-users-mem.mjs';
-import * as memoryListsData from '../data/memory/gamer-lists-mem.mjs';
-import * as memoryGamesData from '../data/memory/rawg-games-data.mjs';
-import * as elasticUsersData from '../data/elastic/gamer-users-elastic.mjs';
-import * as elasticListsData from '../data/elastic/gamer-lists-elastic.mjs';
-import * as elasticGamesData from '../data/elastic/gamer-rawg-elastic.mjs';
 import usersService from '../services/gamer-users-services.mjs'
 import listsService from '../services/gamer-lists-services.mjs'
 import rawgGamesService from '../services/gamer-games-services.mjs'
@@ -23,21 +17,11 @@ import { registerHelpers } from '../views/helpers/index.mjs';
 import errors from '../web/errors/errors.mjs';
 import cookieParser from 'cookie-parser';
 
+import data from '../data/data-module.mjs';
+
 const app = express();
 
-const SAVE_INTERVAL_MILIS = 1 * 60 * 1000;
 
-const dataImplementations = {
-    memory: { lists: memoryListsData, users: memoryUsersData, games: memoryGamesData },
-    elastic: { lists: elasticListsData, users: elasticUsersData, games: elasticGamesData }
-};
-
-const dataImplementationName = process.env.DATA_STORE || 'memory';
-const data = dataImplementations[dataImplementationName];
-
-if (!data) {
-    throw errors.UNSUPPORTED_DATA_STORE(`Unsupported DATA_STORE "${dataImplementationName}". Use "memory" or "elastic".`);
-}
 
 app.use(cookieParser())
 // app.use(loggerMiddleware)
@@ -72,7 +56,6 @@ app.set('views', viewsDir);
 app.use(express.static('public'));
 
 hbs.registerPartials(path.join(viewsDir, 'partials'));
-
 registerHelpers(hbs);
 
 
@@ -83,28 +66,6 @@ app.listen(port, async (err) => {
     if (err) {
         console.log("Error starting server", err)
         return
-    }
-    if (dataImplementationName == "memory") {
-        await Promise.all([
-            data.users.loadUsersFromFileSystem(),
-            data.lists.loadListsFromFileSystem(),
-            data.games.loadGamesFromFileSystem()
-        ]);
-    }
-
-    if (dataImplementationName == "memory") {
-        setInterval(async () => {
-            try {
-                Promise.all([
-                    data.users.saveUsersToFileSystem(),
-                    data.lists.saveListsToFileSystem(),
-                    data.games.saveGamesToFileSystem()
-                ]);
-                console.log("Lists and users have been stored in the filesystem");
-            } catch (error) {
-                console.error("Failed to save data:", error);
-            }
-        }, SAVE_INTERVAL_MILIS);
     }
 
     console.log(`Example app listening on port ${port}`);
