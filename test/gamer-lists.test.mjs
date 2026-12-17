@@ -1,3 +1,4 @@
+import { beforeEach, describe, it } from 'node:test';
 import { assert } from 'chai';
 
 describe('Lists in memory', () => {
@@ -7,11 +8,13 @@ describe('Lists in memory', () => {
     let version = 0;
 
     beforeEach(async () => {
-        data = await import(`../data/gamer-lists-mem.mjs?test=${++version}`);
+        data = await import(`../data/memory/gamer-lists-mem.mjs?test=${++version}`);
     });
 
+    const addList = (userId, fields) => data.addListToMem({ id: crypto.randomUUID(), userId, games: {}, ...fields });
+
     it('inserts a list with an owner and empty games', async () => {
-        const list = await data.addListToMem(ownerId, { name: 'Favorites', description: 'My games' });
+        const list = await addList(ownerId, { name: 'Favorites', description: 'My games' });
 
         assert.deepEqual(list, {
             id: list.id, userId: ownerId, games: {}, name: 'Favorites', description: 'My games'
@@ -20,9 +23,9 @@ describe('Lists in memory', () => {
     });
 
     it('retrieves only the lists belonging to a user', async () => {
-        const first = await data.addListToMem(ownerId, { name: 'Favorites' });
-        const second = await data.addListToMem(ownerId, { name: 'Wishlist' });
-        await data.addListToMem(otherOwnerId, { name: 'Other user' });
+        const first = await addList(ownerId, { name: 'Favorites' });
+        const second = await addList(ownerId, { name: 'Wishlist' });
+        await addList(otherOwnerId, { name: 'Other user' });
 
         assert.notEqual(first.id, second.id);
         assert.deepEqual(await data.fetchUserListsFromMem(ownerId), [first, second]);
@@ -30,8 +33,8 @@ describe('Lists in memory', () => {
     });
 
     it('updates a list while preserving other fields and lists', async () => {
-        const first = await data.addListToMem(ownerId, { name: 'Favorites', description: 'My games' });
-        const second = await data.addListToMem(ownerId, { name: 'Wishlist' });
+        const first = await addList(ownerId, { name: 'Favorites', description: 'My games' });
+        const second = await addList(ownerId, { name: 'Wishlist' });
 
         const updated = await data.updateListInMem(ownerId, first.id, { name: 'Finished' });
 
@@ -41,7 +44,7 @@ describe('Lists in memory', () => {
     });
 
     it('does not update or remove another user’s list', async () => {
-        const list = await data.addListToMem(ownerId, { name: 'Favorites' });
+        const list = await addList(ownerId, { name: 'Favorites' });
 
         await data.updateListInMem(otherOwnerId, list.id, { name: 'Changed' });
         await data.deleteListInMem(otherOwnerId, list.id);
@@ -50,8 +53,8 @@ describe('Lists in memory', () => {
     });
 
     it('adds a game only to the selected list', async () => {
-        const first = await data.addListToMem(ownerId, { name: 'Favorites' });
-        const second = await data.addListToMem(ownerId, { name: 'Wishlist' });
+        const first = await addList(ownerId, { name: 'Favorites' });
+        const second = await addList(ownerId, { name: 'Wishlist' });
         const game = { id: 3498, name: 'Grand Theft Auto V' };
 
         await data.addNewGameToUserList(ownerId, first.id, game);
@@ -61,7 +64,7 @@ describe('Lists in memory', () => {
     });
 
     it('removes a game by ID while preserving other games', async () => {
-        const list = await data.addListToMem(ownerId, { name: 'Favorites' });
+        const list = await addList(ownerId, { name: 'Favorites' });
         const first = { id: 3498, name: 'Grand Theft Auto V' };
         const second = { id: 4200, name: 'Portal 2' };
         await data.addNewGameToUserList(ownerId, list.id, first);
@@ -73,8 +76,8 @@ describe('Lists in memory', () => {
     });
 
     it('removes only the selected list', async () => {
-        const first = await data.addListToMem(ownerId, { name: 'Favorites' });
-        const second = await data.addListToMem(ownerId, { name: 'Wishlist' });
+        const first = await addList(ownerId, { name: 'Favorites' });
+        const second = await addList(ownerId, { name: 'Wishlist' });
 
         await data.deleteListInMem(ownerId, first.id);
 

@@ -17,28 +17,55 @@ async function ensureIndex() {
     return indexReady;
 }
 
+/**
+ * Looks up a stored user by ID.
+ * @param {string} userId - User ID to look up.
+ * @returns {Promise<object>} The matching user document.
+ * @throws {object} A not-found error when the user is absent.
+ */
 export async function getUserById(userId) {
     const user = await findUser({ id: userId });
     if (!user) throw errors.ITEM_NOT_FOUND_CODE('User Not found', "user");
     return user;
 }
 
+/**
+ * Applies a partial update to a user document.
+ * @param {string} id - User document ID.
+ * @param {object} userObj - Fields to update.
+ * @returns {Promise<object>} The fields sent in the update.
+ */
 export async function updateUserInMem(id, userObj) {
     await ensureIndex();
     await post(uri.patch(id), { doc: { ...userObj } });
     return userObj;
 }
 
+/**
+ * Checks that the user exists.
+ * @param {string} id - User ID to look up.
+ * @returns {Promise<object>} The user document if found.
+ */
 export async function validatesUserID(id) {
     return getUserById(id);
 }
 
+/**
+ * Deletes a stored user document.
+ * @param {string} id - User document ID.
+ * @returns {Promise<void>} Resolves after Elasticsearch confirms deletion.
+ */
 export async function deleteUserInMem(id) {
     await ensureIndex();
     await del(uri.delete(id));
     return;
 }
 
+/**
+ * Indexes a user document using the record's ID.
+ * @param {{id: string, username: string, token: string}} hit - User record to save.
+ * @returns {Promise<object>} The saved user record.
+ */
 export async function addUserToMem(hit) {
     await ensureIndex();
     await put(uri.get(hit.id), { ...hit });
@@ -56,6 +83,12 @@ async function findUser(term) {
     return undefined;
 }
 
+/**
+ * Looks up the user associated with a bearer token.
+ * @param {string} token - Submitted bearer token.
+ * @returns {Promise<object>} The matching user document, including its ID.
+ * @throws {object} A not-found error when no user matches.
+ */
 export async function getUserIdByToken(token) {
     const user = await findUser({ token: token });
     if (!user) throw errors.ITEM_NOT_FOUND_CODE('Invalid token', "user");

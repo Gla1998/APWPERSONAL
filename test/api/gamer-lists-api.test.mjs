@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import { assert } from 'chai';
-import createListsRouter from '../../api/gamer-lists-web-api.mjs';
+import createListsRouter from '../../web/api/gamer-lists-web-api.mjs';
 import { routerRequest } from './router-request.mjs';
 
 const userId = '11111111-1111-4111-8111-111111111111';

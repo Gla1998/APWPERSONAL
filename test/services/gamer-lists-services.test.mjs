@@ -2,11 +2,24 @@ import { test } from 'node:test';
 import { assert } from 'chai';
 import createListsService from '../../services/gamer-lists-services.mjs';
 
-const list = { id: '33333333-3333-4333-8333-333333333333', userId: '11111111-1111-4111-8111-111111111111', name: 'Favorites', description: 'My games', games: {} };
+const list = { id: '33333333-3333-4333-8333-333333333333', userId: '11111111-1111-4111-8111-111111111111', name: 'Favorites', description: 'My games', games: [] };
 const game = { id: 42, name: 'Portal' };
 
+test('Lists service creates a list with an ID, owner, and empty games', async (t) => {
+    const validatesUserID = t.mock.fn(async () => true);
+    const addListToMem = t.mock.fn(async (record) => record);
+    const service = createListsService({ addListToMem }, { validatesUserID });
+
+    const created = await service.createUserList(list.userId, list.name, list.description);
+    const { id, ...fields } = created;
+
+    assert.match(id, /^[0-9a-f-]{36}$/i);
+    assert.deepEqual(fields, { userId: list.userId, name: list.name, description: list.description, games: [] });
+    assert.deepEqual(validatesUserID.mock.calls.map(call => call.arguments), [[list.userId]]);
+    assert.deepEqual(addListToMem.mock.calls.map(call => call.arguments), [[created]]);
+});
+
 for (const [action, args, method, dataArgs, result] of [
-    ['createUserList', [list.userId, 'Favorites', 'My games'], 'addListToMem', [list.userId, { name: 'Favorites', description: 'My games' }], list],
     ['updateUserList', [list.userId, list.id, 'Finished', 'Completed games'], 'updateListInMem', [list.userId, list.id, { name: 'Finished', description: 'Completed games' }], { ...list, name: 'Finished', description: 'Completed games' }],
     ['patchUserList', [list.userId, list.id, undefined, 'Completed games'], 'updateListInMem', [list.userId, list.id, { description: 'Completed games' }], { ...list, description: 'Completed games' }],
     ['removeUserListById', [list.userId, list.id], 'deleteListInMem', [list.userId, list.id], undefined],
@@ -27,7 +40,7 @@ for (const [action, args, method, dataArgs, result] of [
 
 for (const cached of [true, false]) {
     test(`Lists service adds a game ${cached ? 'from cache' : 'from RAWG on a cache miss'}`, async (t) => {
-        const updatedList = { ...list, games: { [game.id]: game } };
+        const updatedList = { ...list, games: [game] };
         const addNewGameToUserList = t.mock.fn(async () => updatedList);
         const getGameById = t.mock.fn(async () => cached ? game : undefined);
         const fetchRawgGameById = t.mock.fn(async () => game);

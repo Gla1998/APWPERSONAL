@@ -1,3 +1,4 @@
+import { beforeEach, describe, it } from 'node:test';
 import { assert } from 'chai';
 
 describe('Users in memory', () => {
@@ -6,12 +7,12 @@ describe('Users in memory', () => {
 
     beforeEach(async () => {
         // A fresh module gives each test its own empty collection, without file access.
-        data = await import(`../data/gamer-users-mem.mjs?test=${++version}`);
+        data = await import(`../data/memory/gamer-users-mem.mjs?test=${++version}`);
     });
 
     it('inserts users with different IDs and retrieves them', async () => {
-        const first = await data.addUserToMem({ userName: 'Alice', token: 'alice-token' });
-        const second = await data.addUserToMem({ userName: 'Bob', token: 'bob-token' });
+        const first = await data.addUserToMem({ id: crypto.randomUUID(), username: 'Alice', token: 'alice-token' });
+        const second = await data.addUserToMem({ id: crypto.randomUUID(), username: 'Bob', token: 'bob-token' });
 
         assert.notEqual(first.id, second.id);
         assert.deepEqual(await data.getUserById(first.id), first);
@@ -20,19 +21,19 @@ describe('Users in memory', () => {
     });
 
     it('updates a user while preserving other fields and users', async () => {
-        const first = await data.addUserToMem({ userName: 'Alice', token: 'alice-token' });
-        const second = await data.addUserToMem({ userName: 'Bob' });
+        const first = await data.addUserToMem({ id: crypto.randomUUID(), username: 'Alice', token: 'alice-token' });
+        const second = await data.addUserToMem({ id: crypto.randomUUID(), username: 'Bob' });
 
-        const updated = await data.updateUserInMem(first.id, { userName: 'Alicia' });
+        const updated = await data.updateUserInMem(first.id, { username: 'Alicia' });
 
-        assert.deepEqual(updated, { ...first, userName: 'Alicia' });
+        assert.deepEqual(updated, { ...first, username: 'Alicia' });
         assert.deepEqual(await data.getUserById(first.id), updated);
         assert.deepEqual(await data.getUserById(second.id), second);
     });
 
     it('removes only the selected user', async () => {
-        const first = await data.addUserToMem({ userName: 'Alice' });
-        const second = await data.addUserToMem({ userName: 'Bob' });
+        const first = await data.addUserToMem({ id: crypto.randomUUID(), username: 'Alice' });
+        const second = await data.addUserToMem({ id: crypto.randomUUID(), username: 'Bob' });
 
         await data.deleteUserInMem(first.id);
 

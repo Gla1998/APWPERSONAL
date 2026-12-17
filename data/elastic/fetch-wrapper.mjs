@@ -17,6 +17,14 @@ export async function post(uri, body) {
     return fetchInternal(uri, { method: 'POST' }, body);
 }
 
+/**
+ * Sends an Elasticsearch request and parses its JSON response.
+ * @param {string} uri - Elasticsearch endpoint URL.
+ * @param {RequestInit} [options] - Fetch options, including the HTTP method.
+ * @param {object} [body] - Request payload to serialize as JSON.
+ * @returns {Promise<object>} Parsed response body.
+ * @throws {object} An Elasticsearch error carrying the response status and parsed body.
+ */
 async function fetchInternal(uri, options = {}, body) {
     const headers = { ...options.headers };
     if (body !== undefined) {

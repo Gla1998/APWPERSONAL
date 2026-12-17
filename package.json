@@ -20,9 +20,10 @@
   "scripts": {
     "node-old": "node --env-file=.env ./app/gamer-server.mjs",
     "node": "nodemon -L --env-file=.env ./app/gamer-server.mjs",
-    "test": "mocha && npm run test:services && npm run test:api",
+    "test": "node --test test/*.test.mjs test/services/*.test.mjs test/api/*.test.mjs test/site/*.test.mjs test/elastic/*.test.mjs",
     "test:services": "node --test test/services/*.test.mjs",
-    "test:api": "node --test test/api/*.test.mjs"
+    "test:api": "node --test test/api/*.test.mjs",
+    "test:site": "node --test test/site/*.test.mjs"
   },
   "dependencies": {
     "cookie-parser": "^1.4.7",

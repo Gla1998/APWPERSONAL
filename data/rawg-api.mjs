@@ -1,11 +1,13 @@
+import errors from "../web/errors/errors.mjs";
+
 const API_KEY = process.env.API_KEY;
 const API_BASE_PATH = process.env.API_BASE_PATH;
 
 
 /**
- * Fetches RAWG data and stores mapped games.
+ * Fetches and parses a JSON response from RAWG.
  * @param {string} fullPath - Complete RAWG URL.
- * @returns {Promise<Object|Object[]>} Stored game or games.
+ * @returns {Promise<object>} The RAWG response body.
  */
 export function fetchRawgGamesAPI(fullPath) {
     return fetch(fullPath)
@@ -28,9 +30,9 @@ export async function fetchRawgGenres() {
 
 
 /**
- * Retrieves and stores games matching query parameters.
+ * Searches the RAWG catalog.
  * @param {string[]} [queryParams] - RAWG query fragments.
- * @returns {Promise<Object[]>} Retrieved games.
+ * @returns {Promise<{results: object[], count: number, next: string|null, previous: string|null}>} A page of matching games.
  */
 export async function fetchRawgGameWithFilters(queryParams = []) {
     let query = "";
@@ -43,7 +45,7 @@ export async function fetchRawgGameWithFilters(queryParams = []) {
 /**
  * Retrieves a game by ID.
  * @param {number} gameId - Game ID.
- * @returns {Promise<Object>} Resulting game or list.
+ * @returns {Promise<object>} The full RAWG game record.
  */
 export function fetchRawgGameById(gameId) {
     return fetchRawgGamesAPI(`${API_BASE_PATH}/games/${gameId}?key=${API_KEY}`)

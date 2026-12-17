@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import { assert } from 'chai';
-import createUsersRouter from '../../api/gamer-user-web-api.mjs';
+import createUsersRouter from '../../web/api/gamer-user-web-api.mjs';
 import { routerRequest } from './router-request.mjs';
 
 const user = { id: '11111111-1111-4111-8111-111111111111', username: 'Alice' };

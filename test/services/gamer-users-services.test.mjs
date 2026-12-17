@@ -22,7 +22,15 @@ for (const [action, args, method, dataArgs, result] of [
         });
 
         assert.strictEqual(await service[action](...args), result);
-        assert.deepEqual(call.mock.calls.map(({ arguments: args }) => args), [dataArgs]);
+        const calls = call.mock.calls.map(call => call.arguments);
+        if (action === 'saveUser') {
+            assert.lengthOf(calls, 1);
+            const [{ id, ...userFields }] = calls[0];
+            assert.match(id, /^[0-9a-f-]{36}$/i);
+            assert.deepEqual([userFields], dataArgs);
+        } else {
+            assert.deepEqual(calls, [dataArgs]);
+        }
     });
 }
 

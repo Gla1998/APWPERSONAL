@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import { assert } from 'chai';
-import createGamesRouter from '../../api/gamer-rawg-api.mjs';
-import errors from '../../errors/errors.mjs';
+import createGamesRouter from '../../web/api/gamer-rawg-api.mjs';
+import errors from '../../web/errors/errors.mjs';
 import { routerRequest } from './router-request.mjs';
 
 const game = { id: 42, name: 'Portal' };

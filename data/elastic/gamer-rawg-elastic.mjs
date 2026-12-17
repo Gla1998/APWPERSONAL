@@ -46,6 +46,12 @@ async function readValues(uri) {
 }
 
 
+/**
+ * Indexes a catalog record by its RAWG ID.
+ * @param {object} uri - URI manager for the target index.
+ * @param {{id: number}} object - RAWG record to index.
+ * @returns {Promise<void>} Resolves after Elasticsearch acknowledges the write.
+ */
 export async function saveValue(uri, object) {
     await ensureIndex(uri);
     await put(uri.get(object.id), { ...object })
@@ -74,9 +80,8 @@ export async function fetchPlatforms() {
 
 
 /**
- * Retrieves a game by ID.
- * @param {number} gameId - Game ID.
- * @returns {Promise<Object>} Resulting game or list.
+ * Reads the cached platform catalog.
+ * @returns {Promise<object[]|undefined>} Cached platforms, or undefined when none are available.
  */
 export async function getCachedPlatforms() {
     await ensureIndex(platformsUri);
@@ -94,9 +99,8 @@ export async function fetchGenres() {
 
 
 /**
- * Retrieves a game by ID.
- * @param {number} gameId - Game ID.
- * @returns {Promise<Object>} Resulting game or list.
+ * Reads the cached genre catalog.
+ * @returns {Promise<object[]|undefined>} Cached genres, or undefined when none are available.
  */
 export async function getCachedGenres() {
     await ensureIndex(genresUri);
@@ -107,11 +111,21 @@ export async function getCachedGenres() {
 
 // GAMES
 
+/**
+ * Looks up a game in the Elasticsearch cache.
+ * @param {number} gameId - RAWG game ID.
+ * @returns {Promise<object|Array>} The stored game, or an empty array when the cache read fails.
+ */
 export async function getGameById(gameId) {
     return await readValue(gamesUri, gameId)
 }
 
 
+/**
+ * Searches RAWG and indexes the games from the returned page.
+ * @param {string[]} [queryParams] - RAWG query string fragments.
+ * @returns {Promise<object>} The RAWG page, including its results and pagination fields.
+ */
 export async function fetchGameWithFilters(queryParams = []) {
     let query = "";
     if (queryParams.length > 0) {

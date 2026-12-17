@@ -19,24 +19,47 @@ async function ensureIndex() {
 }
 
 
+/**
+ * Indexes a new list and waits for it to be visible to search.
+ * @param {{id: string, userId: string, name: string, description: string, games: object[]}} list - List to save.
+ * @returns {Promise<object>} The saved list.
+ */
 export async function addListToMem(list) {
     await ensureIndex();
     await put(uri.create(list.id), { ...list });
     return list;
 }
 
+/**
+ * Searches for lists belonging to a user.
+ * @param {string} userId - Owner's user ID.
+ * @returns {Promise<object[]|undefined>} Matching lists, or undefined when no lists match.
+ */
 export async function fetchUserListsFromMem(userId) {
     await ensureIndex();
     const lists = await findList({ userId: userId });
     return lists;
 }
 
+/**
+ * Loads a single list and verifies ownership.
+ * @param {string} userId - Owner's user ID.
+ * @param {string} listId - List document ID.
+ * @returns {Promise<object>} The list document source.
+ */
 export async function fetchListByIdFromMem(userId, listId) {
     await ensureIndex();
     const list = await readList(userId, listId);
     return list;
 }
 
+/**
+ * Applies a partial update to an owned list.
+ * @param {string} userId - Owner's user ID.
+ * @param {string} listId - List document ID.
+ * @param {object} listValuesObj - Fields to merge into the saved list.
+ * @returns {Promise<object>} The fields sent in the update.
+ */
 export async function updateListInMem(userId, listId, listValuesObj) {
     await ensureIndex();
 
@@ -46,6 +69,12 @@ export async function updateListInMem(userId, listId, listValuesObj) {
     return listValuesObj;
 }
 
+/**
+ * Deletes an owned list document.
+ * @param {string} userId - Owner's user ID.
+ * @param {string} listId - List document ID.
+ * @returns {Promise<void>} Resolves after Elasticsearch confirms deletion.
+ */
 export async function deleteListInMem(userId, listId) {
     await ensureIndex();
 
@@ -61,6 +90,13 @@ async function readList(userId, listId) {
     return document._source;
 }
 
+/**
+ * Loads an Elasticsearch document and verifies its owner.
+ * @param {string} userId - Expected owner ID.
+ * @param {string} listId - List document ID.
+ * @returns {Promise<object>} Elasticsearch response envelope containing the document source.
+ * @throws {object} A not-found error for a missing list or a list owned by another user.
+ */
 async function readListDocument(userId, listId) {
     await ensureIndex();
     let document;
@@ -76,10 +112,6 @@ async function readListDocument(userId, listId) {
     return document;
 }
 
-function toPublicList({ userId, ...list }) {
-    return list;
-}
-
 async function findList(term) {
     await ensureIndex();
     const filters = Object.entries(term).map(([field, value]) => (`${field}:${value}`));
@@ -91,6 +123,13 @@ async function findList(term) {
     return undefined;
 }
 
+/**
+ * Adds the game-card fields to a list after checking capacity and membership.
+ * @param {string} userId - Owner's user ID.
+ * @param {string} listId - List document ID.
+ * @param {object} gameData - RAWG game record to add.
+ * @returns {Promise<{games: object[]}>} The game array sent in the update.
+ */
 export async function addNewGameToUserList(userId, listId, gameData) {
     const userList = await fetchListByIdFromMem(userId, listId)
     if (!userList) throw errors.ITEM_NOT_FOUND_CODE("No user list found", "listId")
@@ -105,6 +144,13 @@ export async function addNewGameToUserList(userId, listId, gameData) {
     return updateListInMem(userId, listId, { games: userGames })
 }
 
+/**
+ * Removes one game from an owned list and replaces the list document.
+ * @param {string} userId - Owner's user ID.
+ * @param {string} listId - List document ID.
+ * @param {number} gameId - RAWG ID of the saved game.
+ * @returns {Promise<object>} The updated list.
+ */
 export async function removeNewGameToUserList(userId, listId, gameId) {
     const list = await readList(userId, listId);
     const gameToRemove = list.games.find(game => game.id == gameId)

@@ -8,9 +8,9 @@ for (const [action, args, method, dataArgs, result] of [
     ['fetchGameById', [game.id], 'getGameById', [game.id], game],
     ['saveGame', [game], 'addGameToMem', [game], game],
     ['deleteGame', [game.id], 'deleteGameFromMem', [game.id], undefined],
-    ['fetchRawgGameWithFilters', ['Portal', 'puzzle', '4', '2', '10'], 'fetchRawgGameWithFilters',
+    ['fetchRawgGameWithFilters', ['Portal', 'puzzle', '4', '2', '10'], 'fetchGameWithFilters',
         [['search=Portal', 'genres=puzzle', 'platforms=4', 'page=2', 'page_size=10']], [game]],
-    ['fetchRawgGameWithFilters', [], 'fetchRawgGameWithFilters', [[]], [game]],
+    ['fetchRawgGameWithFilters', [], 'fetchGameWithFilters', [[]], [game]],
 ]) {
     test(`Games service ${action}${args.length === 0 ? ' without filters' : ''} forwards the request`, async (t) => {
         const call = t.mock.fn(async () => result);
