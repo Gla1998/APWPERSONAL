@@ -27,21 +27,19 @@ export async function post(uri, body) {
  */
 async function fetchInternal(uri, options = {}, body) {
     const headers = { ...options.headers };
+
     if (body !== undefined) {
         headers['Content-Type'] = 'application/json';
         options.body = JSON.stringify(body);
     }
-    if (process.env.ELASTICSEARCH_API_KEY) {
-        headers.Authorization = `ApiKey ${process.env.ELASTICSEARCH_API_KEY}`;
-    }
+
     console.log(uri, body);
     const response = await fetch(uri, { ...options, headers });
-    const responseBody = await response.json().catch(() => ({}));
+    const responseBody = await response.json().catch(() => {
+        throw errors.FORBIDDEN(`Error converting to JSON`);
+    });
     if (!response.ok) {
-        const error = errors.ELASTIC_ERROR(`Elasticsearch request failed (${response.status})`);
-        error.status = response.status;
-        error.body = responseBody;
-        throw error;
+        throw errors.ELASTIC_ERROR(`Elasticsearch request failed (${response.status})`);
     }
     return responseBody;
 }
