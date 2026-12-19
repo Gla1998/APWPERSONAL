@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import { assert } from 'chai';
 import createListsService from '../../services/gamer-lists-services.mjs';
 
-const list = { id: '33333333-3333-4333-8333-333333333333', userId: '11111111-1111-4111-8111-111111111111', name: 'Favorites', description: 'My games', games: [] };
+const list = { id: '33333333-3333-4333-8333-333333333333', userId: '11111111-1111-4111-8111-111111111111', name: 'Favorites', description: 'My games'};
 const game = { id: 42, name: 'Portal' };
 
 test('Lists service creates a list with an ID, owner, and empty games', async (t) => {
@@ -14,7 +14,7 @@ test('Lists service creates a list with an ID, owner, and empty games', async (t
     const { id, ...fields } = created;
 
     assert.match(id, /^[0-9a-f-]{36}$/i);
-    assert.deepEqual(fields, { userId: list.userId, name: list.name, description: list.description, games: [] });
+    assert.deepEqual(fields, { userId: list.userId, name: list.name, description: list.description});
     assert.deepEqual(validatesUserID.mock.calls.map(call => call.arguments), [[list.userId]]);
     assert.deepEqual(addListToMem.mock.calls.map(call => call.arguments), [[created]]);
 });

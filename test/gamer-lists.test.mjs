@@ -11,13 +11,13 @@ describe('Lists in memory', () => {
         data = await import(`../data/memory/gamer-lists-mem.mjs?test=${++version}`);
     });
 
-    const addList = (userId, fields) => data.addListToMem({ id: crypto.randomUUID(), userId, games: {}, ...fields });
+    const addList = (userId, fields) => data.addListToMem({ id: crypto.randomUUID(), userId, games: [], ...fields });
 
     it('inserts a list with an owner and empty games', async () => {
         const list = await addList(ownerId, { name: 'Favorites', description: 'My games' });
 
         assert.deepEqual(list, {
-            id: list.id, userId: ownerId, games: {}, name: 'Favorites', description: 'My games'
+            id: list.id, userId: ownerId, games: [], name: 'Favorites', description: 'My games'
         });
         assert.deepEqual(await data.fetchListByIdFromMem(ownerId, list.id), list);
     });
@@ -59,8 +59,10 @@ describe('Lists in memory', () => {
 
         await data.addNewGameToUserList(ownerId, first.id, game);
 
-        assert.deepEqual((await data.fetchListByIdFromMem(ownerId, first.id)).games, { [game.id]: game });
-        assert.deepEqual((await data.fetchListByIdFromMem(ownerId, second.id)).games, {});
+        const games = (await data.fetchListByIdFromMem(ownerId, first.id)).games;
+        assert.deepEqual(games[game.id], game);
+        assert.deepEqual(Object.keys(games), [String(game.id)]);
+        assert.deepEqual((await data.fetchListByIdFromMem(ownerId, second.id)).games, []);
     });
 
     it('removes a game by ID while preserving other games', async () => {
@@ -72,7 +74,10 @@ describe('Lists in memory', () => {
 
         await data.removeNewGameToUserList(ownerId, list.id, first.id);
 
-        assert.deepEqual((await data.fetchListByIdFromMem(ownerId, list.id)).games, { [second.id]: second });
+        const games = (await data.fetchListByIdFromMem(ownerId, list.id)).games;
+        assert.notProperty(games, String(first.id));
+        assert.deepEqual(games[second.id], second);
+        assert.deepEqual(Object.keys(games), [String(second.id)]);
     });
 
     it('removes only the selected list', async () => {
