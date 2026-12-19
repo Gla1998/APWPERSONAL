@@ -31,7 +31,7 @@ export default function (listData, userData, rawgGamesData) {
         validateText(listName, "name");
         validateText(listDescription, "description");
 
-        const newList = { id: crypto.randomUUID(), userId, games: [], name: listName, description: listDescription }
+        const newList = { id: crypto.randomUUID(), userId, name: listName, description: listDescription }
 
         return listData.addListToMem(newList);
     }

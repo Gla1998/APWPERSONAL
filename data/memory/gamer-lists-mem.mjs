@@ -11,7 +11,8 @@ let lists = [];
  * @returns {Promise<Object>} Created list.
  */
 async function addListToMem(newListObj) {
-    lists = [...lists, newListObj]
+
+    lists = [...lists, { ...newListObj, games: [] }]
     return newListObj;
 }
 

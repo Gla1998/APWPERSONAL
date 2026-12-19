@@ -26,7 +26,7 @@ async function ensureIndex() {
  */
 export async function addListToMem(list) {
     await ensureIndex();
-    await put(uri.create(list.id), { ...list });
+    await put(uri.create(list.id), { ...list, games: [] });
     return list;
 }
 
