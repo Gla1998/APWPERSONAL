@@ -1,0 +1,10 @@
+<div class="d-flex gap-2">
+  <a href="/lists/{{id}}/edit" class="btn btn-secondary" aria-label="Edit list {{name}}">
+    <i class="bi bi-pencil-fill" aria-hidden="true"></i>
+  </a>
+  <form action="/lists/{{id}}/delete" method="POST" data-confirm="Delete the list '{{name}}'?">
+    <button type="submit" class="btn btn-danger" aria-label="Delete list {{name}}">
+      <i class="bi bi-trash-fill" aria-hidden="true"></i>
+    </button>
+  </form>
+</div>

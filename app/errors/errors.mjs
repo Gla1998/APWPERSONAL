@@ -1,72 +1,106 @@
 export const ERROR_CODES = {
-  INVALID_PARAMETER: 'INVALID_PARAMETER',
-  UNAUTHENTICATED: 'UNAUTHENTICATED',
-  NOT_FOUND: 'NOT_FOUND',
-  DUPLICATE_GAME: 'DUPLICATE_GAME',
-  LIST_FULL: 'LIST_FULL',
-  UPSTREAM_ERROR: 'UPSTREAM_ERROR',
-  UPSTREAM_UNAVAILABLE: 'UPSTREAM_UNAVAILABLE',
-  UPSTREAM_TIMEOUT: 'UPSTREAM_TIMEOUT',
-  INTERNAL: 'INTERNAL',
+  INVALID_PARAMETER: "INVALID_PARAMETER",
+  UNAUTHENTICATED: "UNAUTHENTICATED",
+  NOT_FOUND: "NOT_FOUND",
+  DUPLICATE_GAME: "DUPLICATE_GAME",
+  LIST_FULL: "LIST_FULL",
+  RAWG_ERROR: "RAWG_ERROR",
+  RAWG_UNAVAILABLE: "RAWG_UNAVAILABLE",
+  RAWG_TIMEOUT: "RAWG_TIMEOUT",
+  ELASTIC_UNAVAILABLE: "ELASTIC_UNAVAILABLE",
+  ELASTIC_TIMEOUT: "ELASTIC_TIMEOUT",
+  INTERNAL: "INTERNAL",
 };
 
-/**
- * An Error that also stores a `code` and, optionally, the `param` that was wrong.
- * the constructor creates the error and stores those fields,
- * and other modules read them (map-to-http-errors.mjs uses the `code` to pick the HTTP status).
- *
- * - code: one of ERROR_CODES.
- * - message: readable text, sent to the client as the problem `detail`.
- * - param (optional): name of the request parameter that was wrong, also sent to the client.
- * - cause (optional): the original error (e.g. from RAWG), kept for the logs and never sent to the client.
- *
- * @example  new AppError('NOT_FOUND', 'List not found', { param: 'listId' })
- */
-export class AppError extends Error {
-  constructor(code, message, { param, cause } = {}) {
-    super(message, { cause });
-    this.name = 'AppError';
+// An error we created on purpose and know how to handle.
+// `description` is safe to show to the client; `cause` is for the logs only.
+export class InternalError extends Error {
+  constructor(code, message, { description, cause } = {}) {
+    super(message);
+    this.name = "InternalError";
     this.code = code;
-    if (param) this.param = param;
+    this.description = description;
+    this.cause = cause;
   }
 }
 
-// Tells whether a value is an AppError (an expected error).
-export const isAppError = (err) => err instanceof AppError;
+// Tells whether a value is an InternalError (an expected error that we created and threw).
+export const isInternalError = (err) => err instanceof InternalError;
 
-// One factory per error code, so nobody builds AppErrors by hand. Frozen so it can't be changed at runtime.
-const errors = Object.freeze({
+export default {
+
   // 400 - a request parameter is missing or invalid.
-  INVALID_PARAM: (param, message) =>
-    new AppError(ERROR_CODES.INVALID_PARAMETER, message, { param }),
+  INVALID_PARAMETER: (param, description) =>
+    new InternalError(
+      ERROR_CODES.INVALID_PARAMETER,
+      `Invalid parameter: ${param}`,
+      { description }
+    ),
 
-  // 401 - missing or invalid Bearer token.
-  UNAUTHENTICATED: (message = 'Authentication required') =>
-    new AppError(ERROR_CODES.UNAUTHENTICATED, message),
+  // 401 - missing or invalid Authentication.
+  UNAUTHENTICATED: (description) =>
+    new InternalError(
+      ERROR_CODES.UNAUTHENTICATED,
+      "Authentication required",
+      { description }
+    ),
 
   // 404 - the resource doesn't exist (or isn't visible to the user).
   NOT_FOUND: (resource) =>
-    new AppError(ERROR_CODES.NOT_FOUND, `${resource} not found`),
+    new InternalError(ERROR_CODES.NOT_FOUND, `${resource} not found`),
 
   // 409 - the game is already in the list.
-  DUPLICATE_GAME: (gameId) =>
-    new AppError(ERROR_CODES.DUPLICATE_GAME, `Game ${gameId} is already in this list`),
+  DUPLICATE_GAME: (gameName) =>
+    new InternalError(
+      ERROR_CODES.DUPLICATE_GAME,
+      `${gameName} is already in this list`
+    ),
 
   // 409 - the list already has the maximum number of games.
   LIST_FULL: (max) =>
-    new AppError(ERROR_CODES.LIST_FULL, `A list can contain at most ${max} games`),
+    new InternalError(
+      ERROR_CODES.LIST_FULL,
+      "This list is full",
+      { description: `A list can contain at most ${max} games` }
+    ),
 
   // 502 - RAWG answered with an unexpected error; the cause is kept for the logs but never sent to the client.
-  UPSTREAM_ERROR: (cause) =>
-    new AppError(ERROR_CODES.UPSTREAM_ERROR, 'The game catalogue service returned an error', { cause }),
+  RAWG_ERROR: (cause) =>
+    new InternalError(
+      ERROR_CODES.RAWG_ERROR,
+      "The game catalogue service returned an error",
+      { cause }
+    ),
 
   // 503 - RAWG is down or rate limiting us (429).
-  UPSTREAM_UNAVAILABLE: (cause) =>
-    new AppError(ERROR_CODES.UPSTREAM_UNAVAILABLE, 'The game catalogue service is temporarily unavailable, try again later', { cause }),
+  RAWG_UNAVAILABLE: (cause) =>
+    new InternalError(
+      ERROR_CODES.RAWG_UNAVAILABLE,
+      "The game catalogue service is temporarily unavailable, try again later",
+      { cause }
+    ),
 
   // 504 - RAWG didn't answer in time.
-  UPSTREAM_TIMEOUT: (cause) =>
-    new AppError(ERROR_CODES.UPSTREAM_TIMEOUT, 'The game catalogue service took too long to respond', { cause }),
-});
+  RAWG_TIMEOUT: (cause) =>
+    new InternalError(
+      ERROR_CODES.RAWG_TIMEOUT,
+      "The game catalogue service took too long to respond",
+      { cause }
+    ),
 
-export default errors;
+  // 503 - Elasticsearch can't be reached or answered with an error.
+  ELASTIC_UNAVAILABLE: (cause) =>
+    new InternalError(
+      ERROR_CODES.ELASTIC_UNAVAILABLE,
+      "The data store is temporarily unavailable, try again later",
+      { cause }
+    ),
+
+  // 504 - elasticsearch didn't answer in time.
+  ELASTIC_TIMEOUT: (cause) =>
+    new InternalError(
+      ERROR_CODES.ELASTIC_TIMEOUT,
+      "The data store took too long to respond",
+      { cause }
+    ),
+};

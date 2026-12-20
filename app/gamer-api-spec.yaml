@@ -1,0 +1,616 @@
+openapi: 3.0.3
+info:
+  title: GAMER API
+  version: 1.0.0
+  description: |
+    GAMER (Games API, My Entertainment Registry): explore video games from RAWG and
+    manage personal game lists.
+
+    Every error response uses the `application/problem+json` media type (RFC 9457).
+    Requests to routes that don't exist also answer 404 in that format.
+servers:
+  - url: http://localhost:3000
+
+tags:
+  - name: Users
+  - name: Games
+  - name: Game lists
+
+paths:
+  /users:
+    post:
+      tags: [Users]
+      summary: Create a user
+      description: Creates a user and returns the token to send as a Bearer token in later requests.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewUser"
+            example:
+              username: ana
+      responses:
+        "201":
+          description: User created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+              example:
+                id: 5f1c2b1e-6a3d-4c3e-9d6b-0a1b2c3d4e5f
+                username: ana
+                token: 9b2e2b1e-7c4d-4f5a-8b6c-1d2e3f4a5b6c
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /games:
+    get:
+      tags: [Games]
+      summary: List games
+      description: Lists games from RAWG, with pagination and optional filters.
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1 }
+        - name: pageSize
+          in: query
+          schema: { type: integer, minimum: 1 }
+        - name: search
+          in: query
+          description: Text to search for in game names.
+          schema: { type: string }
+        - name: genres
+          in: query
+          description: Genre ids or slugs, separated by commas.
+          schema: { type: string }
+          example: action,indie
+        - name: platforms
+          in: query
+          description: Platform ids, separated by commas.
+          schema: { type: string }
+          example: "4,187"
+        - name: dates
+          in: query
+          description: Release date range, as `YYYY-MM-DD,YYYY-MM-DD`.
+          schema: { type: string }
+          example: 2020-01-01,2020-12-31
+        - name: rating
+          in: query
+          description: Metacritic score range, as `MIN,MAX`.
+          schema: { type: string }
+          example: 80,100
+      responses:
+        "200":
+          description: A page of games.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GamePage"
+              example:
+                count: 900000
+                page: 1
+                next: true
+                previous: false
+                results:
+                  - id: 3498
+                    name: Grand Theft Auto V
+                    releaseDate: "2013-09-17"
+                    backgroundImage: https://media.rawg.io/media/games/456/456dea5e1c7e3cd07060c14e96612001.jpg
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
+
+  /games/{gameId}:
+    get:
+      tags: [Games]
+      summary: Get a game's details
+      parameters:
+        - $ref: "#/components/parameters/GameId"
+      responses:
+        "200":
+          description: The game's details. Fields RAWG doesn't have are `null`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameDetails"
+              example:
+                id: 3498
+                name: Grand Theft Auto V
+                releaseDate: "2013-09-17"
+                backgroundImage: https://media.rawg.io/media/games/456/456dea5e1c7e3cd07060c14e96612001.jpg
+                description: Rockstar Games went bigger, since their previous installment of the series.
+                platforms:
+                  - platform: { id: 4, name: PC }
+                genres:
+                  - { id: 4, name: Action }
+                developers:
+                  - { id: 3524, name: Rockstar North }
+                publishers:
+                  - { id: 2155, name: Rockstar Games }
+                rating: 4.47
+                website: http://www.rockstargames.com/V/
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
+
+  /gameLists:
+    get:
+      tags: [Game lists]
+      summary: Get the authenticated user's lists
+      description: Returns each list's summary, without its games.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: The user's lists.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ListSummary"
+              example:
+                - id: "1"
+                  name: My favourites
+                  description: Games I love
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    post:
+      tags: [Game lists]
+      summary: Create a list
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewList"
+            example:
+              name: My favourites
+              description: Games I love
+      responses:
+        "201":
+          description: List created, empty.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameList"
+              example:
+                id: "1"
+                name: My favourites
+                description: Games I love
+                games: []
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /gameLists/{listId}:
+    parameters:
+      - $ref: "#/components/parameters/ListId"
+    get:
+      tags: [Game lists]
+      summary: Get a list's details, with its games
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: The list.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameList"
+              example:
+                id: "1"
+                name: My favourites
+                description: Games I love
+                games:
+                  - gameId: 3498
+                    gameName: Grand Theft Auto V
+                    releaseDate: "2013-09-17"
+                    backgroundImage: https://media.rawg.io/media/games/456/456dea5e1c7e3cd07060c14e96612001.jpg
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    put:
+      tags: [Game lists]
+      summary: Edit a list's name and description
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewList"
+            example:
+              name: Best games
+              description: The very best
+      responses:
+        "200":
+          description: The edited list.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameList"
+              example:
+                id: "1"
+                name: Best games
+                description: The very best
+                games: []
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    delete:
+      tags: [Game lists]
+      summary: Delete a list
+      security:
+        - bearerAuth: []
+      responses:
+        "204":
+          description: List deleted.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /gameLists/{listId}/games:
+    post:
+      tags: [Game lists]
+      summary: Add a game to a list
+      description: |
+        The game is checked against RAWG, and its id, name, release date and background image
+        are stored. A list holds at most 10 games, and the same game can't be added twice.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ListId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewGame"
+            example:
+              gameId: 3498
+      responses:
+        "201":
+          description: The list, with the game added.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameList"
+              example:
+                id: "1"
+                name: My favourites
+                description: Games I love
+                games:
+                  - gameId: 3498
+                    gameName: Grand Theft Auto V
+                    releaseDate: "2013-09-17"
+                    backgroundImage: https://media.rawg.io/media/games/456/456dea5e1c7e3cd07060c14e96612001.jpg
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
+
+  /gameLists/{listId}/games/{gameId}:
+    delete:
+      tags: [Game lists]
+      summary: Remove a game from a list
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ListId"
+        - $ref: "#/components/parameters/GameId"
+      responses:
+        "204":
+          description: Game removed.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: The token returned when the user was created.
+
+  parameters:
+    ListId:
+      name: listId
+      in: path
+      required: true
+      schema: { type: string }
+      example: "1"
+    GameId:
+      name: gameId
+      in: path
+      required: true
+      description: The game's RAWG identifier.
+      schema: { type: integer }
+      example: 3498
+
+  schemas:
+    Problem:
+      type: object
+      description: Problem Details object (RFC 9457).
+      required: [type, title, status]
+      properties:
+        type:
+          type: string
+          format: uri
+          description: Identifies the kind of problem.
+        title:
+          type: string
+          description: Short summary of the kind of problem.
+        status:
+          type: integer
+          description: The HTTP status code.
+        detail:
+          type: string
+          description: Explanation of this occurrence. Missing for unexpected errors.
+        instance:
+          type: string
+          description: The path of the request.
+
+    NewUser:
+      type: object
+      required: [username]
+      properties:
+        username:
+          type: string
+          minLength: 1
+    User:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        username: { type: string }
+        token: { type: string, format: uuid }
+
+    GameSummary:
+      type: object
+      properties:
+        id: { type: integer, description: RAWG identifier }
+        name: { type: string }
+        releaseDate: { type: string, nullable: true }
+        backgroundImage: { type: string, nullable: true }
+    GamePage:
+      type: object
+      properties:
+        count: { type: integer, description: Total number of games found }
+        page: { type: integer }
+        next: { type: boolean, description: Whether there is a next page }
+        previous: { type: boolean, description: Whether there is a previous page }
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/GameSummary"
+    GameDetails:
+      allOf:
+        - $ref: "#/components/schemas/GameSummary"
+        - type: object
+          properties:
+            description: { type: string, nullable: true }
+            platforms:
+              type: array
+              nullable: true
+              items: { type: object }
+            genres:
+              type: array
+              nullable: true
+              items: { type: object }
+            developers:
+              type: array
+              nullable: true
+              items: { type: object }
+            publishers:
+              type: array
+              nullable: true
+              items: { type: object }
+            rating: { type: number, nullable: true }
+            website: { type: string, nullable: true }
+
+    NewList:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        description:
+          type: string
+          default: ""
+    ListSummary:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        description: { type: string }
+    GameEntry:
+      type: object
+      properties:
+        gameId: { type: integer }
+        gameName: { type: string }
+        releaseDate: { type: string, nullable: true }
+        backgroundImage: { type: string, nullable: true }
+    GameList:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        description: { type: string }
+        games:
+          type: array
+          maxItems: 10
+          items:
+            $ref: "#/components/schemas/GameEntry"
+    NewGame:
+      type: object
+      required: [gameId]
+      properties:
+        gameId:
+          type: integer
+          description: The game's RAWG identifier.
+
+  responses:
+    BadRequest:
+      description: The request body is not valid JSON, or a required value is missing or blank.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: https://gamer.example/problems/invalid-parameter
+            title: Invalid parameter
+            status: 400
+            detail: Username must be a non-empty string
+            instance: /users
+    Unauthorized:
+      description: The Bearer token is missing or invalid.
+      headers:
+        WWW-Authenticate:
+          schema: { type: string }
+          example: Bearer
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: https://gamer.example/problems/unauthenticated
+            title: Authentication required
+            status: 401
+            detail: Bearer token required
+            instance: /gameLists
+    NotFound:
+      description: |
+        The route, list, game or page doesn't exist. A list owned by another user is also
+        reported as not found.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: https://gamer.example/problems/not-found
+            title: Resource not found
+            status: 404
+            detail: List not found
+            instance: /gameLists/99
+    Conflict:
+      description: The game is already in the list, or the list already has 10 games.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          examples:
+            duplicateGame:
+              summary: Game already in the list
+              value:
+                type: https://gamer.example/problems/duplicate-game
+                title: Game already in list
+                status: 409
+                detail: Grand Theft Auto V is already in this list
+                instance: /gameLists/1/games
+            listFull:
+              summary: List is full
+              value:
+                type: https://gamer.example/problems/list-full
+                title: List is full
+                status: 409
+                detail: A list can contain at most 10 games
+                instance: /gameLists/1/games
+    InternalError:
+      description: Unexpected server error.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: https://gamer.example/problems/internal-error
+            title: Internal server error
+            status: 500
+            instance: /gameLists
+    BadGateway:
+      description: RAWG answered with an error.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: https://gamer.example/problems/RAWG-error
+            title: Game catalogue error
+            status: 502
+            detail: The game catalogue service returned an error
+            instance: /games
+    ServiceUnavailable:
+      description: RAWG is temporarily unavailable, for example because its rate limit was reached.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: https://gamer.example/problems/RAWG-unavailable
+            title: Game catalogue unavailable
+            status: 503
+            detail: The game catalogue service is temporarily unavailable, try again later
+            instance: /games
+    GatewayTimeout:
+      description: RAWG took too long to answer.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: https://gamer.example/problems/RAWG-timeout
+            title: Game catalogue timeout
+            status: 504
+            detail: The game catalogue service took too long to respond
+            instance: /games

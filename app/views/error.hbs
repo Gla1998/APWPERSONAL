@@ -1,0 +1,20 @@
+<div class="container" style="max-width: 830px;">
+  <section class="error-container rounded-4 p-4 p-md-5" aria-labelledby="error-heading">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8">
+        <h1 id="error-heading">Error {{status}}</h1>
+        <p>{{message}}</p>
+        {{#if showRegister}}
+        <a href="/login" class="btn btn-success">Log in</a>
+        <a href="/register" class="btn btn-outline-light">Register</a>
+        {{/if}}
+        <a href="/" class="btn btn-secondary">Go back Home</a>
+      </div>
+      <div class="col-lg-4 d-none d-lg-flex justify-content-center" aria-hidden="true">
+        <div class="home-art error-art rounded-circle d-grid">
+          <i class="bi bi-controller"></i>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

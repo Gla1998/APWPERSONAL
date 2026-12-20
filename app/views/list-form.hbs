@@ -1,0 +1,23 @@
+<div class="row">
+  <div class="col-lg-8 mx-auto">
+    <div class="container">
+      <form action="{{action}}" method="post">
+        <h1 class="h2 mb-4">{{heading}}</h1>
+        {{#if error}}
+        <p class="alert alert-danger" role="alert">{{error}}</p>
+        {{/if}}
+        <div class="mb-3">
+          <label for="name" class="form-label">Name</label>
+          <input type="text" class="form-control" name="name" id="name" placeholder="List name" value="{{name}}" required>
+        </div>
+        <div class="mb-3">
+          <label for="description" class="form-label">Description</label>
+          <textarea class="form-control" name="description" id="description" rows="3"
+            placeholder="List description">{{description}}</textarea>
+        </div>
+        <button type="submit" class="btn btn-primary mb-3">Finish</button>
+        <a href="/lists" class="btn btn-outline-secondary mb-3">Cancel</a>
+      </form>
+    </div>
+  </div>
+</div>

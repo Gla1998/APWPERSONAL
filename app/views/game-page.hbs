@@ -1,0 +1,24 @@
+<div class="container">
+  <div class="row">
+    <div class="col-lg-8 mx-auto">
+      <div class="text-center mb-4">
+        {{#if listId}}
+        <h1 class="fw-bold">Add games to "{{listName}}"</h1>
+        <a href="/lists" class="btn btn-outline-secondary btn-sm">Back to my lists</a>
+        {{else}}
+        <h1 class="fw-bold">Discover Games</h1>
+        <p class="text-muted">Explore the RAWG games database</p>
+        {{/if}}
+      </div>
+      {{!-- The search form only holds the search text and filters; the results (with their own POST forms) are outside it. --}}
+      <form method="GET" action="{{action}}">
+        {{> gameSearch}}
+      </form>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-lg-12 mx-auto">
+      {{> gameView}}
+    </div>
+  </div>
+</div>

@@ -1,0 +1,25 @@
+<div class="row">
+  <div class="col-lg-6 mx-auto">
+    <h1 class="mb-4">GAMER</h1>
+    <div class="card">
+      <div class="card-body">
+        <h2 class="card-title h5">Log in</h2>
+        {{#if error}}
+        <p class="alert alert-danger" role="alert">
+          {{error}}
+          {{#if unknownUser}}<a href="/register" class="alert-link">Register</a> if you are new.{{/if}}
+        </p>
+        {{/if}}
+        <form action="/login" method="POST">
+          <div class="mb-3">
+            <label for="username" class="form-label">Username</label>
+            <input type="text" class="form-control" name="username" id="username" value="{{username}}" required
+              autocomplete="username" autofocus>
+          </div>
+          <button type="submit" class="btn btn-primary">Log in</button>
+        </form>
+        <p class="mt-3 mb-0 text-body-secondary">New here? <a href="/register">Create a user</a>.</p>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,23 @@
+<div class="row">
+  <div class="col-lg-11 mx-auto">
+    <h1 class="mb-4">My Game Lists</h1>
+    {{#if alert}}
+    <p class="alert alert-warning" role="alert">{{alert}}</p>
+    {{/if}}
+    {{#if lists}}
+    <div class="accordion list-container" id="lists">
+      {{#each lists}}
+      {{> listItem}}
+      {{/each}}
+    </div>
+    <a href="/lists/create" class="btn btn-primary mt-4">New List</a>
+    {{else}}
+    <section class="border rounded-4 bg-body-tertiary text-center p-4 p-md-5" aria-labelledby="empty-lists-heading">
+      <i class="bi bi-bookmarks fs-2 text-success-emphasis" aria-hidden="true"></i>
+      <h2 id="empty-lists-heading" class="h4 mt-3">No lists yet</h2>
+      <p class="text-body-secondary mb-4">Create a list to save the games you want to play.</p>
+      <a href="/lists/create" class="btn btn-success">Create a list</a>
+    </section>
+    {{/if}}
+  </div>
+</div>

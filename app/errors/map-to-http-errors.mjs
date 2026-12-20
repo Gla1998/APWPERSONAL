@@ -1,127 +1,106 @@
-import { STATUS_CODES } from 'node:http';
-import errors, { ERROR_CODES, isAppError } from '../errors/errors.mjs';
+import { HTTP_CODES } from "../utils/http-codes.mjs"
+import errors, { ERROR_CODES, isInternalError } from "./errors.mjs";
 
-export const PROBLEM_JSON = 'application/problem+json';
+const PROBLEM_JSON = "application/problem+json";
 
-const PROBLEM_TYPE_PREFIX = 'urn:gamer:problem:';
-
-// Table: application error code -> HTTP status, problem type slug, title (and extra headers).
+// Internal error code -> the RFC 9457 members that are fixed for each problem type
+// (type, title, status), plus any extra response headers.
+// The `type` host is a placeholder: replace it with your own, and don't change it afterwards,
+// because clients compare it as an opaque string.
 const PROBLEMS = {
   [ERROR_CODES.INVALID_PARAMETER]: {
-    status: 400,
-    slug: 'invalid-parameter',
-    title: 'Invalid parameter',
+    type: "https://gamer.example/problems/invalid-parameter",
+    title: "Invalid parameter",
+    status: HTTP_CODES.BAD_REQUEST,
   },
   [ERROR_CODES.UNAUTHENTICATED]: {
-    status: 401,
-    slug: 'unauthenticated',
-    title: 'Authentication required',
-    headers: { 'WWW-Authenticate': 'Bearer' },
+    type: "https://gamer.example/problems/unauthenticated",
+    title: "Authentication required",
+    status: HTTP_CODES.UNAUTHORIZED,
+    headers: { "WWW-Authenticate": "Bearer" },
   },
   [ERROR_CODES.NOT_FOUND]: {
-    status: 404,
-    slug: 'not-found',
-    title: 'Resource not found',
+    type: "https://gamer.example/problems/not-found",
+    title: "Resource not found",
+    status: HTTP_CODES.NOT_FOUND,
   },
   [ERROR_CODES.DUPLICATE_GAME]: {
-    status: 409,
-    slug: 'duplicate-game',
-    title: 'Game already in list',
+    type: "https://gamer.example/problems/duplicate-game",
+    title: "Game already in list",
+    status: HTTP_CODES.CONFLICT,
   },
   [ERROR_CODES.LIST_FULL]: {
-    status: 409,
-    slug: 'list-full',
-    title: 'List is full',
+    type: "https://gamer.example/problems/list-full",
+    title: "List is full",
+    status: HTTP_CODES.CONFLICT,
   },
   [ERROR_CODES.INTERNAL]: {
-    status: 500,
-    slug: 'internal-error',
-    title: 'Internal server error',
+    type: "https://gamer.example/problems/internal-error",
+    title: "Internal server error",
+    status: HTTP_CODES.INTERNAL_SERVER_ERROR,
   },
-  [ERROR_CODES.UPSTREAM_ERROR]: {
-    status: 502,
-    slug: 'upstream-error',
-    title: 'Game catalogue error',
+  [ERROR_CODES.RAWG_ERROR]: {
+    type: "https://gamer.example/problems/RAWG-error",
+    title: "Game catalogue error",
+    status: HTTP_CODES.BAD_GATEWAY,
   },
-  [ERROR_CODES.UPSTREAM_UNAVAILABLE]: {
-    status: 503,
-    slug: 'upstream-unavailable',
-    title: 'Game catalogue unavailable',
+  [ERROR_CODES.RAWG_UNAVAILABLE]: {
+    type: "https://gamer.example/problems/RAWG-unavailable",
+    title: "Game catalogue unavailable",
+    status: HTTP_CODES.SERVICE_UNAVAILABLE,
   },
-  [ERROR_CODES.UPSTREAM_TIMEOUT]: {
-    status: 504,
-    slug: 'upstream-timeout',
-    title: 'Game catalogue timeout',
+  [ERROR_CODES.ELASTIC_UNAVAILABLE]: {
+    type: "https://gamer.example/problems/store-unavailable",
+    title: "Data store unavailable",
+    status: HTTP_CODES.SERVICE_UNAVAILABLE,
+  },
+  [ERROR_CODES.ELASTIC_TIMEOUT]: {
+    type: "https://gamer.example/problems/store-timeout",
+    title: "Data store timeout",
+    status: HTTP_CODES.GATEWAY_TIMEOUT,
+  },
+  [ERROR_CODES.RAWG_TIMEOUT]: {
+    type: "https://gamer.example/problems/RAWG-timeout",
+    title: "Game catalogue timeout",
+    status: HTTP_CODES.GATEWAY_TIMEOUT,
   },
 };
 
-const INTERNAL = PROBLEMS[ERROR_CODES.INTERNAL];
-
-// Builds the { status, headers, problem } of one table entry; `problem` is the RFC 9457 body.
-function toHttpError(definition, detail, extensions = {}) {
-  return {
-    status: definition.status,
-    headers: definition.headers ?? {},
-    problem: {
-      type: `${PROBLEM_TYPE_PREFIX}${definition.slug}`,
-      title: definition.title,
-      status: definition.status,
-      ...(detail && { detail }),
-      ...extensions,
-    },
-  };
+// Writes one RFC 9457 response. Only explicitly chosen members go out, never the error object itself.
+function sendProblem(req, res, { type, title, status, headers }, detail) {
+  res.status(status)
+     .set(headers ?? {})
+     .type(PROBLEM_JSON)
+     .json({
+      type,
+      title,
+      status,
+      detail,
+      instance: req.path,
+    });
 }
 
-/**
- * Turns ANY thrown value into an HTTP error description.
- *
- * - AppError: uses its table entry (the message becomes `detail`, `param` is added).
- * - body-parser error: 400 on the "body" parameter.
- * - exposed 4xx error: keeps that status ("client-error").
- * - anything else: generic 500; the real message is never exposed.
- *
- * @example  mapToHttpError(errors.INVALID_PARAM('page', 'page must be greater than 0'))
- *           output: { status: 400, headers: {}, problem: { type: 'urn:gamer:problem:invalid-parameter', ..., param: 'page' } }
- */
-export default function mapToHttpError(error) {
-  if (isAppError(error)) {
-    const definition = PROBLEMS[error.code] ?? INTERNAL;
-    if (definition === INTERNAL) return toHttpError(INTERNAL);
-    return toHttpError(definition, error.message, error.param ? { param: error.param } : {});
-  }
-
-  if (error?.type === 'entity.parse.failed') {
-    return mapToHttpError(errors.INVALID_PARAM('body', 'Request body is not valid JSON'));
-  }
-
-  if (Number.isInteger(error?.status) && error.status >= 400 && error.status < 500 && error.expose) {
-    return toHttpError(
-      { status: error.status, slug: 'client-error', title: STATUS_CODES[error.status] ?? 'Client error' },
-      error.message,
-    );
-  }
-
-  return toHttpError(INTERNAL);
+// Answers 404 when no route matched. Register it after all routes, before errorHandler.
+export function notFoundHandler(req, res, next) {
+  next(errors.NOT_FOUND("Route"));
 }
 
-// Writes the error as application/problem+json (adding `instance`, the request URL); 5xx errors are also logged.
-export function sendProblem(req, res, error) {
-  const { status, headers, problem } = mapToHttpError(error);
-  if (status >= 500) console.error(error);
-  res
-    .status(status)
-    .set(headers)
-    .type(PROBLEM_JSON)
-    .json({ ...problem, instance: req.originalUrl });
-}
-
-// Answers 404 problem+json when no route matched.
-export function notFoundHandler(req, res) {
-  sendProblem(req, res, errors.NOT_FOUND('Route'));
-}
-
-// Turns any error passed to next(err) into a problem+json response; if the response already started, Express' default handler takes over.
+// Turns anything passed to next(err) into a problem+json response. Register it last.
 export function errorHandler(err, req, res, next) {
+  // Response already started, so let Express close the connection.
   if (res.headersSent) return next(err);
-  sendProblem(req, res, err);
+
+  // An error we created on purpose and that has an entry in PROBLEMS.
+  if (isInternalError(err) && PROBLEMS[err.code]) {
+    const problem = PROBLEMS[err.code];
+
+    // 5xx: log it. Node prints the `cause` chain, so the raw rawg related error shows up here.
+    if (problem.status >= HTTP_CODES.INTERNAL_SERVER_ERROR) console.error(err);
+
+    return sendProblem(req, res, problem, err.description ?? err.message);
+  }
+
+  // Anything else (a bug, or an error code missing from PROBLEMS): log the details, hide them from the client.
+  console.error(err);
+  sendProblem(req, res, PROBLEMS[ERROR_CODES.INTERNAL]);
 }

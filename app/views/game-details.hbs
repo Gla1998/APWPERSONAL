@@ -1,0 +1,58 @@
+<article class="container">
+  <a href="/browse" class="btn btn-outline-secondary btn-sm mb-4">Browse games</a>
+  <h1 class="mb-4">{{game.name}}</h1>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      {{#if (safeUrl game.backgroundImage)}}
+      <img src="{{safeUrl game.backgroundImage}}" alt="{{game.name}}" class="img-fluid rounded mb-4">
+      {{/if}}
+      {{#if game.description}}
+      <section>
+        <h2 class="h4">About the game</h2>
+        <div class="text-pre-line">{{game.description}}</div>
+      </section>
+      {{/if}}
+    </div>
+
+    <div class="col-lg-5">
+      <section class="card">
+        <div class="card-body">
+          <h2 class="h4 card-title">Game information</h2>
+          <dl class="mb-0">
+            <dt>RAWG ID</dt>
+            <dd>{{game.id}}</dd>
+            {{#if game.releaseDate}}
+            <dt>Release date</dt>
+            <dd>{{game.releaseDate}}</dd>
+            {{/if}}
+            {{#if game.rating}}
+            <dt>RAWG rating</dt>
+            <dd>{{game.rating}} / 5</dd>
+            {{/if}}
+            {{#if game.platforms}}
+            <dt>Platforms</dt>
+            <dd>{{#each game.platforms}}{{platform.name}}{{#unless @last}}, {{/unless}}{{/each}}</dd>
+            {{/if}}
+            {{#if game.genres}}
+            <dt>Genres</dt>
+            <dd>{{#each game.genres}}{{name}}{{#unless @last}}, {{/unless}}{{/each}}</dd>
+            {{/if}}
+            {{#if game.developers}}
+            <dt>Developers</dt>
+            <dd>{{#each game.developers}}{{name}}{{#unless @last}}, {{/unless}}{{/each}}</dd>
+            {{/if}}
+            {{#if game.publishers}}
+            <dt>Publishers</dt>
+            <dd>{{#each game.publishers}}{{name}}{{#unless @last}}, {{/unless}}{{/each}}</dd>
+            {{/if}}
+            {{#if (safeUrl game.website)}}
+            <dt>Website</dt>
+            <dd><a href="{{safeUrl game.website}}" class="text-break" rel="noopener noreferrer">{{game.website}}</a></dd>
+            {{/if}}
+          </dl>
+        </div>
+      </section>
+    </div>
+  </div>
+</article>

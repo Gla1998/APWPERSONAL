@@ -1,0 +1,24 @@
+<section class="game-view mt-4">
+  {{> pagination}}
+  <div class="row row-cols-1 row-cols-md-4 g-4">
+    {{#each games}}
+    {{#> gameCard}}
+    {{#if listId}}
+    {{#if inList}}
+    <button type="button" class="btn btn-secondary w-100" disabled>Already in list</button>
+    {{else}}
+    <form action="/lists/{{listId}}/games" method="POST">
+      <input type="hidden" name="gameId" value="{{id}}">
+      <button type="submit" class="btn btn-success w-100">Add to List</button>
+    </form>
+    {{/if}}
+    {{else}}
+    <a href="/browse/{{id}}" class="btn btn-outline-primary w-100">View Details</a>
+    {{/if}}
+    {{/gameCard}}
+    {{else}}
+    <p class="col-12 text-body-secondary">No games found.</p>
+    {{/each}}
+  </div>
+  {{> pagination}}
+</section>

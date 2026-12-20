@@ -1,0 +1,19 @@
+{{!-- A game card. The caller supplies the card's buttons as the block: {{#> gameCard}}...{{/gameCard}} --}}
+<div class="col">
+  <div class="card game-card h-100 border-primary">
+    {{#if (safeUrl backgroundImage)}}
+    <img src="{{safeUrl backgroundImage}}" class="card-img-top" alt="{{name}}" loading="lazy" decoding="async">
+    {{else}}
+    <img src="/no-image-found.png" class="card-img-top" alt="{{name}}" loading="lazy" decoding="async">
+    {{/if}}
+    <div class="card-body">
+      <h5 class="card-title">{{name}}</h5>
+      {{#if releaseDate}}
+      <p class="card-text mb-0"><small class="text-body-secondary">Released {{releaseDate}}</small></p>
+      {{/if}}
+    </div>
+    <div class="card-footer bg-transparent border-0">
+      {{> @partial-block}}
+    </div>
+  </div>
+</div>

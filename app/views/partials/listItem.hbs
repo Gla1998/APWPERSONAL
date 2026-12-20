@@ -1,0 +1,35 @@
+<div class="accordion-item mb-2">
+  <h2 class="accordion-header">
+    <button class="accordion-button collapsed text-title" type="button" data-bs-toggle="collapse"
+      data-bs-target="#collapse{{id}}" aria-expanded="false" aria-controls="collapse{{id}}">{{name}}</button>
+  </h2>
+  <div id="collapse{{id}}" class="accordion-collapse collapse" data-bs-parent="#lists">
+    <div class="accordion-body">
+      <div class="game-information mb-4">
+        <div class="text-pre-line"><strong>Description</strong>: {{description}}</div>
+        {{> listActionButtons}}
+      </div>
+      <div class="row row-cols-1 row-cols-md-4 g-4">
+        {{#each games}}
+        {{#> gameCard}}
+        <div class="d-flex gap-2">
+          <a href="/browse/{{id}}" class="btn btn-outline-primary flex-grow-1">View Details</a>
+          <form action="/lists/{{listId}}/games/{{id}}/remove" method="POST">
+            <button type="submit" class="btn btn-danger" aria-label="Remove {{name}} from this list">
+              <i class="bi bi-trash" aria-hidden="true"></i>
+            </button>
+          </form>
+        </div>
+        {{/gameCard}}
+        {{else}}
+        <p class="col-12 text-body-secondary">No games in this list yet.</p>
+        {{/each}}
+      </div>
+      {{#unless (isListFull games)}}
+      <a href="/browse/list/{{id}}" class="btn btn-success mt-4" role="button">Add Game to the list</a>
+      {{else}}
+      <p class="text-body-secondary mt-4 mb-0">This list is full ({{maxGames}} games).</p>
+      {{/unless}}
+    </div>
+  </div>
+</div>

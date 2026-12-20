@@ -1,0 +1,106 @@
+body {
+    padding-top: 60px;
+    display: flex;
+    flex-direction: column;
+}
+
+.text-title {
+    font-variant: small-caps;
+}
+
+.home-container {
+    color: #fff;
+    background: linear-gradient(125deg, #102a23, #185645);
+}
+
+.error-container {
+    color: #fff;
+    background: linear-gradient(125deg, #521818, #561818);
+}
+
+
+.home-greeting {
+    color: #bdebd5;
+}
+
+.home-intro {
+    max-width: 38rem;
+    color: #d5eae2;
+}
+
+.home-art {
+    width: 11rem;
+    aspect-ratio: 1;
+    place-items: center;
+    border: 1px solid #ffffff40;
+    background: #ffffff12;
+    color: #bdebd5;
+    font-size: 5rem;
+    line-height: 1;
+}
+
+.error-art {
+    color: #fff;
+}
+
+.games {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+}
+
+.games .card {
+    margin-inline: 5px;
+}
+
+.game-card .card-img-top {
+    height: 9rem;
+    max-height: 10rem;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.list-container .card .description {
+    max-height: 5rem;
+    overflow-y: auto;
+}
+
+.list-container .accordion-item {
+    display: block;
+    position: relative;
+    border-bottom: 1px solid #d4d3d3;
+    margin-top: 5px;
+}
+
+.list-container .accordion-item .action-container {
+    display: flex;
+    gap: 5px;
+    right: 0;
+    top: 5px;
+}
+
+.list-container .action-container form {
+    margin-inline: 1px;
+}
+
+.form-container {
+    display: flex;
+    justify-content: space-between;
+}
+
+.form-container>div.filters {
+    display: flex;
+    max-width: 25vw;
+    align-content: flex-start;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+.filters label {
+    padding: 3px 7px;
+    font-size: 0.8rem;
+    margin: 2px;
+}
+
+.search-container {
+    width: 30%;
+}

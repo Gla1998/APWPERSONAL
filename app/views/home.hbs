@@ -1,0 +1,28 @@
+<div class="container">
+  <section class="home-container rounded-4 p-4 p-md-5" aria-labelledby="home-heading">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8">
+        {{#if user.username}}
+        <p class="home-greeting mb-3">Welcome, {{user.username}}</p>
+        {{/if}}
+        <h1 id="home-heading" class="display-4 fw-bold mb-3">Find your next game.</h1>
+        <p class="home-intro fs-5 mb-4">
+          Search the RAWG catalog by genre or platform and save the games you want to play in your own lists.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="/browse" class="btn btn-light px-4">
+            <i class="bi bi-search me-2" aria-hidden="true"></i>Browse games
+          </a>
+          <a href="/lists" class="btn btn-outline-light px-4">
+            <i class="bi bi-bookmarks me-2" aria-hidden="true"></i>My lists
+          </a>
+        </div>
+      </div>
+      <div class="col-lg-4 d-none d-lg-flex justify-content-center" aria-hidden="true">
+        <div class="home-art rounded-circle d-grid">
+          <i class="bi bi-controller"></i>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

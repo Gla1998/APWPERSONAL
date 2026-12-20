@@ -1,0 +1,547 @@
+# GAMER API - REST Client requests (VS Code "REST Client" extension)
+#
+# How to use:
+#   1. Start the server:   API_KEY=<your RAWG key> node gamer-server.mjs
+#   2. Run the requests TOP TO BOTTOM, one at a time ("Send Request" above each one).
+#      Later requests reuse values captured from earlier ones:
+#        - @token / @userId     <- "createUser"
+#        - @listId              <- "createList"
+#        - @token2              <- "createSecondUser" (for isolation checks)
+#   3. Every error response must be application/problem+json (RFC 9457).
+#
+# Game ids used below are RAWG ids (e.g. 3498 = Grand Theft Auto V). If RAWG ever
+# changes an id, just swap it for another one returned by "GET /games".
+
+@baseUrl = http://localhost:3000
+
+###############################################################################
+# 1. USERS
+###############################################################################
+
+### 1.1 Create a user -> 201 { id, username, token }
+# @name createUser
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "username": "ana"
+}
+
+###
+@token = {{createUser.response.body.token}}
+@userId = {{createUser.response.body.id}}
+
+### 1.2 Create a second user (used to check that lists are private) -> 201
+# @name createSecondUser
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "username": "bob"
+}
+
+###
+@token2 = {{createSecondUser.response.body.token}}
+
+### 1.3 Missing username -> 400 invalid-parameter (param: username)
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{}
+
+### 1.4 Blank username -> 400 invalid-parameter
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "username": "   "
+}
+
+### 1.5 Username is not a string -> 400 invalid-parameter
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "username": 123
+}
+
+### 1.6 Malformed JSON -> 400 invalid-parameter (param: body)
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{ "username": 
+
+###############################################################################
+# 2. GAMES CATALOGUE (RAWG) - no authentication required
+###############################################################################
+
+### 2.1 List games (default page) -> 200 [ { id, name, releaseDate, backgroundImage } ]
+GET {{baseUrl}}/games
+
+### 2.2 Pagination -> 200 (5 games from page 2)
+GET {{baseUrl}}/games?page=2&pageSize=5
+
+### 2.3 Search text -> 200
+GET {{baseUrl}}/games?search=zelda
+
+### 2.4 Filter by genre -> 200
+GET {{baseUrl}}/games?genres=action&pageSize=10
+
+### 2.5 Filter by platform (RAWG platform id, 4 = PC) -> 200
+GET {{baseUrl}}/games?platforms=4&pageSize=10
+
+### 2.6 Filter by release dates -> 200
+GET {{baseUrl}}/games?dates=2020-01-01,2020-12-31&pageSize=10
+
+### 2.7 Filter by Metacritic score range -> 200
+GET {{baseUrl}}/games?rating=90,100&pageSize=10
+
+### 2.8 Combined filters -> 200
+GET {{baseUrl}}/games?search=witcher&genres=role-playing-games-rpg&platforms=4&dates=2015-01-01,2015-12-31&page=1&pageSize=5
+
+### 2.9 page = 0 -> 400 invalid-parameter (param: page)
+GET {{baseUrl}}/games?page=0
+
+### 2.10 page not a number -> 400 invalid-parameter (param: page)
+GET {{baseUrl}}/games?page=abc
+
+### 2.11 pageSize above the maximum (40) -> 400 invalid-parameter (param: pageSize)
+GET {{baseUrl}}/games?pageSize=41
+
+### 2.12 Malformed dates -> 400 invalid-parameter (param: dates)
+GET {{baseUrl}}/games?dates=2020-01-01
+
+### 2.13 Impossible calendar date -> 400 invalid-parameter (param: dates)
+GET {{baseUrl}}/games?dates=2020-02-30,2020-03-01
+
+### 2.14 Start date after end date -> 400 invalid-parameter (param: dates)
+GET {{baseUrl}}/games?dates=2021-01-01,2020-01-01
+
+### 2.15 Invalid rating range -> 400 invalid-parameter (param: rating)
+GET {{baseUrl}}/games?rating=90,80
+
+### 2.16 Repeated parameter -> 400 invalid-parameter (param: search)
+GET {{baseUrl}}/games?search=a&search=b
+
+### 2.17 Page beyond the last one -> 404 not-found ("Page not found")
+GET {{baseUrl}}/games?page=99999999
+
+###
+
+### 2.18 Game details -> 200 { id, name, description, releaseDate, platforms, genres, developers, publishers, rating, website }
+GET {{baseUrl}}/games/3498
+
+### 2.19 Game does not exist -> 404 not-found
+GET {{baseUrl}}/games/999999999
+
+### 2.20 Invalid game id -> 400 invalid-parameter (param: gameId)
+GET {{baseUrl}}/games/abc
+
+### 2.21 Zero is not a valid id -> 400 invalid-parameter (param: gameId)
+GET {{baseUrl}}/games/0
+
+###############################################################################
+# 3. AUTHENTICATION (all /gameLists routes)
+###############################################################################
+
+### 3.1 No Authorization header -> 401 unauthenticated (+ WWW-Authenticate: Bearer)
+GET {{baseUrl}}/gameLists
+
+### 3.2 Wrong scheme -> 401 unauthenticated
+GET {{baseUrl}}/gameLists
+Authorization: Basic YW5hOnBhc3M=
+
+### 3.3 Bearer without a token -> 401 unauthenticated
+GET {{baseUrl}}/gameLists
+Authorization: Bearer
+
+### 3.4 Unknown token -> 401 unauthenticated
+GET {{baseUrl}}/gameLists
+Authorization: Bearer 00000000-0000-0000-0000-000000000000
+
+### 3.5 Create list without token -> 401 unauthenticated
+POST {{baseUrl}}/gameLists
+Content-Type: application/json
+
+{
+  "name": "No token"
+}
+
+### 3.6 Add game without token -> 401 unauthenticated
+POST {{baseUrl}}/gameLists/1/games
+Content-Type: application/json
+
+{
+  "gameId": 3498
+}
+
+###############################################################################
+# 4. GAME LISTS
+###############################################################################
+
+### 4.1 Lists of a new user -> 200 []
+# (run before creating any list for a clean result; otherwise it shows your lists)
+GET {{baseUrl}}/gameLists
+Authorization: Bearer {{token2}}
+
+### 4.2 Create a list -> 201 { id, name, description, games: [] }
+# @name createList
+POST {{baseUrl}}/gameLists
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "My favourites",
+  "description": "Games I could play forever"
+}
+
+###
+@listId = {{createList.response.body.id}}
+
+### 4.3 Create a list without description -> 201 (description defaults to "")
+POST {{baseUrl}}/gameLists
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "No description"
+}
+
+### 4.4 Create a list without name -> 400 invalid-parameter (param: name)
+POST {{baseUrl}}/gameLists
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "description": "I forgot the name"
+}
+
+### 4.5 Blank name -> 400 invalid-parameter (param: name)
+POST {{baseUrl}}/gameLists
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "   "
+}
+
+### 4.6 Description is not a string -> 400 invalid-parameter (param: description)
+POST {{baseUrl}}/gameLists
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Bad description",
+  "description": 42
+}
+
+### 4.7 Malformed JSON -> 400 invalid-parameter (param: body)
+POST {{baseUrl}}/gameLists
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name":
+
+### 4.8 List the authenticated user's lists -> 200 [ { id, name, description } ] (no games)
+GET {{baseUrl}}/gameLists
+Authorization: Bearer {{token}}
+
+### 4.9 Get list details -> 200 { id, name, description, games }
+GET {{baseUrl}}/gameLists/{{listId}}
+Authorization: Bearer {{token}}
+
+### 4.10 List does not exist -> 404 not-found
+GET {{baseUrl}}/gameLists/999999
+Authorization: Bearer {{token}}
+
+### 4.11 Another user's list -> 404 not-found (existence is not revealed)
+GET {{baseUrl}}/gameLists/{{listId}}
+Authorization: Bearer {{token2}}
+
+### 4.12 Edit name and description -> 200
+PUT {{baseUrl}}/gameLists/{{listId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "All-time favourites",
+  "description": "Updated description"
+}
+
+### 4.13 Edit without name -> 400 invalid-parameter (param: name)
+PUT {{baseUrl}}/gameLists/{{listId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "description": "Only a description"
+}
+
+### 4.14 Edit a list that does not exist -> 404 not-found
+PUT {{baseUrl}}/gameLists/999999
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Ghost"
+}
+
+### 4.15 Edit another user's list -> 404 not-found
+PUT {{baseUrl}}/gameLists/{{listId}}
+Authorization: Bearer {{token2}}
+Content-Type: application/json
+
+{
+  "name": "Stolen"
+}
+
+###############################################################################
+# 5. GAMES INSIDE A LIST
+###############################################################################
+
+### 5.1 Add a game -> 201 (list with the game: gameId, gameName, releaseDate, backgroundImage)
+POST {{baseUrl}}/gameLists/{{listId}}/games
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "gameId": 3498
+}
+
+### 5.2 Add the same game again -> 409 duplicate-game
+POST {{baseUrl}}/gameLists/{{listId}}/games
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "gameId": 3498
+}
+
+### 5.3 Add a second game -> 201
+POST {{baseUrl}}/gameLists/{{listId}}/games
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "gameId": 3328
+}
+
+### 5.4 gameId as numeric string is accepted -> 201
+POST {{baseUrl}}/gameLists/{{listId}}/games
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "gameId": "4200"
+}
+
+### 5.5 Missing gameId -> 400 invalid-parameter (param: gameId)
+POST {{baseUrl}}/gameLists/{{listId}}/games
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{}
+
+### 5.6 Invalid gameId -> 400 invalid-parameter (param: gameId)
+POST {{baseUrl}}/gameLists/{{listId}}/games
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "gameId": "abc"
+}
+
+### 5.7 Game unknown to RAWG -> 404 not-found ("Game not found")
+POST {{baseUrl}}/gameLists/{{listId}}/games
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "gameId": 999999999
+}
+
+### 5.8 Add to a list that does not exist -> 404 not-found
+POST {{baseUrl}}/gameLists/999999/games
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "gameId": 3498
+}
+
+### 5.9 Add to another user's list -> 404 not-found
+POST {{baseUrl}}/gameLists/{{listId}}/games
+Authorization: Bearer {{token2}}
+Content-Type: application/json
+
+{
+  "gameId": 3498
+}
+
+### 5.10 Check the list now contains the games -> 200
+GET {{baseUrl}}/gameLists/{{listId}}
+Authorization: Bearer {{token}}
+
+### 5.11 Remove a game -> 204 (no body)
+DELETE {{baseUrl}}/gameLists/{{listId}}/games/3328
+Authorization: Bearer {{token}}
+
+### 5.12 Remove it again (not in the list any more) -> 404 not-found
+DELETE {{baseUrl}}/gameLists/{{listId}}/games/3328
+Authorization: Bearer {{token}}
+
+### 5.13 Remove with an invalid game id -> 400 invalid-parameter (param: gameId)
+DELETE {{baseUrl}}/gameLists/{{listId}}/games/abc
+Authorization: Bearer {{token}}
+
+### 5.14 Remove from another user's list -> 404 not-found
+DELETE {{baseUrl}}/gameLists/{{listId}}/games/3498
+Authorization: Bearer {{token2}}
+
+###############################################################################
+# 6. LIST LIMIT: AT MOST 10 GAMES
+#    A fresh list is used. At this point it has 3498 and 4200 (and 3328 was removed).
+###############################################################################
+
+### 6.1 Create the list used for the limit test -> 201
+# @name fullList
+POST {{baseUrl}}/gameLists
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Limit test",
+  "description": "Will hold 10 games"
+}
+
+###
+@fullListId = {{fullList.response.body.id}}
+
+### 6.2 Game 1/10 -> 201
+POST {{baseUrl}}/gameLists/{{fullListId}}/games
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "gameId": 3498 }
+
+### 6.3 Game 2/10 -> 201
+POST {{baseUrl}}/gameLists/{{fullListId}}/games
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "gameId": 3328 }
+
+### 6.4 Game 3/10 -> 201
+POST {{baseUrl}}/gameLists/{{fullListId}}/games
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "gameId": 4200 }
+
+### 6.5 Game 4/10 -> 201
+POST {{baseUrl}}/gameLists/{{fullListId}}/games
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "gameId": 5286 }
+
+### 6.6 Game 5/10 -> 201
+POST {{baseUrl}}/gameLists/{{fullListId}}/games
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "gameId": 4062 }
+
+### 6.7 Game 6/10 -> 201
+POST {{baseUrl}}/gameLists/{{fullListId}}/games
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "gameId": 13536 }
+
+### 6.8 Game 7/10 -> 201
+POST {{baseUrl}}/gameLists/{{fullListId}}/games
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "gameId": 5679 }
+
+### 6.9 Game 8/10 -> 201
+POST {{baseUrl}}/gameLists/{{fullListId}}/games
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "gameId": 28 }
+
+### 6.10 Game 9/10 -> 201
+POST {{baseUrl}}/gameLists/{{fullListId}}/games
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "gameId": 3070 }
+
+### 6.11 Game 10/10 -> 201
+POST {{baseUrl}}/gameLists/{{fullListId}}/games
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "gameId": 802 }
+
+### 6.12 Game 11 -> 409 list-full
+POST {{baseUrl}}/gameLists/{{fullListId}}/games
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "gameId": 58175 }
+
+### 6.13 A duplicate in a full list is reported as -> 409 duplicate-game
+POST {{baseUrl}}/gameLists/{{fullListId}}/games
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "gameId": 3498 }
+
+### 6.14 Free a slot -> 204
+DELETE {{baseUrl}}/gameLists/{{fullListId}}/games/802
+Authorization: Bearer {{token}}
+
+### 6.15 ...and now the 11th game fits -> 201
+POST {{baseUrl}}/gameLists/{{fullListId}}/games
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "gameId": 58175 }
+
+###############################################################################
+# 7. DELETE LISTS
+###############################################################################
+
+### 7.1 Delete another user's list -> 404 not-found
+DELETE {{baseUrl}}/gameLists/{{fullListId}}
+Authorization: Bearer {{token2}}
+
+### 7.2 Delete a list -> 204 (no body)
+DELETE {{baseUrl}}/gameLists/{{fullListId}}
+Authorization: Bearer {{token}}
+
+### 7.3 Get the deleted list -> 404 not-found
+GET {{baseUrl}}/gameLists/{{fullListId}}
+Authorization: Bearer {{token}}
+
+### 7.4 Delete it again -> 404 not-found
+DELETE {{baseUrl}}/gameLists/{{fullListId}}
+Authorization: Bearer {{token}}
+
+### 7.5 Delete the main list -> 204
+DELETE {{baseUrl}}/gameLists/{{listId}}
+Authorization: Bearer {{token}}
+
+###############################################################################
+# 8. GENERIC ERRORS
+###############################################################################
+
+### 8.1 Unknown route -> 404 not-found (problem+json, never HTML)
+GET {{baseUrl}}/does-not-exist
+
+### 8.2 Method not supported on a known path -> 404 not-found
+DELETE {{baseUrl}}/games

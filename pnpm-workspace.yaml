@@ -1,0 +1,4 @@
+allowBuilds:
+  ejs: true
+  highlight.js: true
+  pnpm: true

@@ -1,3 +1,4 @@
+import crypto from "node:crypto"
 import errors from '../errors/errors.mjs';
 
 /**
@@ -7,10 +8,20 @@ import errors from '../errors/errors.mjs';
  * touching the services. Data only lives while the process runs.
  *
  * Lists belong to an `owner` (the user id): another user's list behaves as if it didn't exist.
+ *
+ * Storage shape (everything is an object keyed by id):
+ *
+ *   lists = {
+ *     "1": { id: "1", owner, name, description, games: {
+ *              "3498": { gameId: 3498, gameName, releaseDate, backgroundImage },
+ *              "4200": { ... },
+ *           } },
+ *     "2": { ... },
+ *   }
  */
 export default function () {
-  const usersByToken = new Map();
-  const lists = new Map();
+  const users = {}; // { [token]: user }
+  const lists = {}; // { [listId]: list }
   let nextListId = 1;
 
   return {
@@ -28,19 +39,25 @@ export default function () {
   // Creates a user with a random id and a random UUID token.
   async function createUser(username) {
     const user = { id: crypto.randomUUID(), username, token: crypto.randomUUID() };
-    usersByToken.set(user.token, user);
+    users[user.token] = user;
     return user;
   }
 
   // Finds the user that owns the token; undefined if there is none.
   async function getUserByToken(token) {
-    return usersByToken.get(token);
+    return users[token];
   }
 
   // Creates an empty list for the owner; list ids are sequential strings.
   async function createList(owner, { name, description }) {
-    const list = { id: String(nextListId++), owner, name, description, games: [] };
-    lists.set(list.id, list);
+    const list = {
+      id: String(nextListId++),
+      owner,
+      name,
+      description,
+      games: {}, // { [gameId]: game }
+    };
+    lists[list.id] = list;
     return list;
   }
 
@@ -51,7 +68,7 @@ export default function () {
 
   // Gets all the lists of the owner (empty array if none).
   async function getLists(owner) {
-    return [...lists.values()].filter((list) => list.owner === owner);
+    return Object.values(lists).filter((list) => list.owner === owner);
   }
 
   // Updates name and/or description; fields left undefined are kept.
@@ -65,8 +82,10 @@ export default function () {
 
   // Deletes a list; returns whether something was deleted.
   async function deleteList(owner, listId) {
-    if (!findOwnedList(owner, listId)) return false;
-    return lists.delete(listId);
+    const list = findOwnedList(owner, listId)
+    if (!list) return false;
+    delete lists[listId];
+    return true;
   }
 
   /**
@@ -79,9 +98,9 @@ export default function () {
   async function addGameToList(owner, listId, game, maxGames) {
     const list = findOwnedList(owner, listId);
     if (!list) return undefined;
-    if (list.games.some((g) => g.gameId === game.gameId)) throw errors.DUPLICATE_GAME(game.gameId);
-    if (list.games.length >= maxGames) throw errors.LIST_FULL(maxGames);
-    list.games.push({ ...game });
+    if (Object.hasOwn(list.games, game.gameId)) throw errors.DUPLICATE_GAME(game.gameName);
+    if (Object.keys(list.games).length >= maxGames) throw errors.LIST_FULL(maxGames);
+    list.games[game.gameId] = game;
     return list;
   }
 
@@ -91,9 +110,8 @@ export default function () {
   async function removeGameFromList(owner, listId, gameId) {
     const list = findOwnedList(owner, listId);
     if (!list) return undefined;
-    const index = list.games.findIndex((g) => g.gameId === gameId);
-    if (index === -1) return undefined;
-    list.games.splice(index, 1);
+    if (!Object.hasOwn(list.games, gameId)) return undefined;
+    delete list.games[gameId];
     return list;
   }
 
@@ -102,7 +120,7 @@ export default function () {
   
   // Looks a list up by id and only returns it if the owner owns it.
   function findOwnedList(owner, listId) {
-    const list = lists.get(listId);
+    const list = lists[listId];
     return list?.owner === owner ? list : undefined;
   }
 }

@@ -1,0 +1,15 @@
+<nav aria-label="Search results pagination">
+  <ul class="pagination justify-content-center mt-4">
+    {{#if prevUrl}}
+    <li class="page-item"><a class="page-link" href="{{prevUrl}}">&laquo; Previous</a></li>
+    {{else}}
+    <li class="page-item disabled"><span class="page-link">&laquo; Previous</span></li>
+    {{/if}}
+    <li class="page-item active" aria-current="page"><span class="page-link">{{currPage}}</span></li>
+    {{#if nextUrl}}
+    <li class="page-item"><a class="page-link" href="{{nextUrl}}">Next &raquo;</a></li>
+    {{else}}
+    <li class="page-item disabled"><span class="page-link">Next &raquo;</span></li>
+    {{/if}}
+  </ul>
+</nav>

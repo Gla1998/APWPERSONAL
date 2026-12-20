@@ -1,0 +1,36 @@
+<div class="input-group input-group-lg mb-4">
+  <input type="search" name="search" class="form-control" placeholder="Search for a game..." aria-label="Search for a game"
+    value="{{search}}">
+  <button class="btn btn-primary" type="submit">Search</button>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-sm-6">
+    <label for="dateFrom" class="form-label fw-semibold">Released from</label>
+    <input type="date" id="dateFrom" name="dateFrom" class="form-control" value="{{dateFrom}}">
+  </div>
+  <div class="col-sm-6">
+    <label for="dateTo" class="form-label fw-semibold">Released until</label>
+    <input type="date" id="dateTo" name="dateTo" class="form-control" value="{{dateTo}}">
+  </div>
+</div>
+{{#if dateError}}
+<div class="alert alert-danger" role="alert">{{dateError}}</div>
+{{/if}}
+
+{{#if hasFilters}}
+<div class="card shadow-sm mb-3">
+  <div class="card-header bg-transparent py-3">
+    <h2 class="h5 mb-0">Filters</h2>
+  </div>
+  <div class="card-body">
+    {{#if genres}}
+    {{> filterGroup title="Genres" name="genres" items=genres}}
+    {{/if}}
+    {{#if genres}}{{#if platforms}}<hr>{{/if}}{{/if}}
+    {{#if platforms}}
+    {{> filterGroup title="Platforms" name="platforms" items=platforms}}
+    {{/if}}
+  </div>
+</div>
+{{/if}}

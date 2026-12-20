@@ -1,0 +1,42 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-success fixed-top">
+  <div class="container">
+    <a class="navbar-brand d-inline-flex align-items-center gap-2" href="/">
+      <i class="bi bi-controller fs-4 lh-1" aria-hidden="true"></i>
+      <span class="text-title">GAMER</span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav"
+      aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav ms-auto align-items-lg-center">
+        <li class="nav-item">
+          <a class="nav-link {{#if (isActive currentPath '/')}}active{{/if}}" href="/">Home</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {{#if (isActive currentPath '/browse')}}active{{/if}}" href="/browse">Search Games</a>
+        </li>
+        {{#if user}}
+        <li class="nav-item">
+          <a class="nav-link {{#if (isActive currentPath '/lists')}}active{{/if}}" href="/lists">My Lists</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {{#if (isActive currentPath '/users')}}active{{/if}}" href="/users"><u class="text-title">{{user.username}}</u></a>
+        </li>
+        <li class="nav-item">
+          <form method="post" action="/logout">
+            <button type="submit" class="btn btn-outline-light btn-sm ms-lg-2">Sign out</button>
+          </form>
+        </li>
+        {{else}}
+        <li class="nav-item">
+          <a class="nav-link {{#if (isActive currentPath '/login')}}active{{/if}}" href="/login">Log in</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {{#if (isActive currentPath '/register')}}active{{/if}}" href="/register">Register</a>
+        </li>
+        {{/if}}
+      </ul>
+    </div>
+  </div>
+</nav>

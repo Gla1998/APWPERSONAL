@@ -1,16 +1,50 @@
+import errors from "../errors/errors.mjs";
+import { HTTP_CODES } from "../utils/http-codes.mjs";
+
 const API_BASE_PATH = "https://api.rawg.io/api";
-const REQUEST_TIMEOUT_MS = 5000
+const REQUEST_TIMEOUT_MS = 5000;
 
 export default function (API_KEY) {
   if (!API_KEY) throw new Error("RAWG API key is required");
 
+  // Genres and platforms rarely change, so they are fetched once and kept (saves RAWG quota).
+  let genresCache;
+  let platformsCache;
+
   return {
     fetchRawgGames,
     fetchGameById,
+
+    fetchGenres,
+    fetchPlatforms,
+  };
+
+  // Lists the genres as { id, name }.
+  async function fetchGenres() {
+    genresCache ??= fetchNamedList("genres").catch((err) => {
+      genresCache = undefined;
+      throw err;
+    });
+    return genresCache;
   }
 
-  
-   // Maps game data to the return format; missing values become null.
+  // Lists the (parent) platforms as { id, name }.
+  async function fetchPlatforms() {
+    platformsCache ??= fetchNamedList("platforms").catch((err) => {
+      platformsCache = undefined;
+      throw err;
+    });
+    return platformsCache;
+  }
+
+  async function fetchNamedList(endpoint) {
+    const url = rawgUrlBuilder(endpoint);
+    url.searchParams.set("page_size", "40");
+    const page = await fetchJson(url, "Catalogue");
+    return (page.results ?? []).map(({ id, name }) => ({ id, name }));
+  }
+
+  // Maps game data to the return format; missing values become null.
   function mapGameSummary(gameData) {
     return {
       id: gameData.id,
@@ -22,27 +56,33 @@ export default function (API_KEY) {
 
   // Lists games from RAWG applying the (already validated) filters.
   async function fetchRawgGames(filters) {
-    return (await fetchJson(rawgUrlBuilder("games", filters))).results.map(mapGameSummary);
-  }
 
-  //// Maps game data to the return format; missing values become null.
-  function mapGameDetails(gameData) {
+    const gamePage = await fetchJson(rawgUrlBuilder("games", filters), "Page");
+    
     return {
-      ...mapGameSummary(gameData),
-      description: gameData.description ?? null,
-      platforms: extractNames(gameData.platforms),
-      genres: extractNames(gameData.genres),
-      developers: extractNames(gameData.developers),
-      publishers: extractNames(gameData.publishers),
-      rating: gameData.rating ?? null,
-      website: gameData.website || null,
+      count: gamePage.count,
+      page: filters?.page ?? 1,
+      next: gamePage.next !== null,
+      previous: gamePage.previous !== null,
+      results: gamePage.results.map(mapGameSummary),
     };
   }
 
-
   //Gets the details of one game.
   async function fetchGameById(id) {
-    return mapGameDetails(await fetchJson(rawgUrlBuilder(`games/${encodeURIComponent(id)}`)))
+
+    const gameData = await fetchJson(rawgUrlBuilder(`games/${encodeURIComponent(id)}`), "Game")
+    
+    return {
+      ...mapGameSummary(gameData),
+      description: gameData.description ?? null,
+      platforms: gameData.platforms ?? null,
+      genres: gameData.genres ?? null,
+      developers: gameData.developers ?? null,
+      publishers: gameData.publishers ?? null,
+      rating: gameData.rating ?? null,
+      website: gameData.website ?? null,
+    };
   }
 
   /**
@@ -50,10 +90,14 @@ export default function (API_KEY) {
    * @example  input:   rawgUrlBuilder('games', { page: 2, search: 'zelda', rating: '80,100' })
    *           output: 'https://api.rawg.io/api/games?key=...&page=2&search=zelda&metacritic=80%2C100'
    */
-  function rawgUrlBuilder(endpoint, { page, pageSize, search, genres, platforms, dates, rating } = {}) {
+  function rawgUrlBuilder(
+    endpoint,
+    { page, pageSize, search, genres, platforms, dates, rating } = {},
+  ) {
     const url = new URL(`${API_BASE_PATH}/${endpoint}`);
+    url.searchParams.set("key", API_KEY);
+
     const query = {
-      key: API_KEY,
       page,
       page_size: pageSize,
       search,
@@ -76,63 +120,21 @@ export default function (API_KEY) {
   /**
    * Wraps fetch and adds error handling.
    *
-   * - If RAWG answers normally: returns the data.
-   * - If RAWG answers with a problem (e.g. 404 "not found"): fails with an error
-   *   that carries the problem number, e.g. { status: 404 }.
-   * - If RAWG doesn't answer within the allotted time: fails with an error flagged
-   *   { timeout: true }, which the services layer turns into a 504.
+   * Fetches JSON from RAWG; every failure is thrown as an internal error.
    */
-async function fetchJson(url) {
-    let response;
-
+  async function fetchJson(url, resource) {
     try {
-      response = await fetch(url, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+      const response = await fetch(url, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+      if (response.ok) return await response.json();
+
+      const failure = new Error(`RAWG request failed with status ${response.status}`);
+      throw Object.assign(failure, { status: response.status });
     } catch (err) {
-      if (err.name === "TimeoutError") {
-        throw Object.assign(new Error("RAWG request timed out"), { timeout: true, cause: err });
-      }
-      throw err;
-    }
 
-    if (!response.ok) {
-      throw Object.assign(new Error(`RAWG request failed with status ${response.status}`), { status: response.status });
+    if (err.name === "TimeoutError") throw errors.RAWG_TIMEOUT(err);
+    if (err.status === HTTP_CODES.NOT_FOUND) throw errors.NOT_FOUND(resource);
+    if (err.status === HTTP_CODES.TOO_MANY_REQUESTS) throw errors.RAWG_UNAVAILABLE(err);
+    throw errors.RAWG_ERROR(err)
     }
-
-    return response.json();
   }
-
-  /**
-   * Turns a RAWG list of objects into a list of just their names.
-   * It looks through all items, if it finds a valid name: then it pushes it to the return array.
-   * if it doesnt find it after the first check, itll atempt to search for the name value inside of platform:, if it finds neither it skips it.
-   * 
-   * genres, developers, publishers: the name is on the item itself ({ name })
-   * 
-   * platforms: the name is one level deeper ({ platform: { name } })
-   * 
-   * Items with no name in either place are skipped, and a missing list returns [].
-   */
-  
-  /*function extractNames(items) {
-    return (items ?? []).map((item) => item?.name ?? item?.platform?.name).filter(Boolean);
-  }*/
-
-  function extractNames(items) {
-    if (items === undefined || items === null) return [];
-
-    const names = [];
-
-    for (const item of items) {
-      let name = item?.name;
-
-      if (name === undefined || name === null) {
-        name = item?.platform?.name;
-      }
-
-      if (name) names.push(name);
-    }
-
-    return names;
-  }
-
 }

@@ -1,0 +1,8 @@
+<fieldset>
+  <legend class="fs-6 fw-semibold mb-3">{{title}}</legend>
+  <div class="d-flex flex-wrap gap-2">
+    {{#each items}}
+    {{> filterItem group=../name}}
+    {{/each}}
+  </div>
+</fieldset>
