@@ -40,7 +40,9 @@ export default function (userData) {
      */
     async function fetchUserIdByToken(token) {
         validateText(token, "token");
+        console.log("user");
         const user = await userData.getUserIdByToken(token)
+        console.log("user", user);
         if (!user) {
             throw errors.ITEM_NOT_FOUND_CODE(`User does not exist.`,
                 "User")
@@ -51,15 +53,15 @@ export default function (userData) {
 
     /**
      * Validates and adds a user to memory.
-     * @param {string} userName - Username.
+     * @param {string} username - Username.
      * @param {string} token - User token.
      * @returns {Promise<Object>} Created user.
      */
-    async function saveUser(userName, token) {
-        validateText(userName, "username");
-        validateText(token, "token");
+    async function saveUser(username, email) {
+        validateText(username, "username");
+        validateText(email, "email");
 
-        const userObj = { id: crypto.randomUUID(), username: userName, token };
+        const userObj = { id: crypto.randomUUID(), username, token: crypto.randomUUID(), email };
         return userData.addUserToMem(userObj)
     }
 
@@ -74,7 +76,10 @@ export default function (userData) {
         validateText(userId, "userId");
         validateText(username, "username");
         validateText(token, "token");
-        const userObj = { username, token };
+        validateText(email, "email");
+
+
+        const userObj = { username, token, email };
         return userData.updateUserInMem(userId, userObj)
     }
 
@@ -85,7 +90,7 @@ export default function (userData) {
      * @param {string} [token] - Nonblank replacement token.
      * @returns {Promise<Object|undefined>} Updated user, or undefined if absent.
      */
-    async function partialUpdateUser(userId, username, token) {
+    async function partialUpdateUser(userId, username, email, token) {
         validateText(userId, "userId");
 
         const user = await userData.getUserById(userId)
@@ -102,6 +107,10 @@ export default function (userData) {
         if (token !== undefined) {
             validateText(token, "token");
             userValuesObj.token = token;
+        }
+        if (email !== undefined) {
+            validateText(email, "email");
+            userValuesObj.email = email;
         }
 
 

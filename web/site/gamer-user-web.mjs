@@ -3,7 +3,7 @@ import { createAuthenticationMiddleWareFunc, cookiesAuthenticationMiddleware } f
 import { HTTP_CODES, HEADER_FIELDS, validateHeaderMethodParams } from "../utils/utils.mjs";
 import { ERROR_CODES } from "../errors/errors.mjs";
 
-const usernameRequest = { POST: { body: ["username"] } };
+const usernameRequest = { POST: { body: ["username", "email"] } };
 
 const RESOURCES = {
     USERS: '/',
@@ -35,20 +35,21 @@ export default function (usersServices) {
 
 
     async function handleGetUserInformation(req, res) {
-        const { username } = await usersServices.fetchUser(req.user.id);
-        res.render('user', { layout: 'layouts/main', user: { ...req.user, username } });
+        const user = await usersServices.fetchUser(req.user.id);
+        res.render('user', { layout: 'layouts/main', user: { ...req.user, ...user } });
     }
 
     async function handleGetUserUpdateInformation(req, res) {
-        const { username } = await usersServices.fetchUser(req.user.id);
-        res.render('user-form', { layout: 'layouts/main', user: req.user, username });
+        const user = await usersServices.fetchUser(req.user.id);
+        res.render('user-form', { layout: 'layouts/main', user: req.user, ...user });
     }
 
     async function handlePostUserUpdate(req, res) {
         validateHeaderMethodParams(usernameRequest, req, HEADER_FIELDS.BODY);
 
         const username = req.body?.username;
-        await usersServices.partialUpdateUser(req.user.id, typeof username === 'string' ? username.trim() : username);
+        const email = req.body?.email;
+        await usersServices.partialUpdateUser(req.user.id, username, email);
 
         res.redirect(HTTP_CODES.FOUND, '/users');
     }
@@ -66,12 +67,11 @@ export default function (usersServices) {
 
     async function handlePostUserCreate(req, res) {
         validateHeaderMethodParams(usernameRequest, req, HEADER_FIELDS.BODY);
-        const { username } = req.body;
-        const token = crypto.randomUUID();
+        const { username, email } = req.body;
 
-        await usersServices.saveUser(typeof username === 'string' ? username.trim() : username, token);
+        const userCreated = await usersServices.saveUser(username, email);
 
-        res.set('Cache-Control', 'no-store').render('register', { layout: 'layouts/main', newToken: token });
+        res.render('register', { layout: 'layouts/main', newToken: userCreated.token });
     }
 
     function handleConfirmUserDelete(req, res) {

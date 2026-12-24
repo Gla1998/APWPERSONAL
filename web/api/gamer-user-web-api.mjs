@@ -47,10 +47,9 @@ export default function (usersServices) {
      */
     async function createUser(req, res) {
         validateHeaderMethodParams(userObjectMethodInfo, req, HEADER_FIELDS.BODY);
-        const { username } = req.body
-        const token = crypto.randomUUID()
+        const { username, email } = req.body
 
-        const user = await usersServices.saveUser(username, token);
+        const user = await usersServices.saveUser(username, email);
         return createResponseObject(res, user);
     }
 
@@ -92,12 +91,12 @@ export default function (usersServices) {
         validateIfObjectFieldsAreValid(req.body, userPossibleFields);
 
         const { id } = req.params
-        const { username, token } = req.body
+        const { username, email } = req.body
         const authenticatedUserId = req.user.id
 
         if (id !== authenticatedUserId) throw errors.FORBIDDEN("The user is not authenticated to modify this list")
 
-        const user = await usersServices.partialUpdateUser(id, username, token);
+        const user = await usersServices.partialUpdateUser(id, username, email);
         return createResponseObject(res, user);
     }
 

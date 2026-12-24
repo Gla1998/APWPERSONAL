@@ -38,8 +38,8 @@ async function fetchInternal(uri, options = {}, body) {
     const responseBody = await response.json().catch(() => {
         throw errors.FORBIDDEN(`Error converting to JSON`);
     });
-    if (!response.ok) {
-        throw errors.ELASTIC_ERROR(`Elasticsearch request failed (${response.status})`);
-    }
+    // if (!response.ok) {
+    //     throw errors.ELASTIC_ERROR(`Elasticsearch request failed (${response.status})`);
+    // }
     return responseBody;
 }

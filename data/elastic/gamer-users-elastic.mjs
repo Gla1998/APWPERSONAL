@@ -73,12 +73,20 @@ export async function addUserToMem(hit) {
 }
 
 async function findUser(term) {
-    await ensureIndex();
-    const filters = Object.entries(term).map(([field, value]) => (`${field}:${value}`));
-    const result = await get(`${uri.getAll()}?q=${filters.join("&")}`);
-    if (result.hits.total.value > 0) {
-        const hit = result.hits.hits[0];
-        return hit._source;
+    try {
+
+        console.log("a")
+        await ensureIndex();
+        console.log("term", term)
+        const filters = Object.entries(term).map(([field, value]) => (`${field}:${value}`));
+        console.log(filters)
+        const result = await get(`${uri.getAll()}?q=${filters.join("&")}`);
+        if (result.hits.total.value > 0) {
+            const hit = result.hits.hits[0];
+            return hit._source;
+        }
+    } catch (e) {
+        console.log(e)
     }
     return undefined;
 }

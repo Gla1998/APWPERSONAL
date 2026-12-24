@@ -13,13 +13,11 @@
           <form action="/login" method="post">
             <div class="mb-3">
               <label for="username" class="form-label">Username</label>
-              <input type="text" class="form-control" name="username" id="username"
-                value="{{username}}" autocomplete="username" required>
+              <input type="text" class="form-control" name="username" id="username" value="{{username}}">
             </div>
             <div class="mb-3">
-              <label for="token" class="form-label">Token</label>
-              <input type="password" class="form-control" name="token" id="token"
-                autocomplete="current-password" required>
+              <label for="email" class="form-label">Email</label>
+              <input type="email" class="form-control" name="email" id="email">
             </div>
             <button type="submit" class="btn btn-success">Sign in</button>
             <a href="/register" class="btn btn-outline-secondary">Register</a>

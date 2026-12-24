@@ -5,11 +5,19 @@
       <form action="/users/edit-user" method="post">
         <div class="mb-4">
           <label for="username" class="form-label">Username</label>
-          <input type="text" name="username" id="username" value="{{username}}" required
-            class="form-control{{#if usernameError}} is-invalid{{/if}}" {{#if usernameError}}aria-invalid="true"
-            aria-describedby="username-error" {{/if}}>
-          {{#if usernameError}}
-          <div class="invalid-feedback" id="username-error">{{usernameError}}</div>
+          <input type="text" 
+            class="form-control" 
+            name="username" id="username"
+            value="{{username}}" 
+            autocomplete="username" required >
+          <label for="email" class="form-label">Email</label>
+          <input type="email" 
+            class="form-control" 
+            name="email" id="email"
+            value="{{email}}" 
+            autocomplete="username" required >
+          {{#if userErrors}}
+          <div class="invalid-feedback" id="register-username-error">{{userErrors}}</div>
           {{/if}}
         </div>
         <div class="d-flex flex-wrap gap-2">

@@ -69,12 +69,14 @@ export default function (usersServices) {
         validateHeaderMethodParams(loginRequest, req, HEADER_FIELDS.BODY);
 
         const { username, token } = req.body;
-
+        
         const user = await usersServices.fetchUserIdByToken(token);
-
+        
+        console.log("asd");
         if (!user || user.username !== username) {
             throw errors.UNAUTHENTICATED('The username or token is incorrect.');
         }
+        console.log("asd");
 
         await setAuthenticationCookies(req, res, user);
 
@@ -85,6 +87,7 @@ export default function (usersServices) {
         const invalidInput = err?.code === ERROR_CODES.INVALID_PARAMETER_CODE;
         const invalidCredentials = err?.code === ERROR_CODES.UNAUTHENTICATED_CODE ||
             err?.code === ERROR_CODES.ITEM_NOT_FOUND_CODE;
+
         if (res.headersSent || (!invalidInput && !invalidCredentials)) return next(err);
 
         return res.status(invalidInput ? HTTP_CODES.BAD_REQUEST : HTTP_CODES.UNATHORIZED).render('login', {
