@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto'
 import express from 'express';
 import { createAuthenticationMiddleWareFunc, cookiesAuthenticationMiddleware } from "../../middleware/middlewares.mjs";
 import errors, { ERROR_CODES } from '../errors/errors.mjs';
@@ -12,6 +13,7 @@ const RESOURCES = {
     BASE: '/',
     REGISTER: '/register',
     LOGIN: '/login',
+    VERIFY_LOGIN: '/login/verify',
     LOGOUT: '/logout',
 }
 
@@ -30,6 +32,8 @@ export default function (usersServices) {
     router.use(express.urlencoded());
     router.get(RESOURCES.REGISTER, handleGetRegister);
     router.get(RESOURCES.LOGIN, handleGetLogin);
+    router.get(RESOURCES.VERIFY_LOGIN, handleGetVerifyLogin);
+    router.post(RESOURCES.VERIFY_LOGIN, handlePostVerifyLogin, handleLoginError);
     router.post(RESOURCES.LOGIN, handlePostLogin, handleLoginError);
     router.post(RESOURCES.LOGOUT, handlePostLogout);
     router.get(RESOURCES.BASE, cookiesAuthenticationMiddleware(), optionalAuthentication, handleGetHome);
@@ -66,24 +70,32 @@ export default function (usersServices) {
         res.render('login', { layout: "layouts/main", user: req.user });
     }
 
-    async function handlePostLogin(req, res) {
-        const { username, email } = req.body;
-        
-        console.log("c",email);
-        const user = await usersServices.fetchUserIdByEmail(email);
-        console.log("d",user);
-        
-        console.log("before");
-        const result = await sendAuthEmail(email);
-        console.log("after", result);
+    function handleGetVerifyLogin(req, res) {
+        res.render('otp', { layout: 'layouts/main' });
+    }
 
+    async function handlePostVerifyLogin(req, res) {
         // if (!user || user.username !== username) {
         //     throw errors.UNAUTHENTICATED('The username or token is incorrect.');
         // }
-        
-        // await setAuthenticationCookies(req, res, user);
 
-        // res.redirect('/');
+        // await setAuthenticationCookies(req, res, user);
+    }
+
+    async function handlePostLogin(req, res) {
+        const { username, email } = req.body;
+
+        const user = await usersServices.fetchUserIdByEmail(email);
+
+        if (!user) throw errors.FORBIDDEN("Email does not exist");
+
+        const code = randomInt(0, 1_000_000);
+        const otpCode = String(code).padStart(6, '0');
+        const result = await sendAuthEmail(email, otpCode);
+        console.log("res", result);
+
+
+        res.redirect('/login/verify');
     }
 
     function handleLoginError(err, req, res, next) {

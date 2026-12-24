@@ -74,12 +74,8 @@ export async function addUserToMem(hit) {
 
 async function findUser(term) {
     try {
-
-        console.log("a")
         await ensureIndex();
-        console.log("term", term)
         const filters = Object.entries(term).map(([field, value]) => (`${field}:${value}`));
-        console.log(filters)
         const result = await get(`${uri.getAll()}?q=${filters.join("&")}`);
         if (result.hits.total.value > 0) {
             const hit = result.hits.hits[0];

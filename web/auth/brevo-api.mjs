@@ -1,6 +1,5 @@
 import { BrevoClient, Brevo, BrevoError } from '@getbrevo/brevo';
 
-
 let brevoClient = undefined;
 
 function createBrevoClient() {
@@ -10,11 +9,12 @@ function createBrevoClient() {
     });
 }
 
-export async function sendAuthEmail(receiverEmail) {
+export async function sendAuthEmail(receiverEmail, otpCode) {
     createBrevoClient();
 
     try {
-        return await sendEmail(receiverEmail);
+        console.log("send email to: " + receiverEmail)
+        return await sendEmail(receiverEmail, otpCode);
     } catch (err) {
         if (err instanceof Brevo.UnauthorizedError) {
             console.error('Invalid API key');
@@ -24,20 +24,31 @@ export async function sendAuthEmail(receiverEmail) {
         } else if (err instanceof BrevoError) {
             console.error(`API error ${err.statusCode}:`, err.message);
         }
+        console.log(err)
     }
 
     return undefined;
 }
 
-async function sendEmail(receiverEmail) {
-
+async function sendEmail(receiverEmail, otp) {
     return await brevoClient.transactionalEmails.sendTransacEmail({
-        htmlContent: "<html><head></head><body><p>Hello,</p>This is my first transactional email sent from Brevo.</p></body></html>",
+        htmlContent: `
+         <html lang="en">
+            <body style="font-family: Arial, sans-serif; color: #222; padding: 24px;">
+            <h1 style="font-size: 22px;">Your verification code</h1>
+            <p>Enter this code to finish signing in:</p>
+            <p style="font-size: 28px; font-weight: bold; letter-spacing: 6px;">
+                ${otp}
+            </p>
+            <p><a href="${process.env.BASE_PATH}/login/verify">Open the verification page</a></p>
+            <p>If you didn’t request this code, you can ignore this email.</p>
+            </body>
+        </html>`,
         sender: {
             email: process.env.BREVO_SENDER_EMAIL,
             name: "RAWG GAMES",
         },
-        subject: "Hello from Brevo!",
+        subject: "Finish your RAWG Games login process!",
         to: [
             {
                 email: receiverEmail,
