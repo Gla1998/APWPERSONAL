@@ -3,9 +3,10 @@ import { createAuthenticationMiddleWareFunc, cookiesAuthenticationMiddleware } f
 import errors, { ERROR_CODES } from '../errors/errors.mjs';
 import { HEADER_FIELDS, HTTP_CODES, validateHeaderMethodParams } from '../utils/utils.mjs';
 import { clearAuthenticationCookies, setAuthenticationCookies } from '../auth/auth.mjs';
+import { sendAuthEmail } from '../auth/brevo-api.mjs';
 
 const loginRequest = { POST: { body: ["username", "token"] } };
-const registerRequest = { POST: { body: ["username"] } };
+const registerRequest = { POST: { body: ["username", "email"] } };
 
 const RESOURCES = {
     BASE: '/',
@@ -66,21 +67,23 @@ export default function (usersServices) {
     }
 
     async function handlePostLogin(req, res) {
-        validateHeaderMethodParams(loginRequest, req, HEADER_FIELDS.BODY);
-
-        const { username, token } = req.body;
+        const { username, email } = req.body;
         
-        const user = await usersServices.fetchUserIdByToken(token);
+        console.log("c",email);
+        const user = await usersServices.fetchUserIdByEmail(email);
+        console.log("d",user);
         
-        console.log("asd");
-        if (!user || user.username !== username) {
-            throw errors.UNAUTHENTICATED('The username or token is incorrect.');
-        }
-        console.log("asd");
+        console.log("before");
+        const result = await sendAuthEmail(email);
+        console.log("after", result);
 
-        await setAuthenticationCookies(req, res, user);
+        // if (!user || user.username !== username) {
+        //     throw errors.UNAUTHENTICATED('The username or token is incorrect.');
+        // }
+        
+        // await setAuthenticationCookies(req, res, user);
 
-        res.redirect('/');
+        // res.redirect('/');
     }
 
     function handleLoginError(err, req, res, next) {

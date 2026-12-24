@@ -102,3 +102,9 @@ export async function getUserIdByToken(token) {
     if (!user) throw errors.ITEM_NOT_FOUND_CODE('Invalid token', "user");
     return user;
 }
+
+export async function getUserIdByEmail(email) {
+    const user = await findUser({ email: email });
+    if (!user) throw errors.ITEM_NOT_FOUND_CODE('Invalid email', "user");
+    return user;
+}

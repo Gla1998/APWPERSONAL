@@ -36,6 +36,10 @@ export async function getUserIdByToken(token) {
     return users.find(user => user.token == token)
 }
 
+export async function getUserIdByEmail(email) {
+    return users.find(user => user.email == email)
+}
+
 /**
  * Merges fields into a stored user.
  * @param {string} userId - User ID.
