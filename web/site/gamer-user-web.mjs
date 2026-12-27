@@ -1,7 +1,8 @@
 import express from "express"
-import { createAuthenticationMiddleWareFunc, cookiesAuthenticationMiddleware } from "../../middleware/middlewares.mjs";
+import { createCookiesAuthenticationMiddleware } from "../../middleware/middlewares.mjs";
 import { HTTP_CODES, HEADER_FIELDS, validateHeaderMethodParams } from "../utils/utils.mjs";
 import { ERROR_CODES } from "../errors/errors.mjs";
+import authState from '../../data/auth-state-mem.mjs';
 
 const usernameRequest = { POST: { body: ["username", "email"] } };
 
@@ -20,12 +21,10 @@ const RESOURCES = {
  */
 export default function (usersServices) {
 
-    const authMiddleware = createAuthenticationMiddleWareFunc(usersServices);
-
     const router = express.Router();
     router.use(express.urlencoded({ extended: false }));
     router.post(RESOURCES.USER_CREATOR, handlePostUserCreate, handleRegisterError);
-    router.use(RESOURCES.USERS, cookiesAuthenticationMiddleware(), authMiddleware);
+    router.use(RESOURCES.USERS, createCookiesAuthenticationMiddleware(authState));
     router.get(RESOURCES.USERS, handleGetUserInformation);
     router.get(RESOURCES.EDIT_USER, handleGetUserUpdateInformation);
     router.post(RESOURCES.USER_EDITOR, handlePostUserUpdate, handleEditProfileError);

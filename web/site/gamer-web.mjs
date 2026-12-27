@@ -1,10 +1,13 @@
 import { randomInt } from 'node:crypto'
 import express from 'express';
-import { createAuthenticationMiddleWareFunc, cookiesAuthenticationMiddleware } from "../../middleware/middlewares.mjs";
+import { sendAuthEmail } from '../auth/brevo-api.mjs';
+import { createCookiesAuthenticationMiddleware } from "../../middleware/middlewares.mjs";
 import errors, { ERROR_CODES } from '../errors/errors.mjs';
 import { HEADER_FIELDS, HTTP_CODES, validateHeaderMethodParams } from '../utils/utils.mjs';
 import { clearAuthenticationCookies, setAuthenticationCookies } from '../auth/auth.mjs';
-import { sendAuthEmail } from '../auth/brevo-api.mjs';
+import authState from '../../data/auth-state-mem.mjs';
+import { profileEnd } from 'node:console';
+
 
 const loginRequest = { POST: { body: ["username", "token"] } };
 const registerRequest = { POST: { body: ["username", "email"] } };
@@ -25,8 +28,7 @@ const RESOURCES = {
  */
 export default function (usersServices) {
 
-    ;
-    const authMiddleware = createAuthenticationMiddleWareFunc(usersServices);
+    // const authMiddleware = createAuthenticationMiddleWareFunc(usersServices);
     const router = express.Router();
 
     router.use(express.urlencoded());
@@ -36,7 +38,7 @@ export default function (usersServices) {
     router.post(RESOURCES.VERIFY_LOGIN, handlePostVerifyLogin, handleLoginError);
     router.post(RESOURCES.LOGIN, handlePostLogin, handleLoginError);
     router.post(RESOURCES.LOGOUT, handlePostLogout);
-    router.get(RESOURCES.BASE, cookiesAuthenticationMiddleware(), optionalAuthentication, handleGetHome);
+    router.get(RESOURCES.BASE, createCookiesAuthenticationMiddleware(authState), optionalAuthentication, handleGetHome);
 
 
     return router;
@@ -46,7 +48,7 @@ export default function (usersServices) {
         if (!req.headers.authorization) return next();
 
         try {
-            await authMiddleware(req, res, next);
+            // await authMiddleware(req, res, next);
         } catch (err) {
             clearAuthenticationCookies(res);
             next();
@@ -71,15 +73,26 @@ export default function (usersServices) {
     }
 
     function handleGetVerifyLogin(req, res) {
-        res.render('otp', { layout: 'layouts/main' });
+        const otpCode = req.query?.otp;
+        res.render('otp', { layout: 'layouts/main', otpCode });
     }
 
     async function handlePostVerifyLogin(req, res) {
-        // if (!user || user.username !== username) {
-        //     throw errors.UNAUTHENTICATED('The username or token is incorrect.');
-        // }
+        const { otp } = req.body;
 
-        // await setAuthenticationCookies(req, res, user);
+        console.log("otp", otp);
+        if (!otp) {
+            throw errors.UNAUTHENTICATED('The username or token is incorrect.');
+        }
+
+        const result = authState.consumeOtp(otp);
+        console.log(result);
+        if (!result) throw errors.FORBIDDEN("OTP Request expired or invalid");
+
+        const sessionId = authState.createSession(user);
+        console.log(sessionId);
+
+        await setAuthenticationCookies(req, res, sessionId);
     }
 
     async function handlePostLogin(req, res) {
@@ -91,11 +104,21 @@ export default function (usersServices) {
 
         const code = randomInt(0, 1_000_000);
         const otpCode = String(code).padStart(6, '0');
-        const result = await sendAuthEmail(email, otpCode);
-        console.log("res", result);
 
+        let result = true;
+        let path = '/login/verify';
+        if (process.env.APP_ENV == 'prod') {
+            result = await sendAuthEmail(email, otpCode);
+            console.log("res", result);
+        } else {
+            path += `?otp=${otpCode}`;
+        }
 
-        res.redirect('/login/verify');
+        if (result) {
+            authState.createOtp(user, otpCode);
+            res.redirect(path);
+        }
+        res.redirect('/login');
     }
 
     function handleLoginError(err, req, res, next) {

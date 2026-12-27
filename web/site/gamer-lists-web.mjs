@@ -1,7 +1,8 @@
 import express from 'express';
-import { createAuthenticationMiddleWareFunc, cookiesAuthenticationMiddleware } from "../../middleware/middlewares.mjs";
+import { createAuthenticationMiddleWareFunc, createCookiesAuthenticationMiddleware } from "../../middleware/middlewares.mjs";
 import { HTTP_CODES, HEADER_FIELDS, validateHeaderMethodParams } from "../utils/utils.mjs";
 import errors, { ERROR_CODES } from '../errors/errors.mjs';
+import authState from '../../data/auth-state-mem.mjs';
 
 const createListFields = ["name", "description"];
 const editListFields = ["id", ...createListFields];
@@ -34,12 +35,9 @@ const RESOURCES = {
  */
 export default function (listServices, usersServices) {
 
-    const authMiddleware = createAuthenticationMiddleWareFunc(usersServices);
-
     const router = express.Router();
     router.use(express.urlencoded());
-    router.use(cookiesAuthenticationMiddleware());
-    router.use(RESOURCES.LISTS, authMiddleware);
+    router.use(RESOURCES.LISTS, createCookiesAuthenticationMiddleware(authState));
     router.get(RESOURCES.LISTS, handleGetUserLists);
     router.get(RESOURCES.CREATE_LIST, handleCreateUserList);
     router.get(RESOURCES.EDIT_LIST, handleEditUserList);

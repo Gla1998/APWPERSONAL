@@ -43,15 +43,22 @@ export function loggerMiddleware(req, res, next) {
  * @param {Object} usersService - User service used to validate tokens.
  * @returns {Function} Async authentication middleware.
  */
-export function cookiesAuthenticationMiddleware() {
+export function createCookiesAuthenticationMiddleware(authState) {
     return async function (req, res, next) {
         //console.log(req.cookies)
-        const token = JSON.parse(req.cookies?.user ?? 'null')?.token;
+        const sessionId = req.cookies?.sessionId;
 
         //If there isnt a valid token, jump to next middleware to handle the missing auth
-        if (!token) return next();
-        req.headers.authorization = `Bearer ${token}`;
-        //console.log("token", token)
+        if (!sessionId) {
+            console.log("session Id its not present in the cookies", sessionId);
+            return next();
+        }
+
+        const session = authState.getSession(sessionId);
+        if (!session || session.expireAt > new Date()) {
+            console.log("session Id not found or expired", sessionId);
+            return next();
+        }
 
         next();
     }

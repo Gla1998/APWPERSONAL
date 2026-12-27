@@ -7,10 +7,7 @@
           <form action="/login/verify" method="post">
             <div class="mb-3">
               <label for="otp" class="form-label">Verification code</label>
-              <input type="text" name="otp" id="otp" autocomplete="one-time-code"
-                aria-describedby="otp-help{{#if otpError}} otp-error{{/if}}"
-                class="form-control{{#if otpError}} is-invalid{{/if}}"
-                {{#if otpError}}aria-invalid="true"{{/if}} required>
+              <input type="text" name="otp" id="otp" required value="{{otpCode}}">
               <div id="otp-help" class="form-text">Enter the code from your email.</div>
               {{#if otpError}}
               <div id="otp-error" class="invalid-feedback">{{otpError}}</div>

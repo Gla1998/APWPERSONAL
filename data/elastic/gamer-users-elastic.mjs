@@ -93,14 +93,20 @@ async function findUser(term) {
  * @returns {Promise<object>} The matching user document, including its ID.
  * @throws {object} A not-found error when no user matches.
  */
-export async function getUserIdByToken(token) {
-    const user = await findUser({ token: token });
-    if (!user) throw errors.ITEM_NOT_FOUND_CODE('Invalid token', "user");
-    return user;
-}
+// export async function getUserIdByToken(token) {
+//     const user = await findUser({ token: token });
+//     if (!user) throw errors.ITEM_NOT_FOUND_CODE('Invalid token', "user");
+//     return user;
+// }
 
-export async function getUserIdByEmail(email) {
-    const user = await findUser({ email: email });
+// export async function getUserIdByEmail(email) {
+//     const user = await findUser({ email: email });
+//     if (!user) throw errors.ITEM_NOT_FOUND_CODE('Invalid email', "user");
+//     return user;
+// }
+
+export async function getUserByField(field, value) {
+    const user = await findUser({ [field]: value });
     if (!user) throw errors.ITEM_NOT_FOUND_CODE('Invalid email', "user");
     return user;
 }

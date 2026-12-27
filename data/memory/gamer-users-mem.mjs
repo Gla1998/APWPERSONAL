@@ -32,12 +32,11 @@ export async function getUserById(userId) {
  * @param {string} token - Token to look up.
  * @returns {Promise<Object|undefined>} Matching user, or undefined if absent.
 */
-export async function getUserIdByToken(token) {
-    return users.find(user => user.token == token)
-}
 
-export async function getUserIdByEmail(email) {
-    return users.find(user => user.email == email)
+export async function getUserByField(field, value) {
+    if (!(field in users)) return undefined
+
+    return users.find(user => user[field] == value)
 }
 
 /**

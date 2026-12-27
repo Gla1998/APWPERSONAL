@@ -41,7 +41,7 @@ export default function (userData) {
      */
     async function fetchUserIdByToken(token) {
         validateText(token, "token");
-        const user = await userData.getUserIdByToken(token)
+        const user = await userData.getUserByField("token", token)
         if (!user) {
             throw errors.ITEM_NOT_FOUND_CODE(`User does not exist.`,
                 "User")
@@ -51,13 +51,14 @@ export default function (userData) {
 
     async function fetchUserIdByEmail(email) {
         validateText(email, "email");
-        const user = await userData.getUserIdByEmail(email)
+        const user = await userData.getUserByField("email", email)
         if (!user) {
             throw errors.ITEM_NOT_FOUND_CODE(`User does not exist.`,
                 "User")
         }
         return user;
     }
+
 
 
     /**
