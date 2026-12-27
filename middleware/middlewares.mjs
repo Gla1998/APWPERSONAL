@@ -1,5 +1,6 @@
 import { createErrorObject, HTTP_CODES } from "../web/utils/utils.mjs";
 import dataErrors, { ERROR_CODES } from "../web/errors/errors.mjs";
+import errors from "../web/errors/errors.mjs";
 
 const applicationProblems = {
     [ERROR_CODES.INVALID_PARAMETER_CODE]: {
@@ -43,7 +44,7 @@ export function loggerMiddleware(req, res, next) {
  * @param {Object} usersService - User service used to validate tokens.
  * @returns {Function} Async authentication middleware.
  */
-export function createCookiesAuthenticationMiddleware(authState) {
+export function createCookiesAuthenticationMiddleware(authState, usersService) {
     return async function (req, res, next) {
         //console.log(req.cookies)
         const sessionId = req.cookies?.sessionId;
@@ -51,14 +52,24 @@ export function createCookiesAuthenticationMiddleware(authState) {
         //If there isnt a valid token, jump to next middleware to handle the missing auth
         if (!sessionId) {
             console.log("session Id its not present in the cookies", sessionId);
-            return next();
+            throw errors.UNAUTHENTICATED("session does not exist");
         }
-
+        
         const session = authState.getSession(sessionId);
-        if (!session || session.expireAt > new Date()) {
+        if (!session || session.expireAt < new Date()) {
             console.log("session Id not found or expired", sessionId);
-            return next();
+            throw errors.UNAUTHENTICATED("session Id not found");
         }
+        
+        const validationResult = await usersService.fetchUser(session.userId);
+        if (validationResult == undefined) {
+            throw dataErrors.UNAUTHENTICATED("The Session UserId is invalid.");
+        }
+        console.log("Authenticated");
+
+        const { id, username } = validationResult;
+
+        req.user = { id, username };
 
         next();
     }

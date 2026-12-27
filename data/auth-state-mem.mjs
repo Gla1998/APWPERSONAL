@@ -6,32 +6,28 @@ const sessions = new Map()
 const otpRequests = new Map()
 
 function storeOtpRequestChallenge(user, otpCode) {
-    console.log("Store otpCode", user, otpCode)
     otpRequests.set(otpCode, {
         user,
         expireAt: Date.now() + OTP_CHALLENGE_DURATION_MS
     });
-    console.log(otpRequests)
 }
 
 function consumeOtp(otpCode) {
-    console.log("Consume otpCode", otpCode)
     const request = getOtpRequest(otpCode);
-    console.log(otpRequests, request)
-    if (!request || request?.expireAt < Date.now()) return false
-    
+
+    if (!request) return undefined
     removeOtpRequestChallenge(otpCode);
-    return true;
+    if (request?.expireAt < Date.now()) return undefined
+
+    return request.user;
 }
 
-function getOtpRequest(optCode) {
-    console.log("Get otpCode", otpCode)
-    otpRequests.get(optCode);
+function getOtpRequest(otpCode) {
+    return otpRequests.get(otpCode);
 }
 
-function removeOtpRequestChallenge(optCode) {
-    console.log("Remove otpCode", otpCode)
-    otpRequests.delete(optCode);
+function removeOtpRequestChallenge(otpCode) {
+    otpRequests.delete(otpCode);
 }
 
 function storeUserSession(user) {
@@ -41,18 +37,15 @@ function storeUserSession(user) {
         expireAt: Date.now() + SESSION_DURATION_MS
     };
     sessions.set(sessionId, session);
-    console.log("Store session", sessionId, session)
     return sessionId;
 }
 
 function invalidateUserSession(sessionId) {
-    console.log("Invalidate session", sessionId)
     sessions.delete(sessionId);
 }
 
 function getSessionById(sessionId) {
-    const session = sessions.get(sessionId);;
-    console.log("GET session", sessionId, session)
+    const session = sessions.get(sessionId);
     return session;
 }
 

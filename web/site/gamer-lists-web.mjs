@@ -37,7 +37,7 @@ export default function (listServices, usersServices) {
 
     const router = express.Router();
     router.use(express.urlencoded());
-    router.use(RESOURCES.LISTS, createCookiesAuthenticationMiddleware(authState));
+    router.use(RESOURCES.LISTS, createCookiesAuthenticationMiddleware(authState, usersServices));
     router.get(RESOURCES.LISTS, handleGetUserLists);
     router.get(RESOURCES.CREATE_LIST, handleCreateUserList);
     router.get(RESOURCES.EDIT_LIST, handleEditUserList);

@@ -2,6 +2,7 @@ import express from 'express';
 import { createCookiesAuthenticationMiddleware } from "../../middleware/middlewares.mjs";
 import { HTTP_CODES, validateIfAllFieldsArePresent } from "../utils/utils.mjs";
 import { ERROR_CODES } from '../errors/errors.mjs';
+import authState from '../../data/auth-state-mem.mjs';
 
 const RESOURCES = {
     GAMES: '/',
@@ -20,7 +21,7 @@ export default function (gamesServices, usersServices) {
 
     const router = express.Router();
     router.use(express.urlencoded());
-    router.use(createCookiesAuthenticationMiddleware());
+    router.use(createCookiesAuthenticationMiddleware(authState, usersServices));
     router.get(RESOURCES.GAMES, handleGetRawgSearchPage);
     router.get(RESOURCES.SEARCH_GAME, handleGetRawgGames, handleSearchError);
     router.get(RESOURCES.LIST_GAMES, handleGetRawgGames);

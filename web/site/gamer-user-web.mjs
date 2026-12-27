@@ -24,7 +24,7 @@ export default function (usersServices) {
     const router = express.Router();
     router.use(express.urlencoded({ extended: false }));
     router.post(RESOURCES.USER_CREATOR, handlePostUserCreate, handleRegisterError);
-    router.use(RESOURCES.USERS, createCookiesAuthenticationMiddleware(authState));
+    router.use(RESOURCES.USERS, createCookiesAuthenticationMiddleware(authState, usersServices));
     router.get(RESOURCES.USERS, handleGetUserInformation);
     router.get(RESOURCES.EDIT_USER, handleGetUserUpdateInformation);
     router.post(RESOURCES.USER_EDITOR, handlePostUserUpdate, handleEditProfileError);

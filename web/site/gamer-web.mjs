@@ -38,7 +38,7 @@ export default function (usersServices) {
     router.post(RESOURCES.VERIFY_LOGIN, handlePostVerifyLogin, handleLoginError);
     router.post(RESOURCES.LOGIN, handlePostLogin, handleLoginError);
     router.post(RESOURCES.LOGOUT, handlePostLogout);
-    router.get(RESOURCES.BASE, createCookiesAuthenticationMiddleware(authState), optionalAuthentication, handleGetHome);
+    router.get(RESOURCES.BASE, createCookiesAuthenticationMiddleware(authState, usersServices), optionalAuthentication, handleGetHome);
 
 
     return router;
@@ -80,19 +80,17 @@ export default function (usersServices) {
     async function handlePostVerifyLogin(req, res) {
         const { otp } = req.body;
 
-        console.log("otp", otp);
         if (!otp) {
             throw errors.UNAUTHENTICATED('The username or token is incorrect.');
         }
 
-        const result = authState.consumeOtp(otp);
-        console.log(result);
-        if (!result) throw errors.FORBIDDEN("OTP Request expired or invalid");
+        const user = authState.consumeOtp(otp);
+        if (!user) throw errors.FORBIDDEN("OTP Request expired or invalid");
 
         const sessionId = authState.createSession(user);
-        console.log(sessionId);
-
+        
         await setAuthenticationCookies(req, res, sessionId);
+        res.redirect('/');
     }
 
     async function handlePostLogin(req, res) {
