@@ -1,6 +1,5 @@
 import { createErrorObject, HTTP_CODES } from "../web/utils/utils.mjs";
 import dataErrors, { ERROR_CODES } from "../web/errors/errors.mjs";
-import errors from "../web/errors/errors.mjs";
 
 const applicationProblems = {
     [ERROR_CODES.INVALID_PARAMETER_CODE]: {
@@ -40,32 +39,32 @@ export function loggerMiddleware(req, res, next) {
 }
 
 /**
- * Creates middleware that checks a Bearer token and sets req.user.id.
- * @param {Object} usersService - User service used to validate tokens.
+ * Resolves the signed-in user from the website session cookie.
+ * @param {Object} authState - Server-side session store.
+ * @param {Object} usersService - Service used to load the session owner.
+ * @param {{optional?: boolean}} [options] - Allow visitors without a valid session.
  * @returns {Function} Async authentication middleware.
  */
-export function createCookiesAuthenticationMiddleware(authState, usersService) {
+export function createCookiesAuthenticationMiddleware(authState, usersService, { optional = false } = {}) {
     return async function (req, res, next) {
-        //console.log(req.cookies)
         const sessionId = req.cookies?.sessionId;
+        const session = sessionId ? authState.getSession(sessionId) : undefined;
+        if (!session || session.expireAt <= Date.now()) {
+            if (optional) return next();
+            throw dataErrors.UNAUTHENTICATED("A valid website session is required.");
+        }
 
-        //If there isnt a valid token, jump to next middleware to handle the missing auth
-        if (!sessionId) {
-            console.log("session Id its not present in the cookies", sessionId);
-            throw errors.UNAUTHENTICATED("session does not exist");
+        let validationResult;
+        try {
+            validationResult = await usersService.fetchUser(session.userId);
+        } catch (err) {
+            if (optional && err?.code === ERROR_CODES.ITEM_NOT_FOUND_CODE) return next();
+            throw err;
         }
-        
-        const session = authState.getSession(sessionId);
-        if (!session || session.expireAt < new Date()) {
-            console.log("session Id not found or expired", sessionId);
-            throw errors.UNAUTHENTICATED("session Id not found");
-        }
-        
-        const validationResult = await usersService.fetchUser(session.userId);
         if (validationResult == undefined) {
+            if (optional) return next();
             throw dataErrors.UNAUTHENTICATED("The Session UserId is invalid.");
         }
-        console.log("Authenticated");
 
         const { id, username } = validationResult;
 

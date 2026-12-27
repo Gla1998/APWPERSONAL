@@ -10,6 +10,7 @@ export default function (userData) {
     return {
         fetchUser,
         fetchUserIdByToken,
+        fetchUserIdByUsername,
         fetchUserIdByEmail,
         saveUser,
         updateUser,
@@ -52,6 +53,16 @@ export default function (userData) {
     async function fetchUserIdByEmail(email) {
         validateText(email, "email");
         const user = await userData.getUserByField("email", email)
+        if (!user) {
+            throw errors.ITEM_NOT_FOUND_CODE(`User does not exist.`,
+                "User")
+        }
+        return user;
+    }
+    
+    async function fetchUserIdByUsername(username) {
+        validateText(username, "username");
+        const user = await userData.getUserByField("username", username)
         if (!user) {
             throw errors.ITEM_NOT_FOUND_CODE(`User does not exist.`,
                 "User")

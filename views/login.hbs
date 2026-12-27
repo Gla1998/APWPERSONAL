@@ -4,9 +4,6 @@
       <h1 class="mb-4">Sign in to RAWG Gamer</h1>
       <div class="card">
         <div class="card-body">
-          {{#if credentialsVerified}}
-          <p class="alert alert-success mb-0" role="status">Credentials verified.</p>
-          {{else}}
           {{#if loginError}}
           <p class="alert alert-danger" role="alert">{{loginError}}</p>
           {{/if}}
@@ -19,10 +16,9 @@
               <label for="email" class="form-label">Email</label>
               <input type="email" class="form-control" name="email" id="email">
             </div>
-            <button type="submit" class="btn btn-success">Sign in</button>
+            <button type="submit" class="btn btn-success">Request One-Time-Password</button>
             <a href="/register" class="btn btn-outline-secondary">Register</a>
           </form>
-          {{/if}}
         </div>
       </div>
     </div>
