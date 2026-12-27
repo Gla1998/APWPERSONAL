@@ -1,12 +1,26 @@
+<script>
+
+  document.addEventListener("DOMContentLoaded", (event) => {
+
+    const action = document.getElementById("action").textContent;
+    const id = document.getElementById("id").textContent;
+    const deleteButton = document.getElementById("deleteButton");
+    deleteButton.addEventListener("click", () => deleteResource(action, id))
+  });
+
+
+
+</script>
+<span hidden id="action">{{action}}</span>
+<span hidden id="id">{{id}}</span>
+
 <div class="container">
   <section class="card col-lg-6 mx-auto" aria-labelledby="confirm-title">
     <div class="card-body p-4">
       <h1 id="confirm-title" class="h4 mb-3">{{title}}</h1>
       <p>{{message}}</p>
-      <form method="post" action="{{action}}" class="d-flex flex-wrap gap-2">
-        <a href="{{cancelUrl}}" class="btn btn-outline-secondary">Cancel</a>
-        <button type="submit" class="btn btn-danger">{{title}}</button>
-      </form>
+      <a href="{{cancelUrl}}" class="btn btn-outline-secondary">Cancel</a>
+      <button id="deleteButton" class="btn btn-danger">{{title}}</button>
     </div>
   </section>
 </div>

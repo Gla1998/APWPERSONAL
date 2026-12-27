@@ -77,6 +77,7 @@ export default function (usersServices) {
         res.render('confirm-delete', {
             layout: 'layouts/main',
             user: req.user,
+            id: req.user.id,
             title: 'Delete User',
             message: 'Permanently delete your user account?',
             action: '/users/delete-user',
