@@ -1,18 +1,28 @@
-import express from 'express';
-import { createAuthenticationMiddleWareFunc, cookiesAuthenticationMiddleware } from "../../middleware/middlewares.mjs";
-import errors, { ERROR_CODES } from '../errors/errors.mjs';
-import { HEADER_FIELDS, HTTP_CODES, validateHeaderMethodParams } from '../utils/utils.mjs';
-import { clearAuthenticationCookies, setAuthenticationCookies } from '../auth/auth.mjs';
+import express from "express";
+import {
+  createAuthenticationMiddleWareFunc,
+  cookiesAuthenticationMiddleware,
+} from "../../middleware/middlewares.mjs";
+import errors, { ERROR_CODES } from "../errors/errors.mjs";
+import {
+  HEADER_FIELDS,
+  HTTP_CODES,
+  validateHeaderMethodParams,
+} from "../utils/utils.mjs";
+import {
+  clearAuthenticationCookies,
+  setAuthenticationCookies,
+} from "../auth/auth.mjs";
 
 const loginRequest = { POST: { body: ["username", "token"] } };
 const registerRequest = { POST: { body: ["username"] } };
 
 const RESOURCES = {
-    BASE: '/',
-    REGISTER: '/register',
-    LOGIN: '/login',
-    LOGOUT: '/logout',
-}
+  BASE: "/",
+  REGISTER: "/register",
+  LOGIN: "/login",
+  LOGOUT: "/logout",
+};
 
 /**
  * Creates the resource router.
@@ -21,76 +31,83 @@ const RESOURCES = {
  * @returns {Router} Configured router.
  */
 export default function (usersServices) {
+  const authMiddleware = createAuthenticationMiddleWareFunc(usersServices);
+  const router = express.Router();
 
-    ;
-    const authMiddleware = createAuthenticationMiddleWareFunc(usersServices);
-    const router = express.Router();
+  router.use(express.urlencoded());
+  router.get(RESOURCES.REGISTER, handleGetRegister);
+  router.get(RESOURCES.LOGIN, handleGetLogin);
+  router.post(RESOURCES.LOGIN, handlePostLogin, handleLoginError);
+  router.post(RESOURCES.LOGOUT, handlePostLogout);
+  router.get(
+    RESOURCES.BASE,
+    cookiesAuthenticationMiddleware(),
+    optionalAuthentication,
+    handleGetHome,
+  );
 
-    router.use(express.urlencoded());
-    router.get(RESOURCES.REGISTER, handleGetRegister);
-    router.get(RESOURCES.LOGIN, handleGetLogin);
-    router.post(RESOURCES.LOGIN, handlePostLogin, handleLoginError);
-    router.post(RESOURCES.LOGOUT, handlePostLogout);
-    router.get(RESOURCES.BASE, cookiesAuthenticationMiddleware(), optionalAuthentication, handleGetHome);
+  return router;
 
+  async function optionalAuthentication(req, res, next) {
+    if (!req.headers.authorization) return next();
 
-    return router;
+    try {
+      await authMiddleware(req, res, next);
+    } catch (err) {
+      clearAuthenticationCookies(res);
+      next();
+    }
+  }
 
-    async function optionalAuthentication(req, res, next) {
+  function handlePostLogout(req, res) {
+    clearAuthenticationCookies(res);
+    res.redirect(HTTP_CODES.FOUND, RESOURCES.LOGIN);
+  }
 
-        if (!req.headers.authorization) return next();
+  async function handleGetHome(req, res) {
+    res.render("home", { layout: "layouts/main", user: req.user });
+  }
 
-        try {
-            await authMiddleware(req, res, next);
-        } catch (err) {
-            clearAuthenticationCookies(res);
-            next();
-        }
+  async function handleGetRegister(req, res) {
+    res.render("register", { layout: "layouts/main", user: req.user });
+  }
+
+  async function handleGetLogin(req, res) {
+    res.render("login", { layout: "layouts/main", user: req.user });
+  }
+
+  async function handlePostLogin(req, res) {
+    validateHeaderMethodParams(loginRequest, req, HEADER_FIELDS.BODY);
+
+    const { username, token } = req.body;
+
+    const user = await usersServices.fetchUserIdByToken(token);
+
+    if (!user || user.username !== username) {
+      throw errors.UNAUTHENTICATED("The username or token is incorrect.");
     }
 
-    function handlePostLogout(req, res) {
-        clearAuthenticationCookies(res);
-        res.redirect(HTTP_CODES.FOUND, RESOURCES.LOGIN);
-    }
+    await setAuthenticationCookies(req, res, user);
 
-    async function handleGetHome(req, res) {
-        res.render('home', { layout: "layouts/main", user: req.user });
-    }
+    res.redirect("/");
+  }
 
-    async function handleGetRegister(req, res) {
-        res.render('register', { layout: "layouts/main", user: req.user });
-    }
+  function handleLoginError(err, req, res, next) {
+    const invalidInput = err?.code === ERROR_CODES.INVALID_PARAMETER_CODE;
+    const invalidCredentials =
+      err?.code === ERROR_CODES.UNAUTHENTICATED_CODE ||
+      err?.code === ERROR_CODES.ITEM_NOT_FOUND_CODE;
+    if (res.headersSent || (!invalidInput && !invalidCredentials))
+      return next(err);
 
-    async function handleGetLogin(req, res) {
-        res.render('login', { layout: "layouts/main", user: req.user });
-    }
-
-    async function handlePostLogin(req, res) {
-        validateHeaderMethodParams(loginRequest, req, HEADER_FIELDS.BODY);
-
-        const { username, token } = req.body;
-
-        const user = await usersServices.fetchUserIdByToken(token);
-
-        if (!user || user.username !== username) {
-            throw errors.UNAUTHENTICATED('The username or token is incorrect.');
-        }
-
-        await setAuthenticationCookies(req, res, user);
-
-        res.redirect('/');
-    }
-
-    function handleLoginError(err, req, res, next) {
-        const invalidInput = err?.code === ERROR_CODES.INVALID_PARAMETER_CODE;
-        const invalidCredentials = err?.code === ERROR_CODES.UNAUTHENTICATED_CODE ||
-            err?.code === ERROR_CODES.ITEM_NOT_FOUND_CODE;
-        if (res.headersSent || (!invalidInput && !invalidCredentials)) return next(err);
-
-        return res.status(invalidInput ? HTTP_CODES.BAD_REQUEST : HTTP_CODES.UNATHORIZED).render('login', {
-            layout: 'layouts/main',
-            username: req.body?.username,
-            loginError: invalidInput ? 'Enter a valid username and token.' : 'The username or token is incorrect.'
-        });
-    }
+    return res
+      .status(invalidInput ? HTTP_CODES.BAD_REQUEST : HTTP_CODES.UNATHORIZED)
+      .render("login", {
+        layout: "layouts/main",
+        username: req.body?.username,
+        loginError: invalidInput
+          ? "Enter a valid username and token."
+          : "The username or token is incorrect.",
+      });
+  }
 }

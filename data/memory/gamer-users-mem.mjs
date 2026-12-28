@@ -10,10 +10,10 @@ let users = [];
  * @returns {Promise<Object>} Created user.
  */
 export async function addUserToMem(userObj) {
-    const newUser = { ...userObj }
-    const usersClone = [...users, newUser]
-    users = [...usersClone]
-    return newUser
+  const newUser = { ...userObj };
+  const usersClone = [...users, newUser];
+  users = [...usersClone];
+  return newUser;
 }
 
 /**
@@ -23,7 +23,7 @@ export async function addUserToMem(userObj) {
  * @returns {Promise<Object|undefined>} Matching user, or undefined if absent.
  */
 export async function getUserById(userId) {
-    return users.find(user => user.id == userId)
+  return users.find((user) => user.id == userId);
 }
 
 /**
@@ -31,9 +31,9 @@ export async function getUserById(userId) {
  *
  * @param {string} token - Token to look up.
  * @returns {Promise<Object|undefined>} Matching user, or undefined if absent.
-*/
+ */
 export async function getUserIdByToken(token) {
-    return users.find(user => user.token == token)
+  return users.find((user) => user.token == token);
 }
 
 /**
@@ -43,9 +43,11 @@ export async function getUserIdByToken(token) {
  * @returns {Promise<Object|undefined>} Updated user, or undefined.
  */
 export async function updateUserInMem(userId, userObj) {
-    const updatedUsers = users.map(user => user.id == userId ? { ...user, ...userObj } : user);
-    users = [...updatedUsers]
-    return users.find(user => user.id == userId)
+  const updatedUsers = users.map((user) =>
+    user.id == userId ? { ...user, ...userObj } : user,
+  );
+  users = [...updatedUsers];
+  return users.find((user) => user.id == userId);
 }
 
 /**
@@ -54,11 +56,10 @@ export async function updateUserInMem(userId, userObj) {
  * @returns {Promise<void>} Resolves after removal.
  */
 export async function deleteUserInMem(userId) {
-    const updatedUsers = users.filter(user => user.id != userId);
-    users = [...updatedUsers]
-    return
+  const updatedUsers = users.filter((user) => user.id != userId);
+  users = [...updatedUsers];
+  return;
 }
-
 
 /**
  * Finds the user associated with a token.
@@ -67,7 +68,7 @@ export async function deleteUserInMem(userId) {
  * @returns {Promise<Object|undefined>} Matching user, or undefined if the token is unknown.
  */
 export async function validatesTokenFromUser(token) {
-    return getUserIdByToken(token)
+  return getUserIdByToken(token);
 }
 
 /**
@@ -76,25 +77,23 @@ export async function validatesTokenFromUser(token) {
  * @returns {Promise<Object|undefined>} Matching user, or undefined.
  */
 export async function validatesUserID(userId) {
-    return getUserById(userId)
+  return getUserById(userId);
 }
-
 
 /**
  * Loads user.json into memory.
  * @returns {Promise<Object[]>} Loaded users.
  */
 export async function loadUsersFromFileSystem() {
-    const loadedUsers = await readJSONFromFile(usersStorageFileName) ?? []
-    users = loadedUsers
-    console.log(users);
-    return users
+  const loadedUsers = (await readJSONFromFile(usersStorageFileName)) ?? [];
+  users = loadedUsers;
+  return users;
 }
 
 /**
  * Writes in-memory users to user.json.
  * @returns {Promise<void>} Resolves after completion.
  */
-export async function saveUsersToFileSystem() {
-    await writeJSONInFile(usersStorageFileName, users)
+export function saveUsersToFileSystem() {
+  return writeJSONInFile(usersStorageFileName, users);
 }

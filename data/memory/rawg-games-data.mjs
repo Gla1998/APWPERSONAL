@@ -1,4 +1,10 @@
-import { fetchRawgGameById, fetchRawgGenres, fetchRawgPlatforms, mapGamesResultsToList } from "../rawg-api.mjs";
+import {
+  fetchRawgGameById,
+  fetchRawgGenres,
+  fetchRawgPlatforms,
+  mapGamesResultsToList,
+  fetchRawgGameWithFilters,
+} from "../rawg-api.mjs";
 import { readJSONFromFile, writeJSONInFile } from "./storage-utils-funcs.mjs";
 
 const rawgStorageFileName = "games.json";
@@ -13,10 +19,9 @@ let genres = [];
  * @returns {Promise<Object>} Stored game.
  */
 export async function addGameToMem(gameObj) {
-    games[gameObj.id] = gameObj;
-    return games[gameObj.id];
+  games[gameObj.id] = gameObj;
+  return games[gameObj.id];
 }
-
 
 /**
  * Finds a game in memory.
@@ -24,7 +29,7 @@ export async function addGameToMem(gameObj) {
  * @returns {Promise<Object|undefined>} Matching game, or undefined.
  */
 export async function getGameById(gameId) {
-    return games[gameId]
+  return games[gameId];
 }
 
 /**
@@ -33,13 +38,13 @@ export async function getGameById(gameId) {
  * @returns {Promise<Object[]>} Retrieved games.
  */
 export async function fetchGameWithFilters(queryParams = []) {
-    let query = "";
-    if (queryParams.length > 0) {
-        query += `&${queryParams.join("&")}`;
-    }
-    const reply = await fetchRawgGameWithFilters(queryParams)
-    await storeRawgGamesToCache(reply.results)
-    return reply;
+  let query = "";
+  if (queryParams.length > 0) {
+    query += `&${queryParams.join("&")}`;
+  }
+  const reply = await fetchRawgGameWithFilters(queryParams);
+  await storeRawgGamesToCache(reply.results);
+  return reply;
 }
 
 /**
@@ -47,9 +52,9 @@ export async function fetchGameWithFilters(queryParams = []) {
  * @param {number} gameId - Game ID.
  * @returns {Promise<Object>} Resulting game or list.
  */
-export function fetchGameById(gameId) {
-    return fetchRawgGameById(gameId)
-        .then(storeRawgGamesToCache);
+export async function fetchGameById(gameId) {
+  const games = await fetchRawgGameById(gameId);
+  return storeRawgGamesToCache(games);
 }
 
 /**
@@ -58,7 +63,9 @@ export function fetchGameById(gameId) {
  * @returns {Promise<Object>} Resulting game or list.
  */
 export function getCachedPlatforms() {
-    return platforms.length != 0 ? platforms : undefined
+  return platforms.length != 0 
+  ? platforms 
+  : undefined;
 }
 
 /**
@@ -67,19 +74,20 @@ export function getCachedPlatforms() {
  * @returns {Promise<Object>} Resulting game or list.
  */
 export function getCachedGenres() {
-    return genres.length != 0 ? genres : undefined;
+  return genres.length != 0 
+  ? genres 
+  : undefined;
 }
 /**
  * Retrieves a game by ID.
  * @param {number} gameId - Game ID.
  * @returns {Promise<Object>} Resulting game or list.
  */
-export function fetchPlatforms() {
-    return fetchRawgPlatforms()
-        .then(data => data.results).then(fetchedPlatform => {
-            platforms = fetchedPlatform;
-            return fetchedPlatform
-        })
+export async function fetchPlatforms() {
+  const data = await fetchRawgPlatforms();
+  const fetchedPlatform = data.results;
+  platforms = fetchedPlatform;
+  return fetchedPlatform;
 }
 
 /**
@@ -87,25 +95,24 @@ export function fetchPlatforms() {
  * @param {number} gameId - Game ID.
  * @returns {Promise<Object>} Resulting game or list.
  */
-export function fetchGenres() {
-    return fetchRawgGenres()
-        .then(data => data.results)
-        .then(fetchedGenres => {
-            genres = fetchedGenres;
-            return fetchedGenres
-        })
+export async function fetchGenres() {
+  const data = await fetchRawgGenres();
+  const fetchedGenres = data.results;
+  genres = fetchedGenres;
+  return fetchedGenres;
 }
 
 async function storeRawgGamesToCache(games) {
-    if ("count" in games) { // its a collection of games
-        const gamePromises = games.results.map(game =>
-            addGameToMem(mapGamesResultsToList(game))
-        )
-        return Promise.all(gamePromises);;
-    }
-    else { // single game
-        return addGameToMem(mapGamesResultsToList(games))
-    }
+  if ("count" in games) {
+    // its a collection of games
+    const gamePromises = games.results.map((game) =>
+      addGameToMem(mapGamesResultsToList(game)),
+    );
+    return Promise.all(gamePromises);
+  } else {
+    // single game
+    return addGameToMem(mapGamesResultsToList(games));
+  }
 }
 
 /**
@@ -114,25 +121,23 @@ async function storeRawgGamesToCache(games) {
  * @returns {Promise<void>} Resolves after removal.
  */
 export async function deleteGameFromMem(gameId) {
-    delete games[gameId];
-    return
+  delete games[gameId];
+  return;
 }
-
 
 /**
  * Loads games.json into memory.
  * @returns {Promise<Object|Object[]>} Loaded games, or an empty array for an empty file.
  */
 export async function loadGamesFromFileSystem() {
-    const loadedGames = await readJSONFromFile(rawgStorageFileName) ?? []
-    games = loadedGames
-    return games
+  const loadedGames = (await readJSONFromFile(rawgStorageFileName)) ?? [];
+  games = loadedGames;
 }
 
 /**
  * Writes in-memory games to games.json.
  * @returns {Promise<void>} Resolves after completion.
  */
-export async function saveGamesToFileSystem() {
-    await writeJSONInFile(rawgStorageFileName, games)
+export function saveGamesToFileSystem() {
+  writeJSONInFile(rawgStorageFileName, games);
 }
