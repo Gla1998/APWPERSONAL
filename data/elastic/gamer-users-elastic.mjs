@@ -1,20 +1,24 @@
-import errors from '../../web/errors/errors.mjs';
-import { del, get, post, put } from './fetch-wrapper.mjs';
-import createUriManager from './uri-manager.mjs';
+import errors from "../../web/errors/errors.mjs";
+import { del, get, post, put } from "./fetch-wrapper.mjs";
+import createUriManager from "./uri-manager.mjs";
 
-const uri = createUriManager('users');
+const uri = createUriManager("users");
 
 let indexReady;
 
 async function ensureIndex() {
-    if (!indexReady) {
-        indexReady = put(uri.createIndex()).catch(error => {
-            if (error.status === 400 && error.body?.error?.type === 'resource_already_exists_exception') return;
-            indexReady = undefined;
-            throw error;
-        });
-    }
-    return indexReady;
+  if (!indexReady) {
+    indexReady = put(uri.createIndex()).catch((error) => {
+      if (
+        error.status === 400 &&
+        error.body?.error?.type === "resource_already_exists_exception"
+      )
+        return;
+      indexReady = undefined;
+      throw error;
+    });
+  }
+  return indexReady;
 }
 
 /**
@@ -24,9 +28,9 @@ async function ensureIndex() {
  * @throws {object} A not-found error when the user is absent.
  */
 export async function getUserById(userId) {
-    const user = await findUser({ id: userId });
-    if (!user) throw errors.ITEM_NOT_FOUND_CODE('User Not found', "user");
-    return user;
+  const user = await findUser({ id: userId });
+  if (!user) throw errors.ITEM_NOT_FOUND_CODE("User Not found", "user");
+  return user;
 }
 
 /**
@@ -36,9 +40,9 @@ export async function getUserById(userId) {
  * @returns {Promise<object>} The fields sent in the update.
  */
 export async function updateUserInMem(id, userObj) {
-    await ensureIndex();
-    await post(uri.patch(id), { doc: { ...userObj } });
-    return userObj;
+  await ensureIndex();
+  await post(uri.patch(id), { doc: { ...userObj } });
+  return userObj;
 }
 
 /**
@@ -47,7 +51,7 @@ export async function updateUserInMem(id, userObj) {
  * @returns {Promise<object>} The user document if found.
  */
 export async function validatesUserID(id) {
-    return getUserById(id);
+  return getUserById(id);
 }
 
 /**
@@ -56,9 +60,9 @@ export async function validatesUserID(id) {
  * @returns {Promise<void>} Resolves after Elasticsearch confirms deletion.
  */
 export async function deleteUserInMem(id) {
-    await ensureIndex();
-    await del(uri.delete(id));
-    return;
+  await ensureIndex();
+  await del(uri.delete(id));
+  return;
 }
 
 /**
@@ -67,9 +71,9 @@ export async function deleteUserInMem(id) {
  * @returns {Promise<object>} The saved user record.
  */
 export async function addUserToMem(hit) {
-    await ensureIndex();
-    await put(uri.get(hit.id), { ...hit });
-    return hit;
+  await ensureIndex();
+  await put(uri.get(hit.id), { ...hit });
+  return hit;
 }
 
 async function findUser(term) {

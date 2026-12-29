@@ -26,6 +26,7 @@ const RESOURCES = {
  * @returns {Router} Configured router.
  */
 export default function (usersServices) {
+  const authMiddleware = createAuthenticationMiddleWareFunc(usersServices);
 
     const router = express.Router();
     const cookiesAuthenticationMiddleware = createCookiesAuthenticationMiddleware(authState, usersServices, { optional: true })
@@ -38,8 +39,16 @@ export default function (usersServices) {
     router.post(RESOURCES.LOGOUT, handlePostLogout);
     router.get(RESOURCES.BASE, cookiesAuthenticationMiddleware, handleGetHome);
 
+  async function optionalAuthentication(req, res, next) {
+    if (!req.headers.authorization) return next();
 
-    return router;
+    try {
+      await authMiddleware(req, res, next);
+    } catch (err) {
+      clearAuthenticationCookies(res);
+      next();
+    }
+  }
 
     function handlePostLogout(req, res) {
         const sessionId = res.cookie('sessionId')
@@ -48,13 +57,16 @@ export default function (usersServices) {
         res.redirect(HTTP_CODES.FOUND, RESOURCES.LOGIN);
     }
 
-    async function handleGetHome(req, res) {
-        res.render('home', { layout: "layouts/main", user: req.user });
-    }
+    res.redirect("/");
+  }
 
-    async function handleGetRegister(req, res) {
-        res.render('register', { layout: "layouts/main", user: req.user });
-    }
+  function handleLoginError(err, req, res, next) {
+    const invalidInput = err?.code === ERROR_CODES.INVALID_PARAMETER_CODE;
+    const invalidCredentials =
+      err?.code === ERROR_CODES.UNAUTHENTICATED_CODE ||
+      err?.code === ERROR_CODES.ITEM_NOT_FOUND_CODE;
+    if (res.headersSent || (!invalidInput && !invalidCredentials))
+      return next(err);
 
     async function handleGetLogin(req, res) {
         res.render('login', { layout: "layouts/main", user: req.user });

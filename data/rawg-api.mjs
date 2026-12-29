@@ -9,15 +9,14 @@ const API_BASE_PATH = process.env.API_BASE_PATH;
  * @param {string} fullPath - Complete RAWG URL.
  * @returns {Promise<object>} The RAWG response body.
  */
-export function fetchRawgGamesAPI(fullPath) {
-    return fetch(fullPath)
-        .then(resp => {
-            if (resp.status != 200) throw errors.RAWG_API_ERROR("Rawg API request failed.")
-            return resp.json()
-        })
-        .catch(err => {
-            throw errors.RAWG_API_ERROR("Error connecting to RAWG API");
-        })
+export async function fetchRawgGamesAPI(fullPath) {
+    try {
+        const resp = await fetch(fullPath);
+        if (resp.status != 200) throw errors.RAWG_API_ERROR("Rawg API request failed.");
+        return await resp.json();
+    } catch (err) {
+        throw errors.RAWG_API_ERROR("Error connecting to RAWG API");
+    }
 }
 
 export async function fetchRawgPlatforms() {
