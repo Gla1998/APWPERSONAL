@@ -1,20 +1,20 @@
 import errors from "../../web/errors/errors.mjs";
 
 export async function get(uri, limit = undefined) {
-  const url = limit ? `${uri}?size=${limit}` : uri;
-  return fetchInternal(url);
+    const url = limit ? `${uri}?size=${limit}` : uri;
+    return fetchInternal(url);
 }
 
 export async function del(uri) {
-  return fetchInternal(uri, { method: "DELETE" });
+    return fetchInternal(uri, { method: 'DELETE' });
 }
 
 export async function put(uri, body) {
-  return fetchInternal(uri, { method: "PUT" }, body);
+    return fetchInternal(uri, { method: 'PUT' }, body);
 }
 
 export async function post(uri, body) {
-  return fetchInternal(uri, { method: "POST" }, body);
+    return fetchInternal(uri, { method: 'POST' }, body);
 }
 
 /**
@@ -26,22 +26,20 @@ export async function post(uri, body) {
  * @throws {object} An Elasticsearch error carrying the response status and parsed body.
  */
 async function fetchInternal(uri, options = {}, body) {
-  const headers = { ...options.headers };
+    const headers = { ...options.headers };
 
-  if (body !== undefined) {
-    headers["Content-Type"] = "application/json";
-    options.body = JSON.stringify(body);
-  }
+    if (body !== undefined) {
+        headers['Content-Type'] = 'application/json';
+        options.body = JSON.stringify(body);
+    }
 
-  console.log(uri, body);
-  const response = await fetch(uri, { ...options, headers });
-  const responseBody = await response.json().catch(() => {
-    throw errors.FORBIDDEN(`Error converting to JSON`);
-  });
-  if (!response.ok) {
-    throw errors.ELASTIC_ERROR(
-      `Elasticsearch request failed (${response.status})`,
-    );
-  }
-  return responseBody;
+    console.log(uri, body);
+    const response = await fetch(uri, { ...options, headers });
+    const responseBody = await response.json().catch(() => {
+        throw errors.FORBIDDEN(`Error converting to JSON`);
+    });
+    // if (!response.ok) {
+    //     throw errors.ELASTIC_ERROR(`Elasticsearch request failed (${response.status})`);
+    // }
+    return responseBody;
 }

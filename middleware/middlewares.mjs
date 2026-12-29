@@ -112,7 +112,7 @@ export function createAuthenticationMiddleWareFunc(usersService) {
  * @param {Function} next - Forwards unhandled errors.
  * @returns {*} Result of sending or forwarding the error.
  */
-export function errorHandler(err, req, res, next) {
+export function errorMiddleware(err, req, res, next) {
     const problem = applicationProblems[err?.code];
     if (problem && !res.headersSent) {
         if (problem.status === HTTP_CODES.UNATHORIZED) {

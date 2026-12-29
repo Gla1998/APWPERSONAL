@@ -36,7 +36,8 @@ export default function (gameData) {
      * @returns {Promise<Object>} Stored game.
      */
     async function saveGame(gameObj) {
-        validateObj(gameObj, "gameObj")
+        validateObj(gameObj, "gameObj");
+
         return gameData.addGameToMem(gameObj)
     }
 

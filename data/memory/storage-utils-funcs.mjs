@@ -1,4 +1,5 @@
-import { readFile, writeFile } from "node:fs/promises";
+import process from 'node:process';
+import { readFile, writeFile } from 'node:fs/promises';
 
 /**
  * Writes a value as JSON to a file.
@@ -6,8 +7,8 @@ import { readFile, writeFile } from "node:fs/promises";
  * @param {*} data - JSON-serializable value.
  * @returns {Promise<void>} Resolves after writing.
  */
-export function writeJSONInFile(filename, data) {
-  return writeFile(`${filename}`, JSON.stringify(data));
+export async function writeJSONInFile(filename, data) {
+    return writeFile(`${filename}`, JSON.stringify(data))
 }
 
 /**
@@ -15,7 +16,10 @@ export function writeJSONInFile(filename, data) {
  * @param {string} filename - File path.
  * @returns {Promise<*>} Parsed value, or an empty array for an empty file.
  */
-export function readJSONFromFile(filename) {
-  const data = readFile(filename, "utf-8");
-  return data.length > 0 ? JSON.parse(data) : [];
+export async function readJSONFromFile(filename) {
+    return readFile(filename, "utf-8").then(data =>
+        data.length > 0 ? JSON.parse(data) : []
+    )
 }
+
+
